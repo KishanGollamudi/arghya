@@ -5,9 +5,9 @@ import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
@@ -75,6 +75,7 @@ import com.kishan.arghya.R
 import com.kishan.arghya.data.model.ScriptMode
 import com.kishan.arghya.domain.DevanagariTransliterator
 import com.kishan.arghya.ui.theme.DevanagariSerifFont
+import kotlin.math.roundToInt
 
 private enum class ReaderScript { DEVANAGARI, TELUGU, IAST }
 
@@ -114,8 +115,9 @@ fun SlokaReaderScreen(
     var japaExpanded by rememberSaveable { mutableStateOf(false) }
     var japaCount by rememberSaveable { mutableIntStateOf(0) }
     val haptics = LocalHapticFeedback.current
-    val animatedFontScale by animateFloatAsState(
-        targetValue = fontScale,
+    val animationTarget: Float = fontScale
+    val animatedFontScale: Float by animateFloatAsState(
+        targetValue = animationTarget,
         animationSpec = tween(180),
         label = "reader_font_scale"
     )

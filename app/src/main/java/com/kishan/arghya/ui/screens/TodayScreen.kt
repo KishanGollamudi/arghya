@@ -10,9 +10,9 @@ import android.net.Uri
 import androidx.core.content.FileProvider
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
@@ -73,6 +73,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -318,9 +319,9 @@ private fun DateExplorerStrip(
     onResetDate: () -> Unit
 ) {
     val haptics = LocalHapticFeedback.current
-    val today = utcDateForLocalToday(panchang.city.timeZoneId)
-    val centerDate = selectedDateMillis ?: today
-    val dates = remember(centerDate) {
+    val today: Long = utcDateForLocalToday(panchang.city.timeZoneId)
+    val centerDate: Long = selectedDateMillis ?: today
+    val dates: List<Long> = remember(centerDate) {
         (-3..3).map { offset ->
             Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
                 timeInMillis = centerDate
@@ -340,13 +341,13 @@ private fun DateExplorerStrip(
             horizontalArrangement = Arrangement.spacedBy(7.dp),
             contentPadding = PaddingValues(vertical = 2.dp)
         ) {
-            items(dates, key = { it }) { dateMillis ->
+            items(dates, key = { dateMillis: Long -> dateMillis }) { dateMillis: Long ->
                 val isToday = dateMillis == today
                 val selected = dateMillis == centerDate
                 val cal = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
                     timeInMillis = dateMillis
                 }
-                val day = SimpleDateFormat("EEE", Locale.getDefault()).apply {
+                val day: String = SimpleDateFormat("EEE", Locale.getDefault()).apply {
                     timeZone = TimeZone.getTimeZone("UTC")
                 }.format(Date(dateMillis))
                 Surface(
@@ -419,9 +420,9 @@ private fun DateExplorerStrip(
             onDismissRequest = { showDatePicker = false },
             confirmButton = {
                 TextButton(onClick = {
-                    pickerState.selectedDateMillis?.let {
+                    pickerState.selectedDateMillis?.let { selectedMillis: Long ->
                         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        if (it == today) onResetDate() else onSelectDate(it)
+                        if (selectedMillis == today) onResetDate() else onSelectDate(selectedMillis)
                     }
                     showDatePicker = false
                 }) {
@@ -840,9 +841,9 @@ private fun SolarArc(
     currentMillis: Long,
     modifier: Modifier = Modifier
 ) {
-    val rawProgress = ((currentMillis - sunriseMillis).toFloat() /
+    val rawProgress: Float = ((currentMillis - sunriseMillis).toFloat() /
         (sunsetMillis - sunriseMillis).coerceAtLeast(1L).toFloat()).coerceIn(0f, 1f)
-    val sunProgress by animateFloatAsState(
+    val sunProgress: Float by animateFloatAsState(
         targetValue = rawProgress,
         animationSpec = spring(dampingRatio = 0.78f, stiffness = 160f),
         label = "solar_arc_position"
