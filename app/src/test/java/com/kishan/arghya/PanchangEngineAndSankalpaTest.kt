@@ -179,11 +179,16 @@ class PanchangEngineAndSankalpaTest {
             "श्री सूक्तम्",
             "पुरुष सूक्तम्",
             "श्री विष्णु सहस्रनाम स्तोत्रम्",
-            "कालभैरवाष्टकम्"
+            "कालभैरवाष्टकम्",
+            "गायत्री ध्यानम् (स्मरणम्)"
         )
         requiredTitles.forEach { title ->
             assertTrue("Missing stotra: $title", slokasText.contains(title))
         }
+        assertTrue(slokasText.contains("\"id\": \"gayatri_dhyana_smarana\""))
+        assertTrue(slokasText.contains("Sandhya Vandana · Before Gayatri Japa"))
+        assertTrue(slokasText.contains("muktāvidrumahemanīladhavalacchāyair mukhaistrīkṣaṇair-"))
+        assertTrue(slokasText.contains("शङ्खं चक्रमथारविन्दयुगलं हस्तैर्वहन्तीं भजे ॥"))
         assertTrue("Missing General Smarta in gotra_pravara.json", gotrasText.contains("General Smarta"))
         // Verify Vedic Swara marks (Udatta/Svarita ॑, Anudatta ॒, Dirgha Svarita ᳚) are bundled in Suktas
         assertTrue("Missing Anudatta swara mark", slokasText.contains('\u0952'))
@@ -299,6 +304,13 @@ class PanchangEngineAndSankalpaTest {
     fun devanagariToTeluguMapsScriptCharactersAndPreservesLatin() {
         assertEquals("నమః। · 108", DevanagariTransliterator.devanagariToTelugu("नमः। · 108"))
         assertEquals("ఓం", DevanagariTransliterator.devanagariToTelugu("ॐ"))
+        val gayatriDhyanaTelugu = DevanagariTransliterator.devanagariToTelugu(
+            "मुक्ताविद्रुमहेमनीलधवलच्छायैर्मुखैस्त्रीक्षणै-\n" +
+                "र्युक्तामिन्दुनिबद्धरत्नमुकुटां तत्त्वार्थवर्णात्मिकाम् ।\n" +
+                "गायत्रीं वरदाभयाङ्कुशकशाः शुभ्रं कपालं गुणं\n" +
+                "शङ्खं चक्रमथारविन्दयुगलं हस्तैर्वहन्तीं भजे ॥"
+        )
+        assertTrue(containsTeluguScript(gayatriDhyanaTelugu))
     }
 
     private fun containsTeluguScript(text: String): Boolean =

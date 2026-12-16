@@ -301,6 +301,9 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
                                         onResetDate = viewModel::resetSelectedDate,
                                         onOpenCityPicker = { showCityPicker = true },
                                         onOpenFullSankalpa = viewModel::openFullSankalpaReader,
+                                        onOpenGayatriDhyana = {
+                                            viewModel.openSlokaReader("gayatri_dhyana_smarana")
+                                        },
                                         onShowMessage = showToastMessage
                                     )
 

@@ -136,6 +136,7 @@ fun TodayScreen(
     onResetDate: () -> Unit,
     onOpenCityPicker: () -> Unit,
     onOpenFullSankalpa: () -> Unit,
+    onOpenGayatriDhyana: () -> Unit,
     onShowMessage: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -184,7 +185,8 @@ fun TodayScreen(
                 selectedPeriod = sankalpa.period,
                 scriptMode = scriptMode,
                 isViewingToday = selectedDateMillis == null,
-                onSelectPeriod = onSelectSandhyaPeriod
+                onSelectPeriod = onSelectSandhyaPeriod,
+                onOpenGayatriDhyana = onOpenGayatriDhyana
             )
 
             // Compact Muhurta & Kaala Card (Rahu Kaal, Yamagandam, Gulika Kaal, Abhijit Muhurta)
@@ -613,9 +615,11 @@ private fun TrikalaSandhyaHeroCard(
     selectedPeriod: SandhyaPeriod,
     scriptMode: ScriptMode,
     isViewingToday: Boolean,
-    onSelectPeriod: (SandhyaPeriod) -> Unit
+    onSelectPeriod: (SandhyaPeriod) -> Unit,
+    onOpenGayatriDhyana: () -> Unit
 ) {
     val heroWindow = panchang.highlightedWindow
+    val haptics = LocalHapticFeedback.current
     val surfaceColor = MaterialTheme.colorScheme.surface
     var clockNow by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(panchang.sunriseEpochMillis) {
@@ -821,6 +825,35 @@ private fun TrikalaSandhyaHeroCard(
                         isSelectedForSankalpa = window.period == selectedPeriod,
                         scriptMode = scriptMode,
                         onClick = { onSelectPeriod(window.period) }
+                    )
+                }
+            }
+
+            OutlinedButton(
+                onClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onOpenGayatriDhyana()
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                    .testTag("gayatri_dhyana_open_button"),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+            ) {
+                Icon(Icons.Filled.AutoAwesome, contentDescription = null)
+                Spacer(Modifier.width(10.dp))
+                Column(
+                    modifier = Modifier.weight(1f),
+                    horizontalAlignment = Alignment.Start
+                ) {
+                    Text(
+                        text = "Gayatri Dhyana (Smarana)",
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                    Text(
+                        text = "Before Gayatri Japa",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }

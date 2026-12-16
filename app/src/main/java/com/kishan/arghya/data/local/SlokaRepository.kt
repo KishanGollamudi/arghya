@@ -61,6 +61,30 @@ class SlokaRepository(
                         }
                     }
                 }
+
+                val gayatriSlug = "gayatri_dhyana_smarana"
+                if (dao.getBySlugOnce(gayatriSlug) == null) {
+                    val obj = (0 until array.length())
+                        .asSequence()
+                        .map { array.getJSONObject(it) }
+                        .firstOrNull { it.getString("id") == gayatriSlug }
+                        ?: error("Bundled sloka '$gayatriSlug' is missing from slokas.json")
+                    dao.insertOne(
+                        SlokaEntity(
+                            slug = gayatriSlug,
+                            titleDevanagari = obj.getString("titleDevanagari"),
+                            titleIast = obj.getString("titleIast"),
+                            deity = obj.getString("deity"),
+                            category = obj.getString("category"),
+                            verseCount = obj.optInt("verseCount", 0),
+                            contentDevanagari = obj.getString("contentDevanagari"),
+                            contentIast = obj.getString("contentIast"),
+                            isFavorite = obj.optBoolean("isDefaultFavorite", false),
+                            sortOrder = dao.maxSortOrder() + 1,
+                            isCustom = false
+                        )
+                    )
+                }
             }
         }
     }
