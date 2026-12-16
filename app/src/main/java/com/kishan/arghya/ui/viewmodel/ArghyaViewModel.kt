@@ -88,6 +88,7 @@ class ArghyaViewModel(application: Application) : AndroidViewModel(application) 
 
     private val _isAddingFamilyMember = MutableStateFlow(false)
     val isAddingFamilyMember: StateFlow<Boolean> = _isAddingFamilyMember.asStateFlow()
+    private var pendingFamilyDraftId: Long? = null
 
     private val _selectedTab = MutableStateFlow(MainTab.TODAY)
     val selectedTab: StateFlow<MainTab> = _selectedTab.asStateFlow()
@@ -363,22 +364,60 @@ class ArghyaViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun dismissSetupWizard() {
+        val draftId = pendingFamilyDraftId.takeIf { _isAddingFamilyMember.value }
+        pendingFamilyDraftId = null
         _showOnboardingOverlay.value = false
         _isAddingFamilyMember.value = false
+        if (draftId != null) {
+            viewModelScope.launch { familyProfileRepository.deleteById(draftId) }
+        }
     }
 
     fun skipOnboarding() {
+        val draftId = pendingFamilyDraftId.takeIf { _isAddingFamilyMember.value }
+        pendingFamilyDraftId = null
         viewModelScope.launch {
+            if (draftId != null) familyProfileRepository.deleteById(draftId)
             profileStore.setOnboardingCompleted(true)
             _showOnboardingOverlay.value = false
             _isAddingFamilyMember.value = false
         }
     }
 
+    fun persistCalculatedOnboardingProfile(
+        entity: FamilyProfileEntity,
+        onSaved: (Long) -> Unit
+    ) {
+        viewModelScope.launch {
+            val isAddingMember = _isAddingFamilyMember.value
+            val idToSave = when {
+                entity.id > 0L -> entity.id
+                isAddingMember -> pendingFamilyDraftId ?: 0L
+                else -> userProfile.value.activeFamilyProfileId
+            }
+            val savedId = familyProfileRepository.saveOrUpdate(entity.copy(id = idToSave))
+            if (isAddingMember) {
+                pendingFamilyDraftId = savedId
+            } else {
+                val savedEntity = entity.copy(id = savedId)
+                val activeProfileId = userProfile.value.activeFamilyProfileId
+                profileStore.saveProfile(
+                    savedEntity.applyOnto(userProfile.value).copy(
+                        activeFamilyProfileId = activeProfileId
+                    )
+                )
+            }
+            onSaved(savedId)
+        }
+    }
+
     fun completeOnboardingProfile(entity: FamilyProfileEntity, onSaved: () -> Unit = {}) {
         viewModelScope.launch {
-            val idToSave = if (_isAddingFamilyMember.value) 0L else entity.id
+            val idToSave = entity.id.takeIf { it > 0L }
+                ?: pendingFamilyDraftId
+                ?: 0L
             val savedId = familyProfileRepository.saveOrUpdate(entity.copy(id = idToSave))
+            pendingFamilyDraftId = null
             val savedEntity = entity.copy(id = savedId)
             val merged = savedEntity.applyOnto(userProfile.value).copy(
                 isOnboardingCompleted = true,

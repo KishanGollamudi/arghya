@@ -1,6 +1,7 @@
 package com.kishan.arghya.domain
 
 import com.kishan.arghya.data.model.BilingualTerm
+import com.kishan.arghya.data.model.UserProfile
 import io.github.cosinekitty.astronomy.Time
 import io.github.cosinekitty.astronomy.eclipticGeoMoon
 import io.github.cosinekitty.astronomy.siderealTime
@@ -20,6 +21,12 @@ data class BirthPlaceCity(
     val latitude: Double,
     val longitude: Double,
     val timeZoneId: String
+)
+
+data class BirthChartInput(
+    val birthDateIso: String,
+    val birthTime24: String,
+    val birthPlace: BirthPlaceCity
 )
 
 data class BirthChartResult(
@@ -51,6 +58,54 @@ object BirthChartCalculator {
     private const val MS_PER_DAY = 86_400_000.0
     private const val NAKSHATRA_SPAN_DEG = 360.0 / 27.0 // 13° 20'
     private const val PADA_SPAN_DEG = 360.0 / 108.0     // 3° 20'
+
+    fun inputFor(profile: UserProfile): BirthChartInput {
+        val defaultCity = offlineBirthCities.first()
+        val birthPlaceName = profile.birthPlaceName.ifBlank { defaultCity.name }
+        val savedCity = if (profile.birthTimezoneId.isNotBlank()) {
+            offlineBirthCities.firstOrNull {
+                it.name.equals(birthPlaceName, ignoreCase = true) &&
+                    it.timeZoneId == profile.birthTimezoneId
+            } ?: BirthPlaceCity(
+                id = "saved_birth_place",
+                name = birthPlaceName,
+                region = profile.birthTimezoneId,
+                latitude = profile.birthLatitude,
+                longitude = profile.birthLongitude,
+                timeZoneId = profile.birthTimezoneId
+            )
+        } else {
+            offlineBirthCities.firstOrNull { it.name.equals(birthPlaceName, ignoreCase = true) }
+                ?: defaultCity
+        }
+        return BirthChartInput(
+            birthDateIso = profile.birthDateIso
+                .takeIf { it.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) }
+                ?: "1995-01-15",
+            birthTime24 = profile.birthTime24
+                .takeIf { it.matches(Regex("\\d{2}:\\d{2}")) }
+                ?: "06:30",
+            birthPlace = savedCity
+        )
+    }
+
+    fun calculate(input: BirthChartInput): BirthChartResult {
+        val date = input.birthDateIso.split('-')
+        val time = input.birthTime24.split(':')
+        require(date.size == 3 && time.size == 2) {
+            "Birth date must be YYYY-MM-DD and birth time must be HH:mm"
+        }
+        return calculate(
+            year = requireNotNull(date[0].toIntOrNull()) { "Invalid birth year" },
+            month1Based = requireNotNull(date[1].toIntOrNull()) { "Invalid birth month" },
+            dayOfMonth = requireNotNull(date[2].toIntOrNull()) { "Invalid birth day" },
+            hour24 = requireNotNull(time[0].toIntOrNull()) { "Invalid birth hour" },
+            minute = requireNotNull(time[1].toIntOrNull()) { "Invalid birth minute" },
+            latitude = input.birthPlace.latitude,
+            longitude = input.birthPlace.longitude,
+            timeZoneId = input.birthPlace.timeZoneId
+        )
+    }
 
     fun calculate(
         year: Int,

@@ -135,6 +135,12 @@ object BackupManager {
             put("janmaRashiIast", profile.janmaRashiIast)
             put("janmaLagnaDevanagari", profile.janmaLagnaDevanagari)
             put("janmaLagnaIast", profile.janmaLagnaIast)
+            put("birthDateIso", profile.birthDateIso)
+            put("birthTime24", profile.birthTime24)
+            put("birthPlaceName", profile.birthPlaceName)
+            put("birthLatitude", profile.birthLatitude)
+            put("birthLongitude", profile.birthLongitude)
+            put("birthTimezoneId", profile.birthTimezoneId)
             put("themeMode", profile.themeMode.key)
             put("scriptMode", profile.scriptMode.key)
             put("locationMode", profile.locationMode.key)
@@ -170,6 +176,9 @@ object BackupManager {
                     put("birthDateIso", member.birthDateIso)
                     put("birthTime24", member.birthTime24)
                     put("birthPlaceName", member.birthPlaceName)
+                    put("birthLatitude", member.birthLatitude)
+                    put("birthLongitude", member.birthLongitude)
+                    put("birthTimezoneId", member.birthTimezoneId)
                 }
             )
         }
@@ -223,6 +232,12 @@ object BackupManager {
             janmaRashiIast = p.optString("janmaRashiIast", UserProfile.DEFAULT_RASHI_IAST),
             janmaLagnaDevanagari = p.optString("janmaLagnaDevanagari", UserProfile.DEFAULT_LAGNA_DEV),
             janmaLagnaIast = p.optString("janmaLagnaIast", UserProfile.DEFAULT_LAGNA_IAST),
+            birthDateIso = p.optString("birthDateIso", ""),
+            birthTime24 = p.optString("birthTime24", ""),
+            birthPlaceName = p.optString("birthPlaceName", ""),
+            birthLatitude = p.optDouble("birthLatitude", 0.0),
+            birthLongitude = p.optDouble("birthLongitude", 0.0),
+            birthTimezoneId = p.optString("birthTimezoneId", ""),
             themeMode = AppThemeMode.fromKey(p.optString("themeMode", AppThemeMode.LIGHT.key)),
             scriptMode = ScriptMode.fromKey(p.optString("scriptMode", ScriptMode.DEVANAGARI.key)),
             locationMode = LocationMode.fromKey(p.optString("locationMode", LocationMode.MANUAL.key)),
@@ -259,7 +274,10 @@ object BackupManager {
                         janmaLagnaIast = m.optString("janmaLagnaIast", ""),
                         birthDateIso = m.optString("birthDateIso", ""),
                         birthTime24 = m.optString("birthTime24", ""),
-                        birthPlaceName = m.optString("birthPlaceName", "")
+                        birthPlaceName = m.optString("birthPlaceName", ""),
+                        birthLatitude = m.optDouble("birthLatitude", 0.0),
+                        birthLongitude = m.optDouble("birthLongitude", 0.0),
+                        birthTimezoneId = m.optString("birthTimezoneId", "")
                     )
                 )
             }

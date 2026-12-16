@@ -2,6 +2,7 @@ package com.kishan.arghya.data.model
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import androidx.room.ColumnInfo
 
 @Entity(tableName = "family_profiles")
 data class FamilyProfileEntity(
@@ -27,7 +28,13 @@ data class FamilyProfileEntity(
     val janmaLagnaIast: String = "",
     val birthDateIso: String = "",
     val birthTime24: String = "",
-    val birthPlaceName: String = ""
+    val birthPlaceName: String = "",
+    @ColumnInfo(defaultValue = "0.0")
+    val birthLatitude: Double = 0.0,
+    @ColumnInfo(defaultValue = "0.0")
+    val birthLongitude: Double = 0.0,
+    @ColumnInfo(defaultValue = "''")
+    val birthTimezoneId: String = ""
 ) {
     val displayTitle: String
         get() = listOf(nameIast.trim(), suffixIast.trim())
@@ -54,6 +61,12 @@ data class FamilyProfileEntity(
         janmaRashiDevanagari = janmaRashiDevanagari,
         janmaRashiIast = janmaRashiIast,
         janmaLagnaDevanagari = janmaLagnaDevanagari,
-        janmaLagnaIast = janmaLagnaIast
+        janmaLagnaIast = janmaLagnaIast,
+        birthDateIso = birthDateIso,
+        birthTime24 = birthTime24,
+        birthPlaceName = birthPlaceName,
+        birthLatitude = birthLatitude,
+        birthLongitude = birthLongitude,
+        birthTimezoneId = birthTimezoneId
     )
 }

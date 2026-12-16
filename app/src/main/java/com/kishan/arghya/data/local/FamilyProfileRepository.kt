@@ -53,9 +53,12 @@ class FamilyProfileRepository(private val dao: FamilyProfileDao) {
             janmaRashiIast = userProfile.janmaRashiIast,
             janmaLagnaDevanagari = userProfile.janmaLagnaDevanagari,
             janmaLagnaIast = userProfile.janmaLagnaIast,
-            birthDateIso = existing?.birthDateIso.orEmpty(),
-            birthTime24 = existing?.birthTime24.orEmpty(),
-            birthPlaceName = existing?.birthPlaceName.orEmpty()
+            birthDateIso = userProfile.birthDateIso,
+            birthTime24 = userProfile.birthTime24,
+            birthPlaceName = userProfile.birthPlaceName,
+            birthLatitude = userProfile.birthLatitude,
+            birthLongitude = userProfile.birthLongitude,
+            birthTimezoneId = userProfile.birthTimezoneId
         )
         if (entity.id > 0L) {
             dao.update(entity)

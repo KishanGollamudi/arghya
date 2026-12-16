@@ -1,6 +1,7 @@
 package com.kishan.arghya
 
 import com.kishan.arghya.data.model.CityKshetraDirectory
+import com.kishan.arghya.data.model.FamilyProfileEntity
 import com.kishan.arghya.data.model.PanchangDataSource
 import com.kishan.arghya.data.model.UserProfile
 import com.kishan.arghya.domain.BirthChartCalculator
@@ -142,6 +143,69 @@ class PanchangEngineAndSankalpaTest {
         assertEquals("प्रिया देवी", DevanagariTransliterator.transliterate("Priya Devi"))
         assertEquals("राम कृष्ण", DevanagariTransliterator.transliterate("Rama Krishna"))
         assertFalse(containsTeluguScript(DevanagariTransliterator.transliterate("Vikram Aditya")))
+        assertEquals(
+            "कण्वस गोत्रम्",
+            DevanagariTransliterator.transliterateToDevanagari("Kanvasa gotram")
+        )
+        assertEquals(
+            "कण्वस गोत्रः",
+            DevanagariTransliterator.transliterateToDevanagari("Kanvasa gotra")
+        )
+        assertEquals(
+            "प्रवरान्वित",
+            DevanagariTransliterator.transliterateToDevanagari("pravaranvita")
+        )
+        assertEquals(
+            "काश्यप",
+            DevanagariTransliterator.transliterateToDevanagari("Kāśyapa")
+        )
+    }
+
+    @Test
+    fun birthChartInputAndFamilyProfilePreserveBirthDetails() {
+        val profile = UserProfile(
+            birthDateIso = "2001-08-19",
+            birthTime24 = "14:25",
+            birthPlaceName = "London",
+            birthLatitude = 51.5072,
+            birthLongitude = -0.1276,
+            birthTimezoneId = "Europe/London"
+        )
+        val input = BirthChartCalculator.inputFor(profile)
+
+        assertEquals(profile.birthDateIso, input.birthDateIso)
+        assertEquals(profile.birthTime24, input.birthTime24)
+        assertEquals(profile.birthPlaceName, input.birthPlace.name)
+        assertEquals(profile.birthLatitude, input.birthPlace.latitude, 0.0)
+        assertEquals(profile.birthLongitude, input.birthPlace.longitude, 0.0)
+        assertEquals(profile.birthTimezoneId, input.birthPlace.timeZoneId)
+
+        val chart = BirthChartCalculator.calculate(input)
+        val familyProfile = FamilyProfileEntity(
+            nameDevanagari = "अर्जुन",
+            nameIast = "Arjuna",
+            janmaNakshatraDevanagari = chart.nakshatra.devanagari,
+            janmaNakshatraIast = chart.nakshatra.iast,
+            janmaNakshatraPada = chart.nakshatraPada,
+            janmaRashiDevanagari = chart.rashi.devanagari,
+            janmaRashiIast = chart.rashi.iast,
+            janmaLagnaDevanagari = chart.lagna.devanagari,
+            janmaLagnaIast = chart.lagna.iast,
+            birthDateIso = input.birthDateIso,
+            birthTime24 = input.birthTime24,
+            birthPlaceName = input.birthPlace.name,
+            birthLatitude = input.birthPlace.latitude,
+            birthLongitude = input.birthPlace.longitude,
+            birthTimezoneId = input.birthPlace.timeZoneId
+        ).applyOnto(UserProfile())
+
+        assertEquals(profile.birthDateIso, familyProfile.birthDateIso)
+        assertEquals(profile.birthTime24, familyProfile.birthTime24)
+        assertEquals(profile.birthPlaceName, familyProfile.birthPlaceName)
+        assertEquals(profile.birthLatitude, familyProfile.birthLatitude, 0.0)
+        assertEquals(profile.birthLongitude, familyProfile.birthLongitude, 0.0)
+        assertEquals(profile.birthTimezoneId, familyProfile.birthTimezoneId)
+        assertEquals(chart.nakshatraPada, familyProfile.janmaNakshatraPada)
     }
 
     @Test

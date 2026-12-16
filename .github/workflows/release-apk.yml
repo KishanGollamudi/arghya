@@ -51,5 +51,19 @@ jobs:
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: Arghya v1.0.${{ github.run_number }}
-          body: Automated Android APK build for Arghya. Download and install directly on Android.
+          body: |
+            ## Daily ritual experience
+            - Added the interactive solar arc and live countdown for the active or upcoming Sandhya window.
+            - Added a seven-day Panchang date explorer, date picker, and Personal Alignment indicator.
+            - Added shareable Panchang cards and reader controls for Devanagari, Telugu, and IAST, including the 108-count Japa counter.
+            - Included Gayatri Dhyana (Smarana) in the Sandhya Vandana reading flow.
+
+            ## Profile and birth-chart fixes
+            - Fixed live Gotra and Pravara transliteration, preset field syncing, and manual Devanagari overrides.
+            - Persisted birth date, time, place, coordinates, timezone, and calculated Rashi, Nakshatra/Pada, and Lagna in profile storage.
+            - Fixed profile form state resets and onboarding system-bar/keyboard insets.
+
+            ## Validation
+            - Added focused unit coverage for transliteration and birth-chart/profile persistence.
+            - The Android debug APK is built by this GitHub Actions workflow.
           files: arghya.apk

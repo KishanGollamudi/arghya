@@ -55,7 +55,6 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -72,6 +71,7 @@ import com.kishan.arghya.R
 import com.kishan.arghya.data.model.BilingualTerm
 import com.kishan.arghya.data.model.GotraPravaraPreset
 import com.kishan.arghya.domain.BirthChartCalculator
+import com.kishan.arghya.domain.BirthChartInput
 import com.kishan.arghya.domain.BirthChartResult
 import com.kishan.arghya.domain.BirthPlaceCity
 import com.kishan.arghya.domain.PanchangEngine
@@ -114,6 +114,23 @@ fun ProfileTextField(
             .fillMaxWidth()
             .testTag(testTag)
     )
+}
+
+@Composable
+fun AutoSyncResetIcon(
+    isOverridden: Boolean,
+    onReset: () -> Unit
+) {
+    if (isOverridden) {
+        IconButton(onClick = onReset) {
+            Icon(
+                imageVector = Icons.Filled.AutoAwesome,
+                contentDescription = stringResource(R.string.profile_auto_sync),
+                modifier = Modifier.size(18.dp),
+                tint = MaterialTheme.colorScheme.primary
+            )
+        }
+    }
 }
 
 @Composable
@@ -191,7 +208,10 @@ fun TwoWayJanmaEditor(
     nakshatraPada: Int,
     lagnaDev: String,
     lagnaIast: String,
-    initialMode: JanmaInputMode = JanmaInputMode.CALCULATE,
+    mode: JanmaInputMode,
+    onModeChange: (JanmaInputMode) -> Unit,
+    birthInput: BirthChartInput,
+    onBirthInputChange: (BirthChartInput) -> Unit,
     onUpdateJanma: (
         rashiDev: String,
         rashiIast: String,
@@ -199,24 +219,20 @@ fun TwoWayJanmaEditor(
         nakshatraIast: String,
         nakshatraPada: Int,
         lagnaDev: String,
-        lagnaIast: String,
-        birthDateIso: String,
-        birthTime24: String,
-        birthPlaceName: String
+        lagnaIast: String
     ) -> Unit,
+    onCalculate: (BirthChartResult, BirthChartInput) -> Unit,
     onGeocodeBirthPlace: suspend (String) -> BirthPlaceCity?,
     modifier: Modifier = Modifier
 ) {
-    var mode by remember { mutableStateOf(initialMode) }
-
-    // Birth details state for Mode 1 (offline calculation)
-    var birthYear by remember { mutableIntStateOf(1995) }
-    var birthMonth by remember { mutableIntStateOf(1) }
-    var birthDay by remember { mutableIntStateOf(15) }
-    var birthHour by remember { mutableIntStateOf(6) }
-    var birthMinute by remember { mutableIntStateOf(30) }
-    var selectedBirthCity by remember { mutableStateOf(BirthChartCalculator.offlineBirthCities.first()) }
-    var computedResult by remember { mutableStateOf<BirthChartResult?>(null) }
+    val dateParts = birthInput.birthDateIso.split('-')
+    val birthYear = dateParts.getOrNull(0)?.toIntOrNull() ?: 1995
+    val birthMonth = dateParts.getOrNull(1)?.toIntOrNull() ?: 1
+    val birthDay = dateParts.getOrNull(2)?.toIntOrNull() ?: 15
+    val timeParts = birthInput.birthTime24.split(':')
+    val birthHour = timeParts.getOrNull(0)?.toIntOrNull() ?: 6
+    val birthMinute = timeParts.getOrNull(1)?.toIntOrNull() ?: 30
+    var calculatedForInput by remember { mutableStateOf<BirthChartInput?>(null) }
 
     var showDatePicker by remember { mutableStateOf(false) }
     var showTimePicker by remember { mutableStateOf(false) }
@@ -226,9 +242,6 @@ fun TwoWayJanmaEditor(
     var showRashiSheet by remember { mutableStateOf(false) }
     var showLagnaSheet by remember { mutableStateOf(false) }
 
-    val formattedDateIso = String.format(Locale.US, "%04d-%02d-%02d", birthYear, birthMonth, birthDay)
-    val formattedTime24 = String.format(Locale.US, "%02d:%02d", birthHour, birthMinute)
-
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         // Two-way Mode Switcher
         Row(
@@ -237,7 +250,7 @@ fun TwoWayJanmaEditor(
         ) {
             FilterChip(
                 selected = mode == JanmaInputMode.CALCULATE,
-                onClick = { mode = JanmaInputMode.CALCULATE },
+                onClick = { onModeChange(JanmaInputMode.CALCULATE) },
                 label = {
                     Text(
                         text = stringResource(R.string.janma_mode_calculate),
@@ -270,7 +283,7 @@ fun TwoWayJanmaEditor(
             )
             FilterChip(
                 selected = mode == JanmaInputMode.MANUAL,
-                onClick = { mode = JanmaInputMode.MANUAL },
+                onClick = { onModeChange(JanmaInputMode.MANUAL) },
                 label = {
                     Text(
                         text = stringResource(R.string.janma_mode_manual),
@@ -313,7 +326,7 @@ fun TwoWayJanmaEditor(
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 PickerSummaryTile(
                     label = stringResource(R.string.birth_date_label),
-                    primaryValue = formattedDateIso,
+                    primaryValue = birthInput.birthDateIso,
                     secondaryValue = "YYYY-MM-DD",
                     onClick = { showDatePicker = true },
                     leadingIcon = {
@@ -330,7 +343,7 @@ fun TwoWayJanmaEditor(
                 )
                 PickerSummaryTile(
                     label = stringResource(R.string.birth_time_label),
-                    primaryValue = formattedTime24,
+                    primaryValue = birthInput.birthTime24,
                     secondaryValue = "24-hour local",
                     onClick = { showTimePicker = true },
                     leadingIcon = {
@@ -349,8 +362,8 @@ fun TwoWayJanmaEditor(
 
             PickerSummaryTile(
                 label = stringResource(R.string.birth_place_label),
-                primaryValue = selectedBirthCity.name,
-                secondaryValue = "${selectedBirthCity.region} · ${selectedBirthCity.timeZoneId}",
+                primaryValue = birthInput.birthPlace.name,
+                secondaryValue = "${birthInput.birthPlace.region} · ${birthInput.birthPlace.timeZoneId}",
                 onClick = { showBirthPlaceSheet = true },
                 leadingIcon = {
                     Icon(
@@ -367,17 +380,8 @@ fun TwoWayJanmaEditor(
 
             Button(
                 onClick = {
-                    val chart = BirthChartCalculator.calculate(
-                        year = birthYear,
-                        month1Based = birthMonth,
-                        dayOfMonth = birthDay,
-                        hour24 = birthHour,
-                        minute = birthMinute,
-                        latitude = selectedBirthCity.latitude,
-                        longitude = selectedBirthCity.longitude,
-                        timeZoneId = selectedBirthCity.timeZoneId
-                    )
-                    computedResult = chart
+                    val chart = BirthChartCalculator.calculate(birthInput)
+                    calculatedForInput = birthInput
                     onUpdateJanma(
                         chart.rashi.devanagari,
                         chart.rashi.iast,
@@ -385,11 +389,9 @@ fun TwoWayJanmaEditor(
                         chart.nakshatra.iast,
                         chart.nakshatraPada,
                         chart.lagna.devanagari,
-                        chart.lagna.iast,
-                        formattedDateIso,
-                        formattedTime24,
-                        selectedBirthCity.name
+                        chart.lagna.iast
                     )
+                    onCalculate(chart, birthInput)
                 },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -427,7 +429,7 @@ fun TwoWayJanmaEditor(
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
-                            text = if (computedResult != null) {
+                            text = if (calculatedForInput == birthInput) {
                                 "Calculated Sidereal Janma Chart (Lahiri)"
                             } else {
                                 "Current Janma Details"
@@ -501,7 +503,7 @@ fun TwoWayJanmaEditor(
                             onClick = {
                                 onUpdateJanma(
                                     rashiDev, rashiIast, nakshatraDev, nakshatraIast,
-                                    padaVal, lagnaDev, lagnaIast, "", "", ""
+                                    padaVal, lagnaDev, lagnaIast
                                 )
                             },
                             label = { Text(label, style = MaterialTheme.typography.labelSmall) },
@@ -541,9 +543,17 @@ fun TwoWayJanmaEditor(
                             val cal = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
                                 timeInMillis = millis
                             }
-                            birthYear = cal.get(Calendar.YEAR)
-                            birthMonth = cal.get(Calendar.MONTH) + 1
-                            birthDay = cal.get(Calendar.DAY_OF_MONTH)
+                            onBirthInputChange(
+                                birthInput.copy(
+                                    birthDateIso = String.format(
+                                        Locale.US,
+                                        "%04d-%02d-%02d",
+                                        cal.get(Calendar.YEAR),
+                                        cal.get(Calendar.MONTH) + 1,
+                                        cal.get(Calendar.DAY_OF_MONTH)
+                                    )
+                                )
+                            )
                         }
                         showDatePicker = false
                     },
@@ -578,8 +588,16 @@ fun TwoWayJanmaEditor(
             confirmButton = {
                 TextButton(
                     onClick = {
-                        birthHour = timePickerState.hour
-                        birthMinute = timePickerState.minute
+                        onBirthInputChange(
+                            birthInput.copy(
+                                birthTime24 = String.format(
+                                    Locale.US,
+                                    "%02d:%02d",
+                                    timePickerState.hour,
+                                    timePickerState.minute
+                                )
+                            )
+                        )
                         showTimePicker = false
                     },
                     modifier = Modifier.testTag("birth_time_confirm_button")
@@ -597,9 +615,9 @@ fun TwoWayJanmaEditor(
 
     if (showBirthPlaceSheet) {
         BirthPlacePickerSheet(
-            selectedCity = selectedBirthCity,
+            selectedCity = birthInput.birthPlace,
             onSelectCity = { city ->
-                selectedBirthCity = city
+                onBirthInputChange(birthInput.copy(birthPlace = city))
                 showBirthPlaceSheet = false
             },
             onGeocodeBirthPlace = onGeocodeBirthPlace,
@@ -616,7 +634,7 @@ fun TwoWayJanmaEditor(
             onSelect = { term ->
                 onUpdateJanma(
                     rashiDev, rashiIast, term.devanagari, term.iast,
-                    nakshatraPada, lagnaDev, lagnaIast, "", "", ""
+                    nakshatraPada, lagnaDev, lagnaIast
                 )
                 showNakshatraSheet = false
             },
@@ -632,7 +650,7 @@ fun TwoWayJanmaEditor(
             onSelect = { term ->
                 onUpdateJanma(
                     term.devanagari, term.iast, nakshatraDev, nakshatraIast,
-                    nakshatraPada, lagnaDev, lagnaIast, "", "", ""
+                    nakshatraPada, lagnaDev, lagnaIast
                 )
                 showRashiSheet = false
             },
@@ -648,7 +666,7 @@ fun TwoWayJanmaEditor(
             onSelect = { term ->
                 onUpdateJanma(
                     rashiDev, rashiIast, nakshatraDev, nakshatraIast,
-                    nakshatraPada, term.devanagari, term.iast, "", "", ""
+                    nakshatraPada, term.devanagari, term.iast
                 )
                 showLagnaSheet = false
             },

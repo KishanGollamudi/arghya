@@ -12,7 +12,7 @@ import com.kishan.arghya.data.model.SlokaFtsEntity
 
 @Database(
     entities = [SlokaEntity::class, SlokaFtsEntity::class, FamilyProfileEntity::class],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 abstract class SlokaDatabase : RoomDatabase() {
@@ -62,6 +62,20 @@ abstract class SlokaDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "ALTER TABLE family_profiles ADD COLUMN birthLatitude REAL NOT NULL DEFAULT 0.0"
+                )
+                db.execSQL(
+                    "ALTER TABLE family_profiles ADD COLUMN birthLongitude REAL NOT NULL DEFAULT 0.0"
+                )
+                db.execSQL(
+                    "ALTER TABLE family_profiles ADD COLUMN birthTimezoneId TEXT NOT NULL DEFAULT ''"
+                )
+            }
+        }
+
         fun getInstance(context: Context): SlokaDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(
@@ -69,7 +83,7 @@ abstract class SlokaDatabase : RoomDatabase() {
                     SlokaDatabase::class.java,
                     "arghya_slokas.db"
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                     .fallbackToDestructiveMigration(dropAllTables = true)
                     .build()
                     .also { INSTANCE = it }

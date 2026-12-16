@@ -87,7 +87,7 @@ fun SlokasScreen(
     var showAddSheet by remember { mutableStateOf(false) }
 
     Box(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize().imePadding(),
         contentAlignment = Alignment.TopCenter
     ) {
         Column(

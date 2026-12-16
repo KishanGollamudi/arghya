@@ -10,12 +10,12 @@ import java.util.Locale
 object DevanagariTransliterator {
 
     private val independentVowels = listOf(
-        "aa" to "आ", "ai" to "ऐ", "au" to "औ", "ee" to "ई", "oo" to "ऊ",
+        "aa" to "आ", "ii" to "ई", "uu" to "ऊ", "ai" to "ऐ", "au" to "औ", "ee" to "ई", "oo" to "ऊ",
         "ri" to "ऋ", "a" to "अ", "i" to "इ", "u" to "उ", "e" to "ए", "o" to "ओ"
     )
 
     private val vowelMatras = listOf(
-        "aa" to "ा", "ai" to "ै", "au" to "ौ", "ee" to "ी", "oo" to "ू",
+        "aa" to "ा", "ii" to "ी", "uu" to "ू", "ai" to "ै", "au" to "ौ", "ee" to "ी", "oo" to "ू",
         "a" to "", "i" to "ि", "u" to "ु", "e" to "े", "o" to "ो"
     )
 
@@ -72,6 +72,15 @@ object DevanagariTransliterator {
         "menon" to "मेनन",
         "pillai" to "पिल्लै",
         "subramanian" to "सुब्रमण्यन्",
+        "kanvasa" to "कण्वस",
+        "kaashyapa" to "काश्यप",
+        "kashyapa" to "काश्यप",
+        "gotram" to "गोत्रम्",
+        "gotra" to "गोत्रः",
+        "gotrah" to "गोत्रः",
+        "pravaranvita" to "प्रवरान्वित",
+        "trayarsheya" to "त्रयार्षेय",
+        "rishi" to "ऋषि",
         "venkatesh" to "वेङ्कटेश",
         "venkata" to "वेङ्कट",
         "srinivas" to "श्रीनिवास",
@@ -89,10 +98,13 @@ object DevanagariTransliterator {
         // If already Devanagari, return unchanged
         if (trimmed.any { it.code in 0x0900..0x097F }) return trimmed
 
-        return trimmed.split(Regex("\\s+")).joinToString(" ") { word ->
+        val normalized = normalizeIast(trimmed)
+        return normalized.split(Regex("\\s+")).joinToString(" ") { word ->
             transliterateWord(word)
         }
     }
+
+    fun transliterateToDevanagari(input: String): String = transliterate(input)
 
     fun devanagariToTelugu(input: String): String = buildString(input.length) {
         input.forEach { char ->
@@ -153,5 +165,30 @@ object DevanagariTransliterator {
             i++
         }
         return sb.toString()
+    }
+
+    private fun normalizeIast(input: String): String = buildString(input.length) {
+        input.forEach { char ->
+            append(
+                when (char) {
+                    'ā', 'Ā' -> "aa"
+                    'ī', 'Ī' -> "ii"
+                    'ū', 'Ū' -> "uu"
+                    'ṛ', 'Ṛ' -> "ri"
+                    'ṝ', 'Ṝ' -> "rii"
+                    'ḷ', 'Ḷ' -> "li"
+                    'ḹ', 'Ḹ' -> "lii"
+                    'ṅ', 'Ṅ' -> "ng"
+                    'ñ', 'Ñ' -> "ny"
+                    'ṭ', 'Ṭ' -> "t"
+                    'ḍ', 'Ḍ' -> "d"
+                    'ṇ', 'Ṇ' -> "n"
+                    'ś', 'Ś', 'ṣ', 'Ṣ' -> "sh"
+                    'ḥ', 'Ḥ' -> "h"
+                    'ṃ', 'Ṃ', 'ṁ', 'Ṁ' -> "m"
+                    else -> char
+                }
+            )
+        }
     }
 }

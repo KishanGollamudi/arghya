@@ -211,6 +211,7 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
                         showToastMessage("Sankalpa profile saved for ${entity.displayTitle}")
                     }
                 },
+                onPersistCalculatedProfile = viewModel::persistCalculatedOnboardingProfile,
                 onOpenCityPicker = { showCityPicker = true },
                 onRequestGps = triggerGpsRequest,
                 onGeocodeBirthPlace = viewModel::geocodeBirthPlace

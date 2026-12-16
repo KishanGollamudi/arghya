@@ -54,6 +54,7 @@
     <string name="profile_gotra_iast">Gotra (IAST)</string>
     <string name="profile_pravara_dev">Pravara (देवनागरी)</string>
     <string name="profile_pravara_iast">Pravara (IAST)</string>
+    <string name="profile_auto_sync">Auto-sync हिंदी/संस्कृत</string>
     <string name="profile_choose_gotra_preset">Choose from Gotra &amp; Pravara Directory</string>
     <string name="profile_janma_nakshatra">Janma Nakshatra</string>
     <string name="profile_janma_rashi">Janma Rashi</string>

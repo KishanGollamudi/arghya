@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -49,7 +50,6 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -70,9 +70,13 @@ import com.kishan.arghya.data.model.FamilyProfileEntity
 import com.kishan.arghya.data.model.LocationMode
 import com.kishan.arghya.data.model.ScriptMode
 import com.kishan.arghya.data.model.UserProfile
+import com.kishan.arghya.domain.BirthChartCalculator
+import com.kishan.arghya.domain.BirthChartInput
+import com.kishan.arghya.domain.BirthChartResult
 import com.kishan.arghya.domain.BirthPlaceCity
 import com.kishan.arghya.domain.DevanagariTransliterator
 import com.kishan.arghya.ui.components.BilingualTermSheet
+import com.kishan.arghya.ui.components.AutoSyncResetIcon
 import com.kishan.arghya.ui.components.JanmaInputMode
 import com.kishan.arghya.ui.components.PaperCard
 import com.kishan.arghya.ui.components.ProfileTextField
@@ -104,44 +108,40 @@ fun ProfileScreen(
     onShowMessage: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var relationLabel by remember { mutableStateOf(profile.relationLabel) }
-    var nameDev by remember { mutableStateOf(profile.nameDevanagari) }
-    var nameIast by remember { mutableStateOf(profile.nameIast) }
-    var suffixDev by remember { mutableStateOf(profile.suffixDevanagari) }
-    var suffixIast by remember { mutableStateOf(profile.suffixIast) }
-    var vedaDev by remember { mutableStateOf(profile.vedaShakhaDevanagari) }
-    var vedaIast by remember { mutableStateOf(profile.vedaShakhaIast) }
-    var gotraDev by remember { mutableStateOf(profile.gotraDevanagari) }
-    var gotraIast by remember { mutableStateOf(profile.gotraIast) }
-    var pravaraDev by remember { mutableStateOf(profile.pravaraDevanagari) }
-    var pravaraIast by remember { mutableStateOf(profile.pravaraIast) }
-    var nakshatraDev by remember { mutableStateOf(profile.janmaNakshatraDevanagari) }
-    var nakshatraIast by remember { mutableStateOf(profile.janmaNakshatraIast) }
-    var nakshatraPada by remember { mutableIntStateOf(profile.janmaNakshatraPada) }
-    var rashiDev by remember { mutableStateOf(profile.janmaRashiDevanagari) }
-    var rashiIast by remember { mutableStateOf(profile.janmaRashiIast) }
-    var lagnaDev by remember { mutableStateOf(profile.janmaLagnaDevanagari) }
-    var lagnaIast by remember { mutableStateOf(profile.janmaLagnaIast) }
-
-    LaunchedEffect(profile) {
-        relationLabel = profile.relationLabel
-        nameDev = profile.nameDevanagari
-        nameIast = profile.nameIast
-        suffixDev = profile.suffixDevanagari
-        suffixIast = profile.suffixIast
-        vedaDev = profile.vedaShakhaDevanagari
-        vedaIast = profile.vedaShakhaIast
-        gotraDev = profile.gotraDevanagari
-        gotraIast = profile.gotraIast
-        pravaraDev = profile.pravaraDevanagari
-        pravaraIast = profile.pravaraIast
-        nakshatraDev = profile.janmaNakshatraDevanagari
-        nakshatraIast = profile.janmaNakshatraIast
-        nakshatraPada = profile.janmaNakshatraPada
-        rashiDev = profile.janmaRashiDevanagari
-        rashiIast = profile.janmaRashiIast
-        lagnaDev = profile.janmaLagnaDevanagari
-        lagnaIast = profile.janmaLagnaIast
+    val profileKey = profile.activeFamilyProfileId
+    var relationLabel by remember(profileKey) { mutableStateOf(profile.relationLabel) }
+    var nameDev by remember(profileKey) { mutableStateOf(profile.nameDevanagari) }
+    var nameIast by remember(profileKey) { mutableStateOf(profile.nameIast) }
+    var suffixDev by remember(profileKey) { mutableStateOf(profile.suffixDevanagari) }
+    var suffixIast by remember(profileKey) { mutableStateOf(profile.suffixIast) }
+    var vedaDev by remember(profileKey) { mutableStateOf(profile.vedaShakhaDevanagari) }
+    var vedaIast by remember(profileKey) { mutableStateOf(profile.vedaShakhaIast) }
+    var gotraDev by remember(profileKey) { mutableStateOf(profile.gotraDevanagari) }
+    var gotraIast by remember(profileKey) { mutableStateOf(profile.gotraIast) }
+    var gotraDevOverridden by remember(profileKey) { mutableStateOf(false) }
+    var pravaraDev by remember(profileKey) { mutableStateOf(profile.pravaraDevanagari) }
+    var pravaraIast by remember(profileKey) { mutableStateOf(profile.pravaraIast) }
+    var pravaraDevOverridden by remember(profileKey) { mutableStateOf(false) }
+    var nakshatraDev by remember(profileKey) { mutableStateOf(profile.janmaNakshatraDevanagari) }
+    var nakshatraIast by remember(profileKey) { mutableStateOf(profile.janmaNakshatraIast) }
+    var nakshatraPada by remember(profileKey) { mutableIntStateOf(profile.janmaNakshatraPada) }
+    var rashiDev by remember(profileKey) { mutableStateOf(profile.janmaRashiDevanagari) }
+    var rashiIast by remember(profileKey) { mutableStateOf(profile.janmaRashiIast) }
+    var lagnaDev by remember(profileKey) { mutableStateOf(profile.janmaLagnaDevanagari) }
+    var lagnaIast by remember(profileKey) { mutableStateOf(profile.janmaLagnaIast) }
+    var birthInput by remember(profileKey) {
+        mutableStateOf(BirthChartCalculator.inputFor(profile))
+    }
+    var janmaMode by remember(profileKey) {
+        mutableStateOf(
+            if (profile.birthDateIso.isNotBlank() ||
+                (profile.janmaRashiDevanagari.isBlank() && profile.janmaNakshatraDevanagari.isBlank())
+            ) {
+                JanmaInputMode.CALCULATE
+            } else {
+                JanmaInputMode.MANUAL
+            }
+        )
     }
 
     var showGotraSheet by remember { mutableStateOf(false) }
@@ -149,8 +149,36 @@ fun ProfileScreen(
 
     val savedMsg = stringResource(R.string.profile_saved)
 
+    fun persistCalculatedJanma(chart: BirthChartResult, input: BirthChartInput) {
+        rashiDev = chart.rashi.devanagari
+        rashiIast = chart.rashi.iast
+        nakshatraDev = chart.nakshatra.devanagari
+        nakshatraIast = chart.nakshatra.iast
+        nakshatraPada = chart.nakshatraPada
+        lagnaDev = chart.lagna.devanagari
+        lagnaIast = chart.lagna.iast
+        birthInput = input
+        onSaveProfile(
+            profile.copy(
+                janmaRashiDevanagari = chart.rashi.devanagari,
+                janmaRashiIast = chart.rashi.iast,
+                janmaNakshatraDevanagari = chart.nakshatra.devanagari,
+                janmaNakshatraIast = chart.nakshatra.iast,
+                janmaNakshatraPada = chart.nakshatraPada,
+                janmaLagnaDevanagari = chart.lagna.devanagari,
+                janmaLagnaIast = chart.lagna.iast,
+                birthDateIso = input.birthDateIso,
+                birthTime24 = input.birthTime24,
+                birthPlaceName = input.birthPlace.name,
+                birthLatitude = input.birthPlace.latitude,
+                birthLongitude = input.birthPlace.longitude,
+                birthTimezoneId = input.birthPlace.timeZoneId
+            )
+        )
+    }
+
     Box(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize().imePadding(),
         contentAlignment = Alignment.TopCenter
     ) {
         Column(
@@ -617,21 +645,50 @@ fun ProfileScreen(
                 ProfileTextField(
                     label = stringResource(R.string.profile_gotra_dev),
                     value = gotraDev,
-                    onValueChange = { gotraDev = it },
+                    onValueChange = {
+                        gotraDev = it
+                        gotraDevOverridden = true
+                    },
+                    trailingIcon = {
+                        AutoSyncResetIcon(
+                            isOverridden = gotraDevOverridden,
+                            onReset = {
+                                gotraDevOverridden = false
+                                gotraDev = DevanagariTransliterator.transliterateToDevanagari(gotraIast)
+                            }
+                        )
+                    },
                     testTag = "profile_gotra_dev_input"
                 )
                 Spacer(modifier = Modifier.height(10.dp))
                 ProfileTextField(
                     label = stringResource(R.string.profile_gotra_iast),
                     value = gotraIast,
-                    onValueChange = { gotraIast = it },
+                    onValueChange = {
+                        gotraIast = it
+                        if (!gotraDevOverridden) {
+                            gotraDev = DevanagariTransliterator.transliterateToDevanagari(it)
+                        }
+                    },
                     testTag = "profile_gotra_iast_input"
                 )
                 Spacer(modifier = Modifier.height(10.dp))
                 ProfileTextField(
                     label = stringResource(R.string.profile_pravara_dev),
                     value = pravaraDev,
-                    onValueChange = { pravaraDev = it },
+                    onValueChange = {
+                        pravaraDev = it
+                        pravaraDevOverridden = true
+                    },
+                    trailingIcon = {
+                        AutoSyncResetIcon(
+                            isOverridden = pravaraDevOverridden,
+                            onReset = {
+                                pravaraDevOverridden = false
+                                pravaraDev = DevanagariTransliterator.transliterateToDevanagari(pravaraIast)
+                            }
+                        )
+                    },
                     testTag = "profile_pravara_dev_input",
                     singleLine = false
                 )
@@ -639,7 +696,12 @@ fun ProfileScreen(
                 ProfileTextField(
                     label = stringResource(R.string.profile_pravara_iast),
                     value = pravaraIast,
-                    onValueChange = { pravaraIast = it },
+                    onValueChange = {
+                        pravaraIast = it
+                        if (!pravaraDevOverridden) {
+                            pravaraDev = DevanagariTransliterator.transliterateToDevanagari(it)
+                        }
+                    },
                     testTag = "profile_pravara_iast_input",
                     singleLine = false
                 )
@@ -662,12 +724,22 @@ fun ProfileScreen(
                     nakshatraPada = nakshatraPada,
                     lagnaDev = lagnaDev,
                     lagnaIast = lagnaIast,
-                    initialMode = if (rashiDev.isNotBlank() || nakshatraDev.isNotBlank()) {
-                        JanmaInputMode.MANUAL
-                    } else {
-                        JanmaInputMode.CALCULATE
+                    mode = janmaMode,
+                    onModeChange = { janmaMode = it },
+                    birthInput = birthInput,
+                    onBirthInputChange = {
+                        birthInput = it
+                        if (janmaMode == JanmaInputMode.CALCULATE) {
+                            rashiDev = ""
+                            rashiIast = ""
+                            nakshatraDev = ""
+                            nakshatraIast = ""
+                            nakshatraPada = 0
+                            lagnaDev = ""
+                            lagnaIast = ""
+                        }
                     },
-                    onUpdateJanma = { rD, rI, nD, nI, pada, lD, lI, _, _, _ ->
+                    onUpdateJanma = { rD, rI, nD, nI, pada, lD, lI ->
                         rashiDev = rD
                         rashiIast = rI
                         nakshatraDev = nD
@@ -676,6 +748,7 @@ fun ProfileScreen(
                         lagnaDev = lD
                         lagnaIast = lI
                     },
+                    onCalculate = ::persistCalculatedJanma,
                     onGeocodeBirthPlace = onGeocodeBirthPlace
                 )
             }
@@ -683,6 +756,20 @@ fun ProfileScreen(
             // Save Button
             Button(
                 onClick = {
+                    val calculated = if (janmaMode == JanmaInputMode.CALCULATE) {
+                        BirthChartCalculator.calculate(birthInput)
+                    } else {
+                        null
+                    }
+                    calculated?.let { chart ->
+                        rashiDev = chart.rashi.devanagari
+                        rashiIast = chart.rashi.iast
+                        nakshatraDev = chart.nakshatra.devanagari
+                        nakshatraIast = chart.nakshatra.iast
+                        nakshatraPada = chart.nakshatraPada
+                        lagnaDev = chart.lagna.devanagari
+                        lagnaIast = chart.lagna.iast
+                    }
                     onSaveProfile(
                         profile.copy(
                             relationLabel = relationLabel.trim().ifBlank { "Self" },
@@ -696,13 +783,19 @@ fun ProfileScreen(
                             gotraIast = gotraIast.trim(),
                             pravaraDevanagari = pravaraDev.trim(),
                             pravaraIast = pravaraIast.trim(),
-                            janmaNakshatraDevanagari = nakshatraDev.trim(),
-                            janmaNakshatraIast = nakshatraIast.trim(),
-                            janmaNakshatraPada = nakshatraPada,
-                            janmaRashiDevanagari = rashiDev.trim(),
-                            janmaRashiIast = rashiIast.trim(),
-                            janmaLagnaDevanagari = lagnaDev.trim(),
-                            janmaLagnaIast = lagnaIast.trim()
+                            janmaNakshatraDevanagari = (calculated?.nakshatra?.devanagari ?: nakshatraDev).trim(),
+                            janmaNakshatraIast = (calculated?.nakshatra?.iast ?: nakshatraIast).trim(),
+                            janmaNakshatraPada = calculated?.nakshatraPada ?: nakshatraPada,
+                            janmaRashiDevanagari = (calculated?.rashi?.devanagari ?: rashiDev).trim(),
+                            janmaRashiIast = (calculated?.rashi?.iast ?: rashiIast).trim(),
+                            janmaLagnaDevanagari = (calculated?.lagna?.devanagari ?: lagnaDev).trim(),
+                            janmaLagnaIast = (calculated?.lagna?.iast ?: lagnaIast).trim(),
+                            birthDateIso = birthInput.birthDateIso,
+                            birthTime24 = birthInput.birthTime24,
+                            birthPlaceName = birthInput.birthPlace.name,
+                            birthLatitude = birthInput.birthPlace.latitude,
+                            birthLongitude = birthInput.birthPlace.longitude,
+                            birthTimezoneId = birthInput.birthPlace.timeZoneId
                         )
                     )
                     onShowMessage(savedMsg)
@@ -792,8 +885,10 @@ fun ProfileScreen(
             onSelect = { preset ->
                 gotraDev = preset.gotraDevanagari
                 gotraIast = preset.gotraIast
+                gotraDevOverridden = false
                 pravaraDev = preset.pravaraDevanagari
                 pravaraIast = preset.pravaraIast
+                pravaraDevOverridden = false
                 showGotraSheet = false
             },
             onChooseCustom = {

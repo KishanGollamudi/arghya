@@ -7,7 +7,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -48,6 +51,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -66,9 +70,13 @@ import com.kishan.arghya.data.model.PanchangInfo
 import com.kishan.arghya.data.model.ScriptMode
 import com.kishan.arghya.data.model.UserProfile
 import com.kishan.arghya.domain.BirthPlaceCity
+import com.kishan.arghya.domain.BirthChartCalculator
+import com.kishan.arghya.domain.BirthChartInput
+import com.kishan.arghya.domain.BirthChartResult
 import com.kishan.arghya.domain.DevanagariTransliterator
 import com.kishan.arghya.domain.SankalpaGenerator
 import com.kishan.arghya.ui.components.BilingualTermSheet
+import com.kishan.arghya.ui.components.AutoSyncResetIcon
 import com.kishan.arghya.ui.components.JanmaInputMode
 import com.kishan.arghya.ui.components.PaperCard
 import com.kishan.arghya.ui.components.PickerSummaryTile
@@ -91,12 +99,20 @@ fun OnboardingScreen(
     onSkip: () -> Unit,
     onCancelOverlay: () -> Unit,
     onComplete: (FamilyProfileEntity) -> Unit,
+    onPersistCalculatedProfile: (FamilyProfileEntity, (Long) -> Unit) -> Unit,
     onOpenCityPicker: () -> Unit,
     onRequestGps: () -> Unit,
     onGeocodeBirthPlace: suspend (String) -> BirthPlaceCity?,
     modifier: Modifier = Modifier
 ) {
-    var step by remember { mutableIntStateOf(0) } // 0 = Lineage, 1 = Janma, 2 = Location & Preview
+    val profileKey = if (!existingProfile.isOnboardingCompleted && !isAddingFamilyMember) {
+        0L
+    } else {
+        existingProfile.activeFamilyProfileId
+    }
+    var step by remember(profileKey, isAddingFamilyMember) {
+        mutableIntStateOf(0)
+    } // 0 = Lineage, 1 = Janma, 2 = Location & Preview
 
     val prefillNameIast = if (!isAddingFamilyMember && existingProfile.nameIast != UserProfile.DEFAULT_NAME_IAST) {
         existingProfile.nameIast
@@ -105,42 +121,90 @@ fun OnboardingScreen(
         existingProfile.nameDevanagari
     } else ""
 
-    var relationLabel by remember { mutableStateOf(if (isAddingFamilyMember) "Spouse" else existingProfile.relationLabel.ifBlank { "Self" }) }
-    var nameIast by remember { mutableStateOf(prefillNameIast) }
-    var nameDev by remember { mutableStateOf(prefillNameDev) }
-    var hasManualDevEdit by remember { mutableStateOf(prefillNameDev.isNotBlank()) }
-    var suffixIast by remember { mutableStateOf(if (isAddingFamilyMember) "" else existingProfile.suffixIast) }
-    var suffixDev by remember { mutableStateOf(if (isAddingFamilyMember) "" else existingProfile.suffixDevanagari) }
+    var draftProfileId by remember(profileKey, isAddingFamilyMember) {
+        mutableLongStateOf(if (isAddingFamilyMember) 0L else existingProfile.activeFamilyProfileId)
+    }
+    var relationLabel by remember(profileKey, isAddingFamilyMember) {
+        mutableStateOf(if (isAddingFamilyMember) "Spouse" else existingProfile.relationLabel.ifBlank { "Self" })
+    }
+    var nameIast by remember(profileKey, isAddingFamilyMember) { mutableStateOf(prefillNameIast) }
+    var nameDev by remember(profileKey, isAddingFamilyMember) { mutableStateOf(prefillNameDev) }
+    var hasManualDevEdit by remember(profileKey, isAddingFamilyMember) {
+        mutableStateOf(prefillNameDev.isNotBlank())
+    }
+    var suffixIast by remember(profileKey, isAddingFamilyMember) {
+        mutableStateOf(if (isAddingFamilyMember) "" else existingProfile.suffixIast)
+    }
+    var suffixDev by remember(profileKey, isAddingFamilyMember) {
+        mutableStateOf(if (isAddingFamilyMember) "" else existingProfile.suffixDevanagari)
+    }
 
-    var vedaDev by remember { mutableStateOf(existingProfile.vedaShakhaDevanagari.ifBlank { UserProfile.DEFAULT_VEDA_DEV }) }
-    var vedaIast by remember { mutableStateOf(existingProfile.vedaShakhaIast.ifBlank { UserProfile.DEFAULT_VEDA_IAST }) }
-    var gotraDev by remember { mutableStateOf(existingProfile.gotraDevanagari.ifBlank { UserProfile.DEFAULT_GOTRA_DEV }) }
-    var gotraIast by remember { mutableStateOf(existingProfile.gotraIast.ifBlank { UserProfile.DEFAULT_GOTRA_IAST }) }
-    var pravaraDev by remember { mutableStateOf(existingProfile.pravaraDevanagari.ifBlank { UserProfile.DEFAULT_PRAVARA_DEV }) }
-    var pravaraIast by remember { mutableStateOf(existingProfile.pravaraIast.ifBlank { UserProfile.DEFAULT_PRAVARA_IAST }) }
-    var isCustomGotraMode by remember { mutableStateOf(false) }
+    var vedaDev by remember(profileKey, isAddingFamilyMember) {
+        mutableStateOf(existingProfile.vedaShakhaDevanagari.ifBlank { UserProfile.DEFAULT_VEDA_DEV })
+    }
+    var vedaIast by remember(profileKey, isAddingFamilyMember) {
+        mutableStateOf(existingProfile.vedaShakhaIast.ifBlank { UserProfile.DEFAULT_VEDA_IAST })
+    }
+    var gotraDev by remember(profileKey, isAddingFamilyMember) {
+        mutableStateOf(existingProfile.gotraDevanagari.ifBlank { UserProfile.DEFAULT_GOTRA_DEV })
+    }
+    var gotraIast by remember(profileKey, isAddingFamilyMember) {
+        mutableStateOf(existingProfile.gotraIast.ifBlank { UserProfile.DEFAULT_GOTRA_IAST })
+    }
+    var gotraDevOverridden by remember(profileKey, isAddingFamilyMember) { mutableStateOf(false) }
+    var pravaraDev by remember(profileKey, isAddingFamilyMember) {
+        mutableStateOf(existingProfile.pravaraDevanagari.ifBlank { UserProfile.DEFAULT_PRAVARA_DEV })
+    }
+    var pravaraIast by remember(profileKey, isAddingFamilyMember) {
+        mutableStateOf(existingProfile.pravaraIast.ifBlank { UserProfile.DEFAULT_PRAVARA_IAST })
+    }
+    var pravaraDevOverridden by remember(profileKey, isAddingFamilyMember) { mutableStateOf(false) }
+    var isCustomGotraMode by remember(profileKey, isAddingFamilyMember) { mutableStateOf(false) }
 
-    var rashiDev by remember { mutableStateOf(if (isAddingFamilyMember) "" else existingProfile.janmaRashiDevanagari) }
-    var rashiIast by remember { mutableStateOf(if (isAddingFamilyMember) "" else existingProfile.janmaRashiIast) }
-    var nakshatraDev by remember { mutableStateOf(if (isAddingFamilyMember) "" else existingProfile.janmaNakshatraDevanagari) }
-    var nakshatraIast by remember { mutableStateOf(if (isAddingFamilyMember) "" else existingProfile.janmaNakshatraIast) }
-    var nakshatraPada by remember { mutableIntStateOf(if (isAddingFamilyMember) 0 else existingProfile.janmaNakshatraPada) }
-    var lagnaDev by remember { mutableStateOf(if (isAddingFamilyMember) "" else existingProfile.janmaLagnaDevanagari) }
-    var lagnaIast by remember { mutableStateOf(if (isAddingFamilyMember) "" else existingProfile.janmaLagnaIast) }
-    var birthDateIso by remember { mutableStateOf("") }
-    var birthTime24 by remember { mutableStateOf("") }
-    var birthPlaceName by remember { mutableStateOf("") }
+    var rashiDev by remember(profileKey, isAddingFamilyMember) {
+        mutableStateOf(if (isAddingFamilyMember) "" else existingProfile.janmaRashiDevanagari)
+    }
+    var rashiIast by remember(profileKey, isAddingFamilyMember) {
+        mutableStateOf(if (isAddingFamilyMember) "" else existingProfile.janmaRashiIast)
+    }
+    var nakshatraDev by remember(profileKey, isAddingFamilyMember) {
+        mutableStateOf(if (isAddingFamilyMember) "" else existingProfile.janmaNakshatraDevanagari)
+    }
+    var nakshatraIast by remember(profileKey, isAddingFamilyMember) {
+        mutableStateOf(if (isAddingFamilyMember) "" else existingProfile.janmaNakshatraIast)
+    }
+    var nakshatraPada by remember(profileKey, isAddingFamilyMember) {
+        mutableIntStateOf(if (isAddingFamilyMember) 0 else existingProfile.janmaNakshatraPada)
+    }
+    var lagnaDev by remember(profileKey, isAddingFamilyMember) {
+        mutableStateOf(if (isAddingFamilyMember) "" else existingProfile.janmaLagnaDevanagari)
+    }
+    var lagnaIast by remember(profileKey, isAddingFamilyMember) {
+        mutableStateOf(if (isAddingFamilyMember) "" else existingProfile.janmaLagnaIast)
+    }
+    var birthInput by remember(profileKey, isAddingFamilyMember) {
+        mutableStateOf(
+            BirthChartCalculator.inputFor(
+                if (isAddingFamilyMember) UserProfile() else existingProfile
+            )
+        )
+    }
+    var janmaMode by remember(profileKey, isAddingFamilyMember) {
+        mutableStateOf(JanmaInputMode.CALCULATE)
+    }
 
-    var previewScript by remember { mutableStateOf(existingProfile.scriptMode) }
-    var showGotraSheet by remember { mutableStateOf(false) }
-    var showVedaSheet by remember { mutableStateOf(false) }
+    var previewScript by remember(profileKey, isAddingFamilyMember) {
+        mutableStateOf(existingProfile.scriptMode)
+    }
+    var showGotraSheet by remember(profileKey, isAddingFamilyMember) { mutableStateOf(false) }
+    var showVedaSheet by remember(profileKey, isAddingFamilyMember) { mutableStateOf(false) }
 
     BackHandler(enabled = step > 0 || !isFirstLaunch) {
         if (step > 0) step -= 1 else onCancelOverlay()
     }
 
     val draftEntity = FamilyProfileEntity(
-        id = if (isAddingFamilyMember) 0L else existingProfile.activeFamilyProfileId,
+        id = draftProfileId,
         relationLabel = relationLabel.trim().ifBlank { "Self" },
         nameDevanagari = nameDev.trim().ifBlank {
             DevanagariTransliterator.transliterate(nameIast).ifBlank { UserProfile.DEFAULT_NAME_DEV }
@@ -161,16 +225,51 @@ fun OnboardingScreen(
         janmaRashiIast = rashiIast.trim(),
         janmaLagnaDevanagari = lagnaDev.trim(),
         janmaLagnaIast = lagnaIast.trim(),
-        birthDateIso = birthDateIso,
-        birthTime24 = birthTime24,
-        birthPlaceName = birthPlaceName
+        birthDateIso = birthInput.birthDateIso,
+        birthTime24 = birthInput.birthTime24,
+        birthPlaceName = birthInput.birthPlace.name,
+        birthLatitude = birthInput.birthPlace.latitude,
+        birthLongitude = birthInput.birthPlace.longitude,
+        birthTimezoneId = birthInput.birthPlace.timeZoneId
     )
+
+    fun persistCalculatedJanma(chart: BirthChartResult, input: BirthChartInput) {
+        rashiDev = chart.rashi.devanagari
+        rashiIast = chart.rashi.iast
+        nakshatraDev = chart.nakshatra.devanagari
+        nakshatraIast = chart.nakshatra.iast
+        nakshatraPada = chart.nakshatraPada
+        lagnaDev = chart.lagna.devanagari
+        lagnaIast = chart.lagna.iast
+        birthInput = input
+        onPersistCalculatedProfile(
+            draftEntity.copy(
+                janmaRashiDevanagari = chart.rashi.devanagari,
+                janmaRashiIast = chart.rashi.iast,
+                janmaNakshatraDevanagari = chart.nakshatra.devanagari,
+                janmaNakshatraIast = chart.nakshatra.iast,
+                janmaNakshatraPada = chart.nakshatraPada,
+                janmaLagnaDevanagari = chart.lagna.devanagari,
+                janmaLagnaIast = chart.lagna.iast,
+                birthDateIso = input.birthDateIso,
+                birthTime24 = input.birthTime24,
+                birthPlaceName = input.birthPlace.name,
+                birthLatitude = input.birthPlace.latitude,
+                birthLongitude = input.birthPlace.longitude,
+                birthTimezoneId = input.birthPlace.timeZoneId
+            )
+        ) { draftProfileId = it }
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
-            Column(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .statusBarsPadding()
+            ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -205,6 +304,9 @@ fun OnboardingScreen(
         },
         bottomBar = {
             Surface(
+                modifier = Modifier
+                    .navigationBarsPadding()
+                    .imePadding(),
                 color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
             ) {
@@ -238,7 +340,37 @@ fun OnboardingScreen(
                             if (step < 2) {
                                 step += 1
                             } else {
-                                onComplete(draftEntity)
+                                val chart = if (janmaMode == JanmaInputMode.CALCULATE) {
+                                    BirthChartCalculator.calculate(birthInput)
+                                } else {
+                                    null
+                                }
+                                chart?.let {
+                                    rashiDev = it.rashi.devanagari
+                                    rashiIast = it.rashi.iast
+                                    nakshatraDev = it.nakshatra.devanagari
+                                    nakshatraIast = it.nakshatra.iast
+                                    nakshatraPada = it.nakshatraPada
+                                    lagnaDev = it.lagna.devanagari
+                                    lagnaIast = it.lagna.iast
+                                }
+                                onComplete(
+                                    draftEntity.copy(
+                                        janmaRashiDevanagari = chart?.rashi?.devanagari ?: rashiDev.trim(),
+                                        janmaRashiIast = chart?.rashi?.iast ?: rashiIast.trim(),
+                                        janmaNakshatraDevanagari = chart?.nakshatra?.devanagari ?: nakshatraDev.trim(),
+                                        janmaNakshatraIast = chart?.nakshatra?.iast ?: nakshatraIast.trim(),
+                                        janmaNakshatraPada = chart?.nakshatraPada ?: nakshatraPada,
+                                        janmaLagnaDevanagari = chart?.lagna?.devanagari ?: lagnaDev.trim(),
+                                        janmaLagnaIast = chart?.lagna?.iast ?: lagnaIast.trim(),
+                                        birthDateIso = birthInput.birthDateIso,
+                                        birthTime24 = birthInput.birthTime24,
+                                        birthPlaceName = birthInput.birthPlace.name,
+                                        birthLatitude = birthInput.birthPlace.latitude,
+                                        birthLongitude = birthInput.birthPlace.longitude,
+                                        birthTimezoneId = birthInput.birthPlace.timeZoneId
+                                    )
+                                )
                             }
                         },
                         colors = ButtonDefaults.buttonColors(
@@ -450,21 +582,50 @@ fun OnboardingScreen(
                                 ProfileTextField(
                                     label = stringResource(R.string.profile_gotra_dev),
                                     value = gotraDev,
-                                    onValueChange = { gotraDev = it },
+                                    onValueChange = {
+                                        gotraDev = it
+                                        gotraDevOverridden = true
+                                    },
+                                    trailingIcon = {
+                                        AutoSyncResetIcon(
+                                            isOverridden = gotraDevOverridden,
+                                            onReset = {
+                                                gotraDevOverridden = false
+                                                gotraDev = DevanagariTransliterator.transliterateToDevanagari(gotraIast)
+                                            }
+                                        )
+                                    },
                                     testTag = "onboarding_custom_gotra_dev"
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
                                 ProfileTextField(
                                     label = stringResource(R.string.profile_gotra_iast),
                                     value = gotraIast,
-                                    onValueChange = { gotraIast = it },
+                                    onValueChange = {
+                                        gotraIast = it
+                                        if (!gotraDevOverridden) {
+                                            gotraDev = DevanagariTransliterator.transliterateToDevanagari(it)
+                                        }
+                                    },
                                     testTag = "onboarding_custom_gotra_iast"
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
                                 ProfileTextField(
                                     label = stringResource(R.string.profile_pravara_dev),
                                     value = pravaraDev,
-                                    onValueChange = { pravaraDev = it },
+                                    onValueChange = {
+                                        pravaraDev = it
+                                        pravaraDevOverridden = true
+                                    },
+                                    trailingIcon = {
+                                        AutoSyncResetIcon(
+                                            isOverridden = pravaraDevOverridden,
+                                            onReset = {
+                                                pravaraDevOverridden = false
+                                                pravaraDev = DevanagariTransliterator.transliterateToDevanagari(pravaraIast)
+                                            }
+                                        )
+                                    },
                                     singleLine = false,
                                     testTag = "onboarding_custom_pravara_dev"
                                 )
@@ -472,7 +633,12 @@ fun OnboardingScreen(
                                 ProfileTextField(
                                     label = stringResource(R.string.profile_pravara_iast),
                                     value = pravaraIast,
-                                    onValueChange = { pravaraIast = it },
+                                    onValueChange = {
+                                        pravaraIast = it
+                                        if (!pravaraDevOverridden) {
+                                            pravaraDev = DevanagariTransliterator.transliterateToDevanagari(it)
+                                        }
+                                    },
                                     singleLine = false,
                                     testTag = "onboarding_custom_pravara_iast"
                                 )
@@ -498,8 +664,22 @@ fun OnboardingScreen(
                                 nakshatraPada = nakshatraPada,
                                 lagnaDev = lagnaDev,
                                 lagnaIast = lagnaIast,
-                                initialMode = JanmaInputMode.CALCULATE,
-                                onUpdateJanma = { rD, rI, nD, nI, pada, lD, lI, bDate, bTime, bPlace ->
+                                mode = janmaMode,
+                                onModeChange = { janmaMode = it },
+                                birthInput = birthInput,
+                                onBirthInputChange = {
+                                    birthInput = it
+                                    if (janmaMode == JanmaInputMode.CALCULATE) {
+                                        rashiDev = ""
+                                        rashiIast = ""
+                                        nakshatraDev = ""
+                                        nakshatraIast = ""
+                                        nakshatraPada = 0
+                                        lagnaDev = ""
+                                        lagnaIast = ""
+                                    }
+                                },
+                                onUpdateJanma = { rD, rI, nD, nI, pada, lD, lI ->
                                     rashiDev = rD
                                     rashiIast = rI
                                     nakshatraDev = nD
@@ -507,10 +687,8 @@ fun OnboardingScreen(
                                     nakshatraPada = pada
                                     lagnaDev = lD
                                     lagnaIast = lI
-                                    if (bDate.isNotBlank()) birthDateIso = bDate
-                                    if (bTime.isNotBlank()) birthTime24 = bTime
-                                    if (bPlace.isNotBlank()) birthPlaceName = bPlace
                                 },
+                                onCalculate = ::persistCalculatedJanma,
                                 onGeocodeBirthPlace = onGeocodeBirthPlace
                             )
                         }
@@ -612,8 +790,10 @@ fun OnboardingScreen(
             onSelect = { preset ->
                 gotraDev = preset.gotraDevanagari
                 gotraIast = preset.gotraIast
+                gotraDevOverridden = false
                 pravaraDev = preset.pravaraDevanagari
                 pravaraIast = preset.pravaraIast
+                pravaraDevOverridden = false
                 isCustomGotraMode = false
                 showGotraSheet = false
             },
