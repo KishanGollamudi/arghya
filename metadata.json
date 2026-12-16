@@ -1,0 +1,6 @@
+{
+  "name": "Arghya",
+  "description": "Offline Vedic Panchangam, Trikala Sandhya timings, location-aware Sankalpa generator, and Devanagari Sloka reader.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

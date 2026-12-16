@@ -1,0 +1,121 @@
+<resources>
+    <string name="app_name">Arghya</string>
+    <string name="main_header_title">Arghya · अर्घ्य</string>
+    <string name="nav_today">Today</string>
+    <string name="nav_slokas">Slokas</string>
+    <string name="nav_profile">Profile</string>
+
+    <string name="today_trikala_title">त्रिकाल सन्ध्या</string>
+    <string name="today_trikala_subtitle">Trikala Sandhya Windows</string>
+    <string name="today_active_now">Active Now</string>
+    <string name="today_upcoming">Upcoming</string>
+    <string name="today_completed">Completed</string>
+    <string name="today_sunrise">Sunrise</string>
+    <string name="today_solar_noon">Solar Noon</string>
+    <string name="today_sunset">Sunset</string>
+    <string name="today_panchang_title">आज का पञ्चाङ्गम् · Today\'s Panchangam</string>
+    <string name="today_sankalpa_title">सङ्कल्पः · Daily Sankalpa</string>
+    <string name="today_sankalpa_expand">Expand full mantra</string>
+    <string name="today_sankalpa_collapse">Collapse</string>
+    <string name="today_sankalpa_fullscreen">Full Screen</string>
+    <string name="today_sankalpa_copy">Copy</string>
+    <string name="today_sankalpa_copied">Sankalpa copied to clipboard</string>
+
+    <string name="script_devanagari">देवनागरी</string>
+    <string name="script_iast">IAST</string>
+
+    <string name="slokas_search_hint">Search slokas, deities, mantras…</string>
+    <string name="slokas_filter_my">My Slokas</string>
+    <string name="slokas_filter_all">All</string>
+    <string name="slokas_empty_title">No matching slokas</string>
+    <string name="slokas_empty_subtitle">Try searching in Devanagari or English, or switch to All.</string>
+    <string name="slokas_empty_favorites_title">Your personal library is quiet</string>
+    <string name="slokas_empty_favorites_subtitle">Tap the bookmark icon on any stotra to pin it to My Slokas.</string>
+
+    <string name="reader_keep_screen_on">Screen stays awake</string>
+    <string name="reader_decrease_font">Decrease font size</string>
+    <string name="reader_increase_font">Increase font size</string>
+    <string name="reader_back">Navigate back</string>
+    <string name="reader_bookmark">Toggle My Slokas bookmark</string>
+
+    <string name="profile_title">प्रोफ़ाइल · Profile &amp; Sankalpa</string>
+    <string name="profile_section_identity">Personal Identity (सङ्कल्प परिचयः)</string>
+    <string name="profile_section_lineage">Vedic Lineage (गोत्र प्रवर शाखः)</string>
+    <string name="profile_section_janma">Janma Details (जन्म विवरणम्)</string>
+    <string name="profile_section_location">Location &amp; Kshetra (देशः / क्षेत्रम्)</string>
+    <string name="profile_section_appearance">Appearance &amp; Script</string>
+    <string name="profile_name_dev">Name (देवनागरी)</string>
+    <string name="profile_name_iast">Name (English / IAST)</string>
+    <string name="profile_suffix_dev">Suffix / Upadhi (देवनागरी)</string>
+    <string name="profile_suffix_iast">Suffix (English / IAST)</string>
+    <string name="profile_veda_dev">Veda &amp; Shakha (देवनागरी)</string>
+    <string name="profile_veda_iast">Veda &amp; Shakha (IAST)</string>
+    <string name="profile_gotra_dev">Gotra (देवनागरी)</string>
+    <string name="profile_gotra_iast">Gotra (IAST)</string>
+    <string name="profile_pravara_dev">Pravara (देवनागरी)</string>
+    <string name="profile_pravara_iast">Pravara (IAST)</string>
+    <string name="profile_choose_gotra_preset">Choose from Gotra &amp; Pravara Directory</string>
+    <string name="profile_janma_nakshatra">Janma Nakshatra</string>
+    <string name="profile_janma_rashi">Janma Rashi</string>
+    <string name="profile_janma_lagna">Janma Lagna</string>
+    <string name="profile_theme_light">Warm Paper</string>
+    <string name="profile_theme_dark">Sandalwood</string>
+    <string name="profile_theme_system">System</string>
+    <string name="profile_location_gps">Use Device GPS</string>
+    <string name="profile_location_manual">Manual City</string>
+    <string name="profile_location_refresh">Refresh GPS</string>
+    <string name="profile_location_select_city">Select City</string>
+    <string name="profile_saved">Profile preferences saved offline</string>
+
+    <string name="city_picker_title">Select Location (क्षेत्रम्)</string>
+    <string name="city_picker_gps_button">Use Current GPS Location</string>
+    <string name="city_picker_gps_fallback">Falls back to Hyderabad if GPS is unavailable</string>
+
+    <string name="notification_channel_sandhya_name">Trikala Sandhya Reminders</string>
+    <string name="notification_channel_sandhya_desc">Quiet temple bell reminder 10 minutes before Pratah, Madhyahnika, and Sayam Sandhya</string>
+
+    <string name="today_muhurta_title">मुहूर्त एवं काल · Muhurta &amp; Kaala</string>
+    <string name="today_rahu_kaal">राहु काल · Rahu Kaal</string>
+    <string name="today_yamagandam">यमगण्डम् · Yamagandam</string>
+    <string name="today_gulika_kaal">गुलिक काल · Gulika Kaal</string>
+    <string name="today_abhijit_muhurta">अभिजित् मुहूर्त · Abhijit Muhurta</string>
+
+    <string name="slokas_add_button">Add Sloka</string>
+    <string name="slokas_add_sheet_title">Add Custom Sloka (नवीन स्तोत्रम्)</string>
+    <string name="slokas_added_confirmation">Custom sloka saved to My Slokas</string>
+
+    <string name="profile_section_reminders">Sandhya Reminders (सन्ध्या स्मारकम्)</string>
+    <string name="profile_reminders_toggle_title">Daily Trikala Sandhya Alerts</string>
+    <string name="profile_reminders_toggle_subtitle">Quiet temple bell 10 mins before Pratah, Madhyahnika &amp; Sayam · Respects Do Not Disturb</string>
+    <string name="profile_section_backup">Backup &amp; Restore (JSON)</string>
+    <string name="profile_backup_description">Export or restore all saved family profiles, My Slokas bookmarks, and custom slokas.</string>
+    <string name="profile_backup_export">Export JSON</string>
+    <string name="profile_backup_restore">Restore JSON</string>
+
+    <string name="profile_section_family">Family Profiles (परिवारः)</string>
+    <string name="profile_add_family_member">Add Member</string>
+    <string name="profile_setup_wizard">Setup Wizard</string>
+    <string name="profile_transliterate_hint">Auto-fill Devanagari from English name</string>
+
+    <string name="onboarding_welcome_title">स्वागतम् · Welcome to Arghya</string>
+    <string name="onboarding_welcome_subtitle">Personalize your daily Sankalpa offline. Everything stays privately on your device.</string>
+    <string name="onboarding_add_member_title">Add Family Member (परिवार सदस्यः)</string>
+    <string name="onboarding_skip">Skip for now</string>
+    <string name="onboarding_next">Continue</string>
+    <string name="onboarding_back">Back</string>
+    <string name="onboarding_complete">Save &amp; Begin</string>
+    <string name="onboarding_step_lineage">1. Identity &amp; Lineage</string>
+    <string name="onboarding_step_janma">2. Janma Details</string>
+    <string name="onboarding_step_preview">3. Location &amp; Preview</string>
+
+    <string name="janma_mode_calculate">Calculate from Birth</string>
+    <string name="janma_mode_manual">Enter Manually</string>
+    <string name="janma_calculate_subtitle">Offline Lahiri Sidereal calculation of Rashi, Nakshatra, Pada &amp; Lagna from your birth details.</string>
+    <string name="birth_date_label">Date of Birth</string>
+    <string name="birth_time_label">Time of Birth</string>
+    <string name="birth_place_label">Place of Birth</string>
+    <string name="birth_place_picker_title">Select Place of Birth (जन्मस्थानम्)</string>
+    <string name="birth_chart_calculate_action">Calculate Rashi, Nakshatra &amp; Lagna</string>
+    <string name="janma_pada_label">Nakshatra Pada (Optional)</string>
+    <string name="gotra_custom_option_label">Custom Gotra &amp; Pravara (Manual Entry)</string>
+</resources>
