@@ -1,0 +1,154 @@
+{
+  "vedaShakhas": [
+    {
+      "devanagari": "कृष्ण यजुर्वेदः (आपस्तम्ब सूत्रम्)",
+      "iast": "Kṛṣṇa Yajurveda (Āpastamba Sūtra)"
+    },
+    {
+      "devanagari": "कृष्ण यजुर्वेदः (बोधायन सूत्रम्)",
+      "iast": "Kṛṣṇa Yajurveda (Bodhāyana Sūtra)"
+    },
+    {
+      "devanagari": "शुक्ल यजुर्वेदः (माध्यन्दिन शाखा)",
+      "iast": "Śukla Yajurveda (Mādhyandina Śākhā)"
+    },
+    {
+      "devanagari": "शुक्ल यजुर्वेदः (काण्व शाखा)",
+      "iast": "Śukla Yajurveda (Kāṇva Śākhā)"
+    },
+    {
+      "devanagari": "ऋग्वेदः (आश्वलायन सूत्रम्)",
+      "iast": "Ṛgveda (Āśvalāyana Sūtra)"
+    },
+    {
+      "devanagari": "सामवेदः (कौथुम शाखा / द्राह्यायण सूत्रम्)",
+      "iast": "Sāmaveda (Kauthuma Śākhā / Drāhyāyaṇa Sūtra)"
+    },
+    {
+      "devanagari": "अथर्ववेदः (शौनक शाखा)",
+      "iast": "Atharvaveda (Śaunaka Śākhā)"
+    }
+  ],
+  "gotras": [
+    {
+      "id": "kanvasa",
+      "gotraDevanagari": "कण्वस गोत्रः",
+      "gotraIast": "Kāṇvasa Gotraḥ",
+      "pravaraDevanagari": "आङ्गिरस, आजमीढ (अजमेल), काण्वस त्रयार्षेय प्रवरान्वित",
+      "pravaraIast": "Āṅgirasa, Ājamīḍha (Ajamela), Kāṇvasa Trayārṣeya Pravarānvita",
+      "rishis": "Āṅgirasa · Ājamīḍha · Kāṇvasa (3 Rishis)"
+    },
+    {
+      "id": "bharadwaja",
+      "gotraDevanagari": "भारद्वाज गोत्रः",
+      "gotraIast": "Bhāradvāja Gotraḥ",
+      "pravaraDevanagari": "आङ्गिरस, बार्हस्पत्य, भारद्वाज त्रयार्षेय प्रवरान्वित",
+      "pravaraIast": "Āṅgirasa, Bārhaspatya, Bhāradvāja Trayārṣeya Pravarānvita",
+      "rishis": "Āṅgirasa · Bārhaspatya · Bhāradvāja (3 Rishis)"
+    },
+    {
+      "id": "kashyapa",
+      "gotraDevanagari": "काश्यप गोत्रः",
+      "gotraIast": "Kāśyapa Gotraḥ",
+      "pravaraDevanagari": "काश्यप, आवत्सार, नैध्रुव त्रयार्षेय प्रवरान्वित",
+      "pravaraIast": "Kāśyapa, Āvatsāra, Naidhruva Trayārṣeya Pravarānvita",
+      "rishis": "Kāśyapa · Āvatsāra · Naidhruva (3 Rishis)"
+    },
+    {
+      "id": "vasishta",
+      "gotraDevanagari": "वसिष्ठ गोत्रः",
+      "gotraIast": "Vasiṣṭha Gotraḥ",
+      "pravaraDevanagari": "वासिष्ठ, मैत्रावरुण, कौण्डिन्य त्रयार्षेय प्रवरान्वित",
+      "pravaraIast": "Vāsiṣṭha, Maitrāvaruṇa, Kauṇḍinya Trayārṣeya Pravarānvita",
+      "rishis": "Vāsiṣṭha · Maitrāvaruṇa · Kauṇḍinya (3 Rishis)"
+    },
+    {
+      "id": "kaundinya",
+      "gotraDevanagari": "कौण्डिन्य गोत्रः",
+      "gotraIast": "Kauṇḍinya Gotraḥ",
+      "pravaraDevanagari": "वासिष्ठ, मैत्रावरुण, कौण्डिन्य त्रयार्षेय प्रवरान्वित",
+      "pravaraIast": "Vāsiṣṭha, Maitrāvaruṇa, Kauṇḍinya Trayārṣeya Pravarānvita",
+      "rishis": "Vāsiṣṭha · Maitrāvaruṇa · Kauṇḍinya (3 Rishis)"
+    },
+    {
+      "id": "atreya",
+      "gotraDevanagari": "आत्रेय गोत्रः",
+      "gotraIast": "Ātreya Gotraḥ",
+      "pravaraDevanagari": "आत्रेय, आर्चनानस, श्यावाश्व त्रयार्षेय प्रवरान्वित",
+      "pravaraIast": "Ātreya, Ārcanānasa, Śyāvāśva Trayārṣeya Pravarānvita",
+      "rishis": "Ātreya · Ārcanānasa · Śyāvāśva (3 Rishis)"
+    },
+    {
+      "id": "srivatsa",
+      "gotraDevanagari": "श्रीवत्स गोत्रः",
+      "gotraIast": "Śrīvatsa Gotraḥ",
+      "pravaraDevanagari": "भार्गव, च्यावन, आप्नवान, और्व, जामदग्न्य पञ्चार्षेय प्रवरान्वित",
+      "pravaraIast": "Bhārgava, Cyāvana, Āpnavāna, Aurva, Jāmadagnya Pañcārṣeya Pravarānvita",
+      "rishis": "Bhārgava · Cyāvana · Āpnavāna · Aurva · Jāmadagnya (5 Rishis)"
+    },
+    {
+      "id": "harita",
+      "gotraDevanagari": "हरितस गोत्रः",
+      "gotraIast": "Haritasa Gotraḥ",
+      "pravaraDevanagari": "आङ्गिरस, अम्बरीष, यौवनाश्व त्रयार्षेय प्रवरान्वित",
+      "pravaraIast": "Āṅgirasa, Ambarīṣa, Yauvanāśva Trayārṣeya Pravarānvita",
+      "rishis": "Āṅgirasa · Ambarīṣa · Yauvanāśva (3 Rishis)"
+    },
+    {
+      "id": "kaushika",
+      "gotraDevanagari": "कौशिक गोत्रः",
+      "gotraIast": "Kauśika Gotraḥ",
+      "pravaraDevanagari": "वैश्वामित्र, अघमर्षण, कौशिक त्रयार्षेय प्रवरान्वित",
+      "pravaraIast": "Vaiśvāmitra, Aghamarṣaṇa, Kauśika Trayārṣeya Pravarānvita",
+      "rishis": "Vaiśvāmitra · Aghamarṣaṇa · Kauśika (3 Rishis)"
+    },
+    {
+      "id": "gautama",
+      "gotraDevanagari": "गौतम गोत्रः",
+      "gotraIast": "Gautama Gotraḥ",
+      "pravaraDevanagari": "आङ्गिरस, आयस्य, गौतम त्रयार्षेय प्रवरान्वित",
+      "pravaraIast": "Āṅgirasa, Āyasya, Gautama Trayārṣeya Pravarānvita",
+      "rishis": "Āṅgirasa · Āyasya · Gautama (3 Rishis)"
+    },
+    {
+      "id": "sandilya",
+      "gotraDevanagari": "शाण्डिल्य गोत्रः",
+      "gotraIast": "Śāṇḍilya Gotraḥ",
+      "pravaraDevanagari": "काश्यप, आवत्सार, शाण्डिल्य त्रयार्षेय प्रवरान्वित",
+      "pravaraIast": "Kāśyapa, Āvatsāra, Śāṇḍilya Trayārṣeya Pravarānvita",
+      "rishis": "Kāśyapa · Āvatsāra · Śāṇḍilya (3 Rishis)"
+    },
+    {
+      "id": "gargya",
+      "gotraDevanagari": "गार्ग्य गोत्रः",
+      "gotraIast": "Gārgya Gotraḥ",
+      "pravaraDevanagari": "आङ्गिरस, बार्हस्पत्य, भारद्वाज, शैन्य, गार्ग्य पञ्चार्षेय प्रवरान्वित",
+      "pravaraIast": "Āṅgirasa, Bārhaspatya, Bhāradvāja, Śainya, Gārgya Pañcārṣeya Pravarānvita",
+      "rishis": "Āṅgirasa · Bārhaspatya · Bhāradvāja · Śainya · Gārgya (5 Rishis)"
+    },
+    {
+      "id": "mudgala",
+      "gotraDevanagari": "मौद्गल्य गोत्रः",
+      "gotraIast": "Maudgalya Gotraḥ",
+      "pravaraDevanagari": "आङ्गिरस, भार्म्याश्व, मौद्गल्य त्रयार्षेय प्रवरान्वित",
+      "pravaraIast": "Āṅgirasa, Bhārmyāśva, Maudgalya Trayārṣeya Pravarānvita",
+      "rishis": "Āṅgirasa · Bhārmyāśva · Maudgalya (3 Rishis)"
+    },
+    {
+      "id": "vishwamitra",
+      "gotraDevanagari": "विश्वामित्र गोत्रः",
+      "gotraIast": "Viśvāmitra Gotraḥ",
+      "pravaraDevanagari": "वैश्वामित्र, देवरात, औदल त्रयार्षेय प्रवरान्वित",
+      "pravaraIast": "Vaiśvāmitra, Devarāta, Audala Trayārṣeya Pravarānvita",
+      "rishis": "Vaiśvāmitra · Devarāta · Audala (3 Rishis)"
+    },
+    {
+      "id": "jamadagni",
+      "gotraDevanagari": "जमदग्नि गोत्रः",
+      "gotraIast": "Jamadagni Gotraḥ",
+      "pravaraDevanagari": "भार्गव, च्यावन, आप्नवान, और्व, जामदग्न्य पञ्चार्षेय प्रवरान्वित",
+      "pravaraIast": "Bhārgava, Cyāvana, Āpnavāna, Aurva, Jāmadagnya Pañcārṣeya Pravarānvita",
+      "rishis": "Bhārgava · Cyāvana · Āpnavāna · Aurva · Jāmadagnya (5 Rishis)"
+    }
+  ]
+}
