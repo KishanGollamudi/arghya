@@ -41,6 +41,8 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import java.util.Calendar
+import java.util.TimeZone
 
 enum class MainTab { TODAY, SLOKAS, PROFILE }
 
@@ -103,6 +105,9 @@ class ArghyaViewModel(application: Application) : AndroidViewModel(application) 
         PanchangEngine.compute(CityKshetraDirectory.defaultCity)
     )
     val panchangInfo: StateFlow<PanchangInfo> = _panchangInfo.asStateFlow()
+
+    private val _selectedDateMillis = MutableStateFlow<Long?>(null)
+    val selectedDateMillis: StateFlow<Long?> = _selectedDateMillis.asStateFlow()
 
     val sankalpaResult: StateFlow<SankalpaResult> = combine(
         _panchangInfo,
@@ -180,11 +185,14 @@ class ArghyaViewModel(application: Application) : AndroidViewModel(application) 
             while (isActive) {
                 delay(60_000L)
                 val (city, isGps) = _resolvedCity.value
-                _panchangInfo.value = panchangRepository.getPanchang(
-                    city = city,
-                    nowMillis = System.currentTimeMillis(),
-                    isUsingGps = isGps
-                )
+                val now = System.currentTimeMillis()
+                if (_selectedDateMillis.value == null || isSelectedDateToday(city, now)) {
+                    _panchangInfo.value = panchangRepository.getPanchang(
+                        city = city,
+                        nowMillis = now,
+                        isUsingGps = isGps
+                    )
+                }
             }
         }
     }
@@ -203,14 +211,15 @@ class ArghyaViewModel(application: Application) : AndroidViewModel(application) 
                 SandhyaAlarmScheduler.scheduleAllForCity(getApplication(), resolved.first)
             }
             // Immediately show offline ephemeris so UI renders with zero latency, then upgrade with keyless Drik API / daily cache
+            val calculationTime = selectedDateTime(resolved.first, System.currentTimeMillis())
             _panchangInfo.value = PanchangEngine.compute(
                 city = resolved.first,
-                nowMillis = System.currentTimeMillis(),
+                nowMillis = calculationTime,
                 isUsingGps = resolved.second
             )
             _panchangInfo.value = panchangRepository.getPanchang(
                 city = resolved.first,
-                nowMillis = System.currentTimeMillis(),
+                nowMillis = calculationTime,
                 isUsingGps = resolved.second
             )
         } finally {
@@ -224,6 +233,69 @@ class ArghyaViewModel(application: Application) : AndroidViewModel(application) 
 
     fun selectSandhyaPeriod(period: SandhyaPeriod) {
         _selectedSandhyaPeriod.value = period
+    }
+
+    fun selectDate(dateUtcMillis: Long) {
+        val utc = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+            timeInMillis = dateUtcMillis
+        }
+        val normalizedDate = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+            clear()
+            set(utc.get(Calendar.YEAR), utc.get(Calendar.MONTH), utc.get(Calendar.DAY_OF_MONTH))
+        }.timeInMillis
+        _selectedDateMillis.value = normalizedDate
+        viewModelScope.launch {
+            val (city, isGps) = _resolvedCity.value
+            val calculationTime = selectedDateTime(city, System.currentTimeMillis())
+            _panchangInfo.value = PanchangEngine.compute(city, calculationTime, isGps)
+            val result = panchangRepository.getPanchang(city, calculationTime, isGps)
+            if (_selectedDateMillis.value == normalizedDate) _panchangInfo.value = result
+        }
+    }
+
+    fun resetSelectedDate() {
+        _selectedDateMillis.value = null
+        viewModelScope.launch {
+            val (city, isGps) = _resolvedCity.value
+            val now = System.currentTimeMillis()
+            _panchangInfo.value = PanchangEngine.compute(city, now, isGps)
+            val result = panchangRepository.getPanchang(city, now, isGps)
+            if (_selectedDateMillis.value == null) _panchangInfo.value = result
+        }
+    }
+
+    private fun selectedDateTime(city: CityKshetra, nowMillis: Long): Long {
+        val selected = _selectedDateMillis.value ?: return nowMillis
+        if (isSelectedDateToday(city, nowMillis)) return nowMillis
+        val selectedDate = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+            timeInMillis = selected
+        }
+        val localNow = Calendar.getInstance(TimeZone.getTimeZone(city.timeZoneId)).apply {
+            timeInMillis = nowMillis
+        }
+        return Calendar.getInstance(TimeZone.getTimeZone(city.timeZoneId)).apply {
+            set(
+                selectedDate.get(Calendar.YEAR),
+                selectedDate.get(Calendar.MONTH),
+                selectedDate.get(Calendar.DAY_OF_MONTH),
+                localNow.get(Calendar.HOUR_OF_DAY),
+                localNow.get(Calendar.MINUTE),
+                0
+            )
+            set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+    }
+
+    private fun isSelectedDateToday(city: CityKshetra, nowMillis: Long): Boolean {
+        val selected = _selectedDateMillis.value ?: return true
+        val selectedDate = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+            timeInMillis = selected
+        }
+        val localNow = Calendar.getInstance(TimeZone.getTimeZone(city.timeZoneId)).apply {
+            timeInMillis = nowMillis
+        }
+        return selectedDate.get(Calendar.YEAR) == localNow.get(Calendar.YEAR) &&
+            selectedDate.get(Calendar.DAY_OF_YEAR) == localNow.get(Calendar.DAY_OF_YEAR)
     }
 
     fun openSlokaReader(slug: String) {

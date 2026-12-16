@@ -94,6 +94,19 @@ object DevanagariTransliterator {
         }
     }
 
+    fun devanagariToTelugu(input: String): String = buildString(input.length) {
+        input.forEach { char ->
+            val code = char.code
+            append(
+                when (code) {
+                    0x0950 -> "ఓం"
+                    in 0x0900..0x094F, in 0x0966..0x096F -> (code + 0x300).toChar()
+                    else -> char
+                }
+            )
+        }
+    }
+
     private fun transliterateWord(rawWord: String): String {
         val lower = rawWord.lowercase(Locale.US)
         commonWordOverrides[lower]?.let { return it }

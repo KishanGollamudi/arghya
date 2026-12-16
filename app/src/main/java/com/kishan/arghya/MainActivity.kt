@@ -92,6 +92,7 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
     val selectedTab by viewModel.selectedTab.collectAsStateWithLifecycle()
     val readerTarget by viewModel.readerTarget.collectAsStateWithLifecycle()
     val panchang by viewModel.panchangInfo.collectAsStateWithLifecycle()
+    val selectedDateMillis by viewModel.selectedDateMillis.collectAsStateWithLifecycle()
     val sankalpa by viewModel.sankalpaResult.collectAsStateWithLifecycle()
     val slokas by viewModel.slokas.collectAsStateWithLifecycle()
     val searchQuery by viewModel.slokaSearchQuery.collectAsStateWithLifecycle()
@@ -229,8 +230,6 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
                         isFavorite = sloka.isFavorite,
                         onToggleFavorite = { viewModel.toggleSlokaFavorite(sloka.slug) },
                         onSelectScript = viewModel::setScriptMode,
-                        onDecreaseFont = { viewModel.adjustReaderFontSize(-2f) },
-                        onIncreaseFont = { viewModel.adjustReaderFontSize(2f) },
                         onBack = viewModel::closeReader
                     )
                 }
@@ -248,8 +247,6 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
                     isFavorite = null,
                     onToggleFavorite = null,
                     onSelectScript = viewModel::setScriptMode,
-                    onDecreaseFont = { viewModel.adjustReaderFontSize(-2f) },
-                    onIncreaseFont = { viewModel.adjustReaderFontSize(2f) },
                     onBack = viewModel::closeReader
                 )
             }
@@ -289,7 +286,9 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
                                     MainTab.TODAY -> TodayScreen(
                                         panchang = panchang,
                                         sankalpa = sankalpa,
+                                        userProfile = profile,
                                         scriptMode = profile.scriptMode,
+                                        selectedDateMillis = selectedDateMillis,
                                         familyProfiles = familyProfiles,
                                         activeFamilyProfileId = profile.activeFamilyProfileId,
                                         onSwitchFamilyProfile = { member ->
@@ -298,6 +297,8 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
                                         },
                                         onSelectScript = viewModel::setScriptMode,
                                         onSelectSandhyaPeriod = viewModel::selectSandhyaPeriod,
+                                        onSelectDate = viewModel::selectDate,
+                                        onResetDate = viewModel::resetSelectedDate,
                                         onOpenCityPicker = { showCityPicker = true },
                                         onOpenFullSankalpa = viewModel::openFullSankalpaReader,
                                         onShowMessage = showToastMessage

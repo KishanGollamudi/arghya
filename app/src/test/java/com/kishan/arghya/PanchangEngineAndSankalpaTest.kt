@@ -11,6 +11,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -263,6 +264,41 @@ class PanchangEngineAndSankalpaTest {
             countryCode = "AT"
         )
         assertTrue(vienna.kshetraDevanagari.contains("क्रौञ्चद्वीपे, पश्चिमदेशे"))
+    }
+
+    @Test
+    fun personalAlignmentWrapsTaraAndChandraCounts() {
+        val city = CityKshetraDirectory.findById("hyderabad")
+        val at = Calendar.getInstance(TimeZone.getTimeZone("Asia/Kolkata")).apply {
+            set(2026, Calendar.DECEMBER, 16, 12, 0, 0)
+            set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+        val panchang = PanchangEngine.compute(city, at)
+        val nakshatraIndex = PanchangEngine.NAKSHATRAS.indexOf(panchang.nakshatra)
+        val rashiIndex = (panchang.moonSiderealLongitude / 30.0).toInt()
+        val sameDayProfile = UserProfile(
+            janmaNakshatraIast = panchang.nakshatra.iast,
+            janmaRashiDevanagari = PanchangEngine.RASHIS[rashiIndex].devanagari
+        )
+        val sameDayAlignment = requireNotNull(PanchangEngine.personalAlignment(sameDayProfile, panchang))
+        assertEquals(1, sameDayAlignment.tarabalam)
+        assertEquals(1, sameDayAlignment.chandrabalam)
+
+        val profile = UserProfile(
+            janmaNakshatraDevanagari = PanchangEngine.NAKSHATRAS[(nakshatraIndex + 1) % 27].devanagari,
+            janmaRashiIast = PanchangEngine.RASHIS[(rashiIndex + 1) % 12].iast
+        )
+
+        val alignment = requireNotNull(PanchangEngine.personalAlignment(profile, panchang))
+        assertEquals(9, alignment.tarabalam)
+        assertEquals(12, alignment.chandrabalam)
+        assertNull(PanchangEngine.personalAlignment(UserProfile(), panchang))
+    }
+
+    @Test
+    fun devanagariToTeluguMapsScriptCharactersAndPreservesLatin() {
+        assertEquals("నమః। · 108", DevanagariTransliterator.devanagariToTelugu("नमः। · 108"))
+        assertEquals("ఓం", DevanagariTransliterator.devanagariToTelugu("ॐ"))
     }
 
     private fun containsTeluguScript(text: String): Boolean =
