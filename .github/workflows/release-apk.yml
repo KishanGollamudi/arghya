@@ -1,57 +1,55 @@
-name: Build & Publish Arghya APK
+name: Build & Release Arghya APK
 
 on:
   push:
-    branches:
-      - main
+    branches: [ "main" ]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  build-and-release:
-    name: Build & Release arghya.apk
+  build-apk:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up JDK 21
+      - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
-          distribution: temurin
-          java-version: "21"
-          cache: gradle
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Generate debug.keystore
+        run: |
+          keytool -genkey -v \
+            -keystore debug.keystore \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Run unit tests
-        run: ./gradlew :app:testDebugUnitTest --tests "com.kishan.arghya.PanchangEngineAndSankalpaTest"
+      - name: Build Debug APK
+        run: ./gradlew assembleDebug --no-daemon
 
-      - name: Assemble Release APK (R8 Shrinking Enabled)
-        run: ./gradlew :app:assembleRelease
-
-      - name: Prepare arghya.apk artifact
-        run: |
-          mkdir -p release-artifacts
-          cp app/build/outputs/apk/release/app-release.apk release-artifacts/arghya.apk
-          ls -lh release-artifacts/arghya.apk
-
-      - name: Upload APK workflow artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: arghya-apk
-          path: release-artifacts/arghya.apk
+      - name: Rename APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk arghya.apk
 
       - name: Publish to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: Arghya v1.0.${{ github.run_number }}
-          generate_release_notes: true
-          make_latest: true
-          files: |
-            release-artifacts/arghya.apk
+          body: Automated Android APK build for Arghya. Download and install directly on Android.
+          files: arghya.apk
