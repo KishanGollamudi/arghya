@@ -3,6 +3,14 @@ package com.kishan.arghya.ui.screens
 import android.app.Activity
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -74,6 +82,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -84,7 +93,10 @@ import com.kishan.arghya.data.model.ScriptMode
 import com.kishan.arghya.data.model.UserProfile
 import com.kishan.arghya.domain.TeluguTransliterator
 import com.kishan.arghya.ui.components.PaperCard
+import com.kishan.arghya.ui.components.buildSwaraAnnotatedString
+import com.kishan.arghya.ui.components.containsVedicSwara
 import com.kishan.arghya.ui.theme.DevanagariSerifFont
+import com.kishan.arghya.ui.theme.LocalSwaraPalette
 import com.kishan.arghya.ui.theme.TeluguSerifFont
 import com.kishan.arghya.ui.viewmodel.YagnopavitaMantraItem
 import kotlin.math.roundToInt
@@ -119,6 +131,7 @@ fun YagnopavitaScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val haptics = LocalHapticFeedback.current
     DisposableEffect(Unit) {
         val window = (context as? Activity)?.window
         window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -139,6 +152,13 @@ fun YagnopavitaScreen(
     var fontSizeSp by rememberSaveable { mutableFloatStateOf(initialFontSizeSp.coerceIn(14f, 32f)) }
     var japaTarget by rememberSaveable { mutableIntStateOf(28) }
     var japaCount by rememberSaveable { mutableIntStateOf(0) }
+
+    val animatedStepProgress by animateFloatAsState(
+        targetValue = (currentStepIndex + 1) / 5f,
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "yagnopavita_step_progress"
+    )
+    val swaraPalette = LocalSwaraPalette.current
 
     val stepDef = yagnopavitaSteps[currentStepIndex]
     val activeFontFamily = when (ritualScript) {
@@ -309,14 +329,14 @@ fun YagnopavitaScreen(
                     )
                 }
 
-                // Progress bar + clickable step chips
+                // Animated progress bar + clickable step chips
                 LinearProgressIndicator(
-                    progress = { (currentStepIndex + 1) / 5f },
+                    progress = { animatedStepProgress },
                     color = MaterialTheme.colorScheme.primary,
                     trackColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(3.dp)
+                        .height(4.dp)
                 )
                 Row(
                     modifier = Modifier
@@ -329,7 +349,12 @@ fun YagnopavitaScreen(
                         val selected = idx == currentStepIndex
                         FilterChip(
                             selected = selected,
-                            onClick = { currentStepIndex = idx },
+                            onClick = {
+                                if (currentStepIndex != idx) {
+                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    currentStepIndex = idx
+                                }
+                            },
                             label = {
                                 Text(
                                     text = step.chipLabel,
@@ -347,7 +372,9 @@ fun YagnopavitaScreen(
                                 borderColor = MaterialTheme.colorScheme.outline,
                                 selectedBorderColor = MaterialTheme.colorScheme.primary
                             ),
-                            modifier = Modifier.testTag("yagnopavita_step_chip_${step.number}")
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .testTag("yagnopavita_step_chip_${step.number}")
                         )
                     }
                 }
@@ -370,13 +397,14 @@ fun YagnopavitaScreen(
                 ) {
                     OutlinedButton(
                         onClick = {
+                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             if (currentStepIndex > 0) currentStepIndex -= 1 else onBack()
                         },
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                         shape = MaterialTheme.shapes.medium,
                         modifier = Modifier
                             .weight(1f)
-                            .height(48.dp)
+                            .heightIn(min = 48.dp)
                             .testTag("yagnopavita_prev_button")
                     ) {
                         Text(
@@ -387,8 +415,10 @@ fun YagnopavitaScreen(
                     Button(
                         onClick = {
                             if (currentStepIndex < yagnopavitaSteps.lastIndex) {
+                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 currentStepIndex += 1
                             } else {
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                                 onComplete()
                             }
                         },
@@ -399,7 +429,7 @@ fun YagnopavitaScreen(
                         ),
                         modifier = Modifier
                             .weight(1f)
-                            .height(48.dp)
+                            .heightIn(min = 48.dp)
                             .testTag("yagnopavita_next_button")
                     ) {
                         Text(
@@ -454,62 +484,78 @@ fun YagnopavitaScreen(
                     }
                 }
 
-                Text(
-                    text = when (ritualScript) {
-                        RitualScriptMode.DEVANAGARI -> stepDef.titleDev
-                        RitualScriptMode.TELUGU -> stepDef.titleTel
-                        RitualScriptMode.IAST -> stepDef.titleIast
+                AnimatedContent(
+                    targetState = currentStepIndex,
+                    transitionSpec = {
+                        fadeIn(animationSpec = tween(220)) togetherWith fadeOut(animationSpec = tween(180))
                     },
-                    style = MaterialTheme.typography.headlineSmall.copy(fontFamily = activeFontFamily),
-                    color = MaterialTheme.colorScheme.onBackground
-                )
+                    label = "yagnopavita_step_transition"
+                ) { animatedIdx ->
+                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        val animatedDef = yagnopavitaSteps[animatedIdx]
+                        Text(
+                            text = when (ritualScript) {
+                                RitualScriptMode.DEVANAGARI -> animatedDef.titleDev
+                                RitualScriptMode.TELUGU -> animatedDef.titleTel
+                                RitualScriptMode.IAST -> animatedDef.titleIast
+                            },
+                            style = MaterialTheme.typography.headlineSmall.copy(fontFamily = activeFontFamily),
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
 
-                when (currentStepIndex) {
-                    0 -> MantraReadingCard(
-                        text = achamanamText,
-                        fontFamily = activeFontFamily,
-                        fontSizeSp = fontSizeSp,
-                        note = "Face East or North, keep fresh water in a small cup with spoon (uddharaṇi), and sit calmly."
-                    )
+                        when (animatedIdx) {
+                            0 -> MantraReadingCard(
+                                text = achamanamText,
+                                fontFamily = activeFontFamily,
+                                fontSizeSp = fontSizeSp,
+                                swaraEnabled = ritualScript == RitualScriptMode.DEVANAGARI && containsVedicSwara(achamanamText),
+                                note = "Face East or North, keep fresh water in a small cup with spoon (uddharaṇi), and sit calmly."
+                            )
 
-                    1 -> MantraReadingCard(
-                        text = sankalpaText,
-                        fontFamily = activeFontFamily,
-                        fontSizeSp = fontSizeSp,
-                        note = "Auto-filled from your Vedic profile (Name, Gotra, Pravara, Veda/Shakha, Rashi, Nakshatra) and today's Panchangam at ${panchang.city.displayName}."
-                    )
+                            1 -> MantraReadingCard(
+                                text = sankalpaText,
+                                fontFamily = activeFontFamily,
+                                fontSizeSp = fontSizeSp,
+                                swaraEnabled = false,
+                                note = "Auto-filled from your Vedic profile (Name, Gotra, Pravara, Veda/Shakha, Rashi, Nakshatra) and today's Panchangam at ${panchang.city.displayName}."
+                            )
 
-                    2 -> MantraReadingCard(
-                        text = dharanaText,
-                        fontFamily = activeFontFamily,
-                        fontSizeSp = fontSizeSp,
-                        note = if (ritualScript == RitualScriptMode.DEVANAGARI) {
-                            "Includes Vedic Swara marks (anudātta ॒, svarita ॑, dīrgha svarita ᳚). Hold the new sacred thread respectfully while reciting."
-                        } else {
-                            "Wear the new thread over the left shoulder under the right arm (upavīta), then sip water (Ācamanam) once."
+                            2 -> MantraReadingCard(
+                                text = dharanaText,
+                                fontFamily = activeFontFamily,
+                                fontSizeSp = fontSizeSp,
+                                swaraEnabled = ritualScript == RitualScriptMode.DEVANAGARI && containsVedicSwara(dharanaText),
+                                note = if (ritualScript == RitualScriptMode.DEVANAGARI) {
+                                    "Includes color-coded Vedic Swara marks (anudātta ॒, svarita ॑, dīrgha svarita ᳚). Hold the new sacred thread respectfully while reciting."
+                                } else {
+                                    "Wear the new thread over the left shoulder under the right arm (upavīta), then sip water (Ācamanam) once."
+                                }
+                            )
+
+                            3 -> GayatriJapaStepContent(
+                                ritualScript = ritualScript,
+                                fontFamily = activeFontFamily,
+                                fontSizeSp = fontSizeSp,
+                                japaTarget = japaTarget,
+                                japaCount = japaCount,
+                                onSelectTarget = { target ->
+                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    japaTarget = target
+                                    if (japaCount > target) japaCount = 0
+                                },
+                                onIncrement = { japaCount += 1 },
+                                onReset = { japaCount = 0 }
+                            )
+
+                            4 -> MantraReadingCard(
+                                text = visarjanaText,
+                                fontFamily = activeFontFamily,
+                                fontSizeSp = fontSizeSp,
+                                swaraEnabled = false,
+                                note = "Recite after wearing the new thread, remove the old worn thread downward over the feet, and immerse or place it beneath a sacred tree."
+                            )
                         }
-                    )
-
-                    3 -> GayatriJapaStepContent(
-                        ritualScript = ritualScript,
-                        fontFamily = activeFontFamily,
-                        fontSizeSp = fontSizeSp,
-                        japaTarget = japaTarget,
-                        japaCount = japaCount,
-                        onSelectTarget = { target ->
-                            japaTarget = target
-                            if (japaCount > target) japaCount = 0
-                        },
-                        onIncrement = { japaCount += 1 },
-                        onReset = { japaCount = 0 }
-                    )
-
-                    4 -> MantraReadingCard(
-                        text = visarjanaText,
-                        fontFamily = activeFontFamily,
-                        fontSizeSp = fontSizeSp,
-                        note = "Recite after wearing the new thread, remove the old worn thread downward over the feet, and immerse or place it beneath a sacred tree."
-                    )
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -540,22 +586,24 @@ private fun RitualScriptToggle(
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
                         .clickable { onSelect(mode) }
-                        .heightIn(min = 34.dp)
+                        .heightIn(min = 48.dp)
                         .testTag("yagnopavita_script_${mode.key}")
                 ) {
-                    Text(
-                        text = mode.label,
-                        style = MaterialTheme.typography.labelMedium.copy(
-                            fontFamily = if (mode == RitualScriptMode.TELUGU) TeluguSerifFont else DevanagariSerifFont,
-                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
-                        ),
-                        color = if (isSelected) {
-                            MaterialTheme.colorScheme.onPrimary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                    )
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            text = mode.label,
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontFamily = if (mode == RitualScriptMode.TELUGU) TeluguSerifFont else DevanagariSerifFont,
+                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
+                            ),
+                            color = if (isSelected) {
+                                MaterialTheme.colorScheme.onPrimary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                        )
+                    }
                 }
             }
         }
@@ -567,13 +615,18 @@ private fun MantraReadingCard(
     text: String,
     fontFamily: androidx.compose.ui.text.font.FontFamily,
     fontSizeSp: Float,
+    swaraEnabled: Boolean,
     note: String
 ) {
+    val swaraPalette = LocalSwaraPalette.current
+    val rendered = remember(text, swaraEnabled, swaraPalette) {
+        if (swaraEnabled) buildSwaraAnnotatedString(text, swaraPalette) else AnnotatedString(text)
+    }
     PaperCard(
         contentPadding = PaddingValues(18.dp)
     ) {
         Text(
-            text = text,
+            text = rendered,
             style = MaterialTheme.typography.bodyLarge.copy(
                 fontFamily = fontFamily,
                 fontSize = fontSizeSp.sp,
@@ -605,8 +658,14 @@ private fun GayatriJapaStepContent(
     onReset: () -> Unit
 ) {
     val haptics = LocalHapticFeedback.current
+    val swaraPalette = LocalSwaraPalette.current
     val isComplete = japaCount >= japaTarget
-    val progress = (japaCount.toFloat() / japaTarget.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
+    val targetProgress = (japaCount.toFloat() / japaTarget.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
+    val animatedJapaProgress by animateFloatAsState(
+        targetValue = targetProgress,
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "japa_ring_progress"
+    )
 
     val gayatriText = when (ritualScript) {
         RitualScriptMode.DEVANAGARI ->
@@ -616,10 +675,17 @@ private fun GayatriJapaStepContent(
         RitualScriptMode.IAST ->
             "Oṃ bhūrbhuvaḥ suvaḥ |\nTatsaviturvareṇyaṃ bhargo devasya dhīmahi |\nDhiyo yo naḥ pracodayāt ||"
     }
+    val renderedGayatri = remember(gayatriText, ritualScript, swaraPalette) {
+        if (ritualScript == RitualScriptMode.DEVANAGARI) {
+            buildSwaraAnnotatedString(gayatriText, swaraPalette)
+        } else {
+            AnnotatedString(gayatriText)
+        }
+    }
 
     PaperCard(contentPadding = PaddingValues(18.dp)) {
         Text(
-            text = gayatriText,
+            text = renderedGayatri,
             style = MaterialTheme.typography.bodyLarge.copy(
                 fontFamily = fontFamily,
                 fontSize = fontSizeSp.sp,
@@ -647,7 +713,9 @@ private fun GayatriJapaStepContent(
                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     onReset()
                 },
-                modifier = Modifier.testTag("japa_reset_button")
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .testTag("japa_reset_button")
             ) {
                 Icon(
                     imageVector = Icons.Filled.Refresh,
@@ -683,6 +751,7 @@ private fun GayatriJapaStepContent(
                     ),
                     modifier = Modifier
                         .weight(1f)
+                        .heightIn(min = 48.dp)
                         .testTag("japa_target_$target")
                 )
             }
@@ -708,9 +777,10 @@ private fun GayatriJapaStepContent(
                         interactionSource = interactionSource,
                         indication = ripple(bounded = true, color = MaterialTheme.colorScheme.primary),
                         onClick = {
-                            val completingNow = japaCount + 1 == japaTarget
+                            val nextCount = japaCount + 1
+                            val isMilestone = nextCount == 10 || nextCount == 28 || nextCount == 108 || nextCount == japaTarget
                             haptics.performHapticFeedback(
-                                if (completingNow) HapticFeedbackType.LongPress
+                                if (isMilestone) HapticFeedbackType.LongPress
                                 else HapticFeedbackType.TextHandleMove
                             )
                             onIncrement()
@@ -719,7 +789,7 @@ private fun GayatriJapaStepContent(
                     .testTag("japa_tap_circle")
             ) {
                 CircularProgressIndicator(
-                    progress = { progress },
+                    progress = { animatedJapaProgress },
                     strokeWidth = 8.dp,
                     color = MaterialTheme.colorScheme.primary,
                     trackColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),

@@ -148,4 +148,14 @@
     <string name="yagnopavita_step_prev">Previous</string>
     <string name="yagnopavita_step_next">Next Step</string>
     <string name="yagnopavita_step_done">Complete</string>
+
+    <string name="profile_theme_auto_twilight">Auto Twilight</string>
+    <string name="profile_amoled_title">AMOLED True-Black</string>
+    <string name="profile_amoled_subtitle">Pure black (#000000) background with muted amber accents in dark modes</string>
+    <string name="reader_swara_colors">Swara</string>
+    <string name="reader_swara_legend">॒ Anudātta · ॑ Svarita · ᳚ Dīrgha Svarita</string>
+    <string name="today_family_switcher_title">Switch Family Profile</string>
+    <string name="today_family_switcher_subtitle">Immediately updates Sankalpa lineage and Janma alignment</string>
+    <string name="slokas_empty_cta_all">Browse All Slokas</string>
+    <string name="slokas_empty_cta_add">Add Custom Sloka</string>
 </resources>

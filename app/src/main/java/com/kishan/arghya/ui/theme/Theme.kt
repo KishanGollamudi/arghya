@@ -8,7 +8,9 @@ import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
@@ -66,6 +68,37 @@ private val SandalwoodDarkScheme = darkColorScheme(
     outlineVariant = SandalwoodBorderStrong
 )
 
+private val AmoledTrueBlackScheme = darkColorScheme(
+    primary = AmoledAmberPrimary,
+    onPrimary = AmoledAmberOnPrimary,
+    primaryContainer = AmoledAmberContainer,
+    onPrimaryContainer = AmoledAmberOnContainer,
+    secondary = OchreDarkSecondary,
+    onSecondary = AmoledAmberOnPrimary,
+    secondaryContainer = ColorTokens.amoledSecondaryContainer,
+    onSecondaryContainer = OchreDarkOnContainer,
+    tertiary = TulsiDarkTertiary,
+    onTertiary = AmoledAmberOnPrimary,
+    tertiaryContainer = ColorTokens.amoledTertiaryContainer,
+    background = AmoledBackground,
+    onBackground = AmoledInk,
+    surface = AmoledSurface,
+    onSurface = AmoledInk,
+    surfaceVariant = AmoledSurfaceHigh,
+    onSurfaceVariant = AmoledInkMuted,
+    surfaceContainerLowest = AmoledBackground,
+    surfaceContainerLow = AmoledSurface,
+    surfaceContainer = AmoledSurface,
+    surfaceContainerHigh = AmoledSurfaceHigh,
+    outline = AmoledBorder,
+    outlineVariant = AmoledBorderStrong
+)
+
+private object ColorTokens {
+    val amoledSecondaryContainer = androidx.compose.ui.graphics.Color(0xFF21180F)
+    val amoledTertiaryContainer = androidx.compose.ui.graphics.Color(0xFF142117)
+}
+
 private val ArghyaShapes = Shapes(
     extraSmall = RoundedCornerShape(6.dp),
     small = RoundedCornerShape(10.dp),
@@ -74,17 +107,53 @@ private val ArghyaShapes = Shapes(
     extraLarge = RoundedCornerShape(24.dp)
 )
 
+val LocalSwaraPalette = staticCompositionLocalOf { LightSwaraPalette }
+
+/**
+ * Resolves whether dark mode should be active for the given [themeMode].
+ * For [AppThemeMode.AUTO_TWILIGHT], switches to dark between sunset and sunrise.
+ */
+fun resolveIsDarkTheme(
+    themeMode: AppThemeMode,
+    isSystemDark: Boolean,
+    sunriseEpochMillis: Long,
+    sunsetEpochMillis: Long,
+    nowEpochMillis: Long
+): Boolean = when (themeMode) {
+    AppThemeMode.LIGHT -> false
+    AppThemeMode.DARK -> true
+    AppThemeMode.AUTO_TWILIGHT -> {
+        if (sunriseEpochMillis > 0L && sunsetEpochMillis > 0L && sunriseEpochMillis < sunsetEpochMillis) {
+            nowEpochMillis < sunriseEpochMillis || nowEpochMillis >= sunsetEpochMillis
+        } else {
+            isSystemDark
+        }
+    }
+    AppThemeMode.SYSTEM -> isSystemDark
+}
+
 @Composable
 fun ArghyaTheme(
     themeMode: AppThemeMode = AppThemeMode.LIGHT,
+    amoledTrueBlack: Boolean = false,
+    sunriseEpochMillis: Long = 0L,
+    sunsetEpochMillis: Long = 0L,
+    nowEpochMillis: Long = System.currentTimeMillis(),
     content: @Composable () -> Unit
 ) {
-    val isDark = when (themeMode) {
-        AppThemeMode.LIGHT -> false
-        AppThemeMode.DARK -> true
-        AppThemeMode.SYSTEM -> isSystemInDarkTheme()
+    val isDark = resolveIsDarkTheme(
+        themeMode = themeMode,
+        isSystemDark = isSystemInDarkTheme(),
+        sunriseEpochMillis = sunriseEpochMillis,
+        sunsetEpochMillis = sunsetEpochMillis,
+        nowEpochMillis = nowEpochMillis
+    )
+    val colorScheme = when {
+        isDark && amoledTrueBlack -> AmoledTrueBlackScheme
+        isDark -> SandalwoodDarkScheme
+        else -> WarmPaperLightScheme
     }
-    val colorScheme = if (isDark) SandalwoodDarkScheme else WarmPaperLightScheme
+    val swaraPalette = if (isDark) DarkSwaraPalette else LightSwaraPalette
 
     val view = LocalView.current
     if (!view.isInEditMode) {
@@ -97,10 +166,12 @@ fun ArghyaTheme(
         }
     }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = ArghyaTypography,
-        shapes = ArghyaShapes,
-        content = content
-    )
+    CompositionLocalProvider(LocalSwaraPalette provides swaraPalette) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = ArghyaTypography,
+            shapes = ArghyaShapes,
+            content = content
+        )
+    }
 }

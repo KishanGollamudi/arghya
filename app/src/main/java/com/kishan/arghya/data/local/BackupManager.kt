@@ -145,6 +145,8 @@ object BackupManager {
             put("birthLng", profile.birthLng)
             put("birthTimezoneId", profile.birthTimezoneId)
             put("themeMode", profile.themeMode.key)
+            put("amoledTrueBlack", profile.amoledTrueBlack)
+            put("swaraColorCodingEnabled", profile.swaraColorCodingEnabled)
             put("scriptMode", profile.scriptMode.key)
             put("locationMode", profile.locationMode.key)
             put("selectedCityId", profile.selectedCityId)
@@ -259,6 +261,8 @@ object BackupManager {
             birthLng = p.optDouble("birthLng", 0.0),
             birthTimezoneId = p.optString("birthTimezoneId", ""),
             themeMode = AppThemeMode.fromKey(p.optString("themeMode", AppThemeMode.LIGHT.key)),
+            amoledTrueBlack = p.optBoolean("amoledTrueBlack", false),
+            swaraColorCodingEnabled = p.optBoolean("swaraColorCodingEnabled", true),
             scriptMode = ScriptMode.fromKey(p.optString("scriptMode", ScriptMode.DEVANAGARI.key)),
             locationMode = LocationMode.fromKey(p.optString("locationMode", LocationMode.MANUAL.key)),
             selectedCityId = p.optString("selectedCityId", CityKshetraDirectory.DEFAULT_CITY_ID),

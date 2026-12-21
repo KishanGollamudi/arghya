@@ -3,17 +3,21 @@ package com.kishan.arghya.ui.screens
 import android.app.Activity
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -28,7 +32,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -48,7 +55,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -57,16 +67,21 @@ import androidx.compose.ui.unit.sp
 import com.kishan.arghya.R
 import com.kishan.arghya.data.model.ScriptMode
 import com.kishan.arghya.ui.components.ScriptTogglePill
+import com.kishan.arghya.ui.components.buildSwaraAnnotatedString
+import com.kishan.arghya.ui.components.containsVedicSwara
 import com.kishan.arghya.ui.theme.DevanagariSerifFont
+import com.kishan.arghya.ui.theme.LocalSwaraPalette
 import kotlin.math.roundToInt
 
 /**
  * Full-screen, distraction-free manuscript Reader view with:
- * - 1.6x line-height Devanagari serif typography
+ * - 1.75em line-height Devanagari serif typography so Vedic Swara marks never clip
+ * - Optional in-verse Swara color coding (Svarita, Anudatta, Dirgha Svarita)
  * - Inline A- / A+ font size controls persisted across sessions
- * - Devanagari / English IAST toggle
+ * - Devanagari / English IAST toggle with 48dp touch targets & FlowRow wrapping
  * - WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON while reading
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SlokaReaderScreen(
     titleDevanagari: String,
@@ -76,8 +91,10 @@ fun SlokaReaderScreen(
     contentIast: String,
     scriptMode: ScriptMode,
     fontSizeSp: Float,
+    swaraColorCodingEnabled: Boolean,
     isFavorite: Boolean?,
     onToggleFavorite: (() -> Unit)?,
+    onToggleSwaraColorCoding: (Boolean) -> Unit,
     onSelectScript: (ScriptMode) -> Unit,
     onDecreaseFont: () -> Unit,
     onIncreaseFont: () -> Unit,
@@ -105,6 +122,17 @@ fun SlokaReaderScreen(
 
     val activeTitle = if (scriptMode == ScriptMode.DEVANAGARI) titleDevanagari else titleIast
     val activeContent = if (scriptMode == ScriptMode.DEVANAGARI) contentDevanagari else contentIast
+    val hasSwaraMarks = remember(contentDevanagari) { containsVedicSwara(contentDevanagari) }
+    val showSwaraControls = scriptMode == ScriptMode.DEVANAGARI && hasSwaraMarks
+    val swaraPalette = LocalSwaraPalette.current
+
+    val renderedContent = remember(activeContent, scriptMode, swaraColorCodingEnabled, swaraPalette) {
+        if (scriptMode == ScriptMode.DEVANAGARI && swaraColorCodingEnabled && hasSwaraMarks) {
+            buildSwaraAnnotatedString(activeContent, swaraPalette)
+        } else {
+            AnnotatedString(activeContent)
+        }
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -178,13 +206,13 @@ fun SlokaReaderScreen(
                     }
                 }
 
-                // Inline Reading Controls Bar (A- / size / A+ and Script Toggle)
-                Row(
+                // Inline Reading Controls Bar (wraps cleanly under large Android system fonts)
+                FlowRow(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Surface(
                         shape = RoundedCornerShape(50),
@@ -194,7 +222,9 @@ fun SlokaReaderScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             TextButton(
                                 onClick = onDecreaseFont,
-                                modifier = Modifier.testTag("reader_font_decrease")
+                                modifier = Modifier
+                                    .heightIn(min = 48.dp)
+                                    .testTag("reader_font_decrease")
                             ) {
                                 Text(
                                     text = "A−",
@@ -209,7 +239,9 @@ fun SlokaReaderScreen(
                             )
                             TextButton(
                                 onClick = onIncreaseFont,
-                                modifier = Modifier.testTag("reader_font_increase")
+                                modifier = Modifier
+                                    .heightIn(min = 48.dp)
+                                    .testTag("reader_font_increase")
                             ) {
                                 Text(
                                     text = "A+",
@@ -220,9 +252,71 @@ fun SlokaReaderScreen(
                         }
                     }
 
+                    if (showSwaraControls) {
+                        FilterChip(
+                            selected = swaraColorCodingEnabled,
+                            onClick = { onToggleSwaraColorCoding(!swaraColorCodingEnabled) },
+                            label = {
+                                Text(
+                                    text = stringResource(R.string.reader_swara_colors),
+                                    style = MaterialTheme.typography.labelMedium
+                                )
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Outlined.Palette,
+                                    contentDescription = "Toggle Vedic Swara color coding",
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer
+                            ),
+                            border = FilterChipDefaults.filterChipBorder(
+                                enabled = true,
+                                selected = swaraColorCodingEnabled,
+                                borderColor = MaterialTheme.colorScheme.outline,
+                                selectedBorderColor = MaterialTheme.colorScheme.primary
+                            ),
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .testTag("reader_swara_toggle")
+                        )
+                    }
+
                     ScriptTogglePill(
                         scriptMode = scriptMode,
                         onSelect = onSelectScript
+                    )
+                }
+
+                AnimatedVisibility(visible = showSwaraControls && swaraColorCodingEnabled) {
+                    val legend = remember(swaraPalette) {
+                        buildAnnotatedString {
+                            pushStyle(SpanStyle(color = swaraPalette.anudatta, fontWeight = FontWeight.SemiBold))
+                            append("अ॒ Anudātta")
+                            pop()
+                            append("  ·  ")
+                            pushStyle(SpanStyle(color = swaraPalette.svarita, fontWeight = FontWeight.SemiBold))
+                            append("अ॑ Svarita")
+                            pop()
+                            append("  ·  ")
+                            pushStyle(SpanStyle(color = swaraPalette.dirghaSvarita, fontWeight = FontWeight.SemiBold))
+                            append("अ᳚ Dīrgha")
+                            pop()
+                        }
+                    }
+                    Text(
+                        text = legend,
+                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = DevanagariSerifFont),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp)
+                            .padding(bottom = 8.dp)
+                            .testTag("reader_swara_legend")
                     )
                 }
 
@@ -270,7 +364,7 @@ fun SlokaReaderScreen(
 
                     // Generous 1.75em line-height Devanagari serif typography so Vedic Swara marks (॒ ॑ ᳚) never clip
                     Text(
-                        text = activeContent,
+                        text = renderedContent,
                         style = MaterialTheme.typography.bodyLarge.copy(
                             fontFamily = DevanagariSerifFont,
                             fontSize = fontSizeSp.sp,

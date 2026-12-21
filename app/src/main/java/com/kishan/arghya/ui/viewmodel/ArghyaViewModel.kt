@@ -322,6 +322,18 @@ class ArghyaViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    fun setAmoledTrueBlack(enabled: Boolean) {
+        viewModelScope.launch {
+            profileStore.updateAmoledTrueBlack(enabled)
+        }
+    }
+
+    fun setSwaraColorCoding(enabled: Boolean) {
+        viewModelScope.launch {
+            profileStore.updateSwaraColorCoding(enabled)
+        }
+    }
+
     fun adjustReaderFontSize(deltaSp: Float) {
         viewModelScope.launch {
             val next = (userProfile.value.readerFontSizeSp + deltaSp).coerceIn(14f, 34f)

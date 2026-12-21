@@ -75,6 +75,7 @@ import com.kishan.arghya.domain.DevanagariTransliterator
 import com.kishan.arghya.domain.SankalpaGenerator
 import com.kishan.arghya.domain.TeluguTransliterator
 import com.kishan.arghya.ui.components.CascadingVedaSelector
+import com.kishan.arghya.ui.components.InlineSankalpaPreviewCard
 import com.kishan.arghya.ui.components.JanmaBirthInputs
 import com.kishan.arghya.ui.components.JanmaInputMode
 import com.kishan.arghya.ui.components.PaperCard
@@ -399,7 +400,9 @@ fun OnboardingScreen(
                                             borderColor = MaterialTheme.colorScheme.outline,
                                             selectedBorderColor = MaterialTheme.colorScheme.primary
                                         ),
-                                        modifier = Modifier.testTag("onboarding_role_${role.lowercase()}")
+                                        modifier = Modifier
+                                            .heightIn(min = 48.dp)
+                                            .testTag("onboarding_role_${role.lowercase()}")
                                     )
                                 }
                             }
@@ -597,6 +600,20 @@ fun OnboardingScreen(
                                 )
                             }
                         }
+
+                        InlineSankalpaPreviewCard(
+                            nameIast = nameIast,
+                            nameDevanagari = nameDev,
+                            nameTelugu = nameTel,
+                            suffixIast = suffixIast,
+                            suffixDevanagari = suffixDev,
+                            vedaDevanagari = vedaDev,
+                            vedaIast = vedaIast,
+                            gotraDevanagari = gotraDev,
+                            gotraIast = gotraIast,
+                            pravaraDevanagari = pravaraDev,
+                            pravaraIast = pravaraIast
+                        )
                     }
 
                     1 -> {

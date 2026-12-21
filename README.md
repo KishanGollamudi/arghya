@@ -1,106 +1,120 @@
 # Arghya · अर्घ्य — Offline-First Vedic Panchangam, Trikala Sandhya & Stotra Companion
 
-**Arghya (`com.kishan.arghya`)** is a calm, distraction-free, 100% offline-capable Android companion for daily **Trikala Sandhyavandanam**, **Drik Panchangam**, **personalized Sankalpa**, and **Vedic Stotra recitation**. Crafted in a Warm Paper / Ivory (`#FAF7F2`) and Sandalwood Dark (`#161513`) Material 3 design system, Arghya runs with **zero API keys, zero logins, zero ads, and zero cloud tracking**—keeping your family lineage and spiritual practice completely private on your device.
+**Arghya (`com.kishan.arghya`)** — **v1.1** — is a calm, distraction-free, **100% offline-first** Android companion for daily **Trikala Sandhyavandanam**, **Drik Panchangam**, **personalized Sankalpa**, **Yagnopavita Dharana**, and **Vedic Stotra recitation**.
 
-> **Direct Android APK Download:** Grab the latest signed build (`arghya.apk`) from the [GitHub Releases page](https://github.com/KishanGollamudi/arghya/releases).
+Designed around a serene **Warm Paper (`#FBF8F1`)**, **Saffron (`#C86D1F`)**, **Sandalwood Dark (`#161513`)**, and optional **AMOLED True-Black (`#000000`)** Material 3 palette, Arghya runs with **zero Firebase, zero cloud accounts, zero API keys, zero ads, and zero trackers**. Your family profiles, birth details, custom stotras, bookmarks, and ritual settings stay strictly private on your device inside Room and Jetpack DataStore.
+
+> **Direct Android APK Download:** Grab the latest signed release (`arghya.apk`) from the [GitHub Releases page](https://github.com/KishanGollamudi/arghya/releases).
 
 ---
 
-## Visual Preview
+## Screenshots (v1.1)
 
-| First-Launch Onboarding & Janma Chart | Today · Sandhya, Vrata & Muhurta | Full-Screen Daily Sankalpa | Offline FTS4 Slokas Library | Sloka Reader · Vedic Swara |
+| Vedic Identity & Live Preview | Today · Solar Arc & Calm Layout | Full-Screen Sankalpa | Yagnopavita Dharana Flow | Sloka Reader · Vedic Swaras |
 | :---: | :---: | :---: | :---: | :---: |
-| ![Onboarding & Birth Chart Calculator](docs/screenshots/01-onboarding.png) | ![Today Panchang & Trikala Sandhya](docs/screenshots/02-today-panchang.png) | ![Full-Screen Sankalpa Mantra](docs/screenshots/03-sankalpa-fullscreen.png) | ![Offline FTS4 Slokas Library](docs/screenshots/04-slokas-library.png) | ![Sri Suktam with Vedic Swara Marks](docs/screenshots/05-sloka-reader-swara.png) |
+| ![Vedic Identity Onboarding and Live Sankalpa Preview](docs/screenshots/01-onboarding.png) | ![Today Panchangam with Solar Arc and Family Switcher](docs/screenshots/02-today-panchang.png) | ![Full-Screen Sankalpa Mantra in Devanagari, Telugu, and IAST](docs/screenshots/03-sankalpa-fullscreen.png) | ![5-Step Yagnopavita Dharana Guided Flow with Haptic Japa Counter](docs/screenshots/04-yagnopavita-flow.png) | ![AMOLED Sloka Reader with Color-Coded Vedic Swaras](docs/screenshots/05-sloka-reader-swara.png) |
+
+---
+
+## What's New in v1.1
+
+- **Auto Twilight & AMOLED True-Black Modes:** Switch automatically between **Warm Paper** during daylight and **Sandalwood Dark** between sunset and sunrise using the local `PanchangEngine`, or enable **AMOLED True-Black (`#000000`)** with muted amber/saffron accents for low-light altar recitation.
+- **In-Verse Swara Color Coding:** Optional reader toolbar toggle subtly tints **Anudātta (`॒`)**, **Svarita (`॑`)**, and **Dīrgha Svarita (`᳚`)** syllables in Devanagari without disrupting ligature shaping.
+- **Quick Family Profile Switcher Sheet:** Tap the active devotee pill in the Today header to switch Sankalpa lineage across Self, Spouse, Parents, or Children from a modal bottom sheet without leaving Today.
+- **Progressive Disclosure on Today:** A calm top viewport surfaces the monoline **Solar Arc**, active Sandhya countdown, Tithi/Nakshatra strip, and 1-tap Sankalpa, while **Vrata / Upakarma Notes**, **Muhurta & Kaala**, and **Panchangam Details** expand smoothly on tap.
+- **Animated Yagnopavita Dharana & Haptic Japa:** Smooth animated progress indicators, cross-faded step transitions across the 5-step ritual guide, and subtle haptic feedback on step changes and Gayatri Japa milestones (**10 / 28 / 108**).
+- **Live Inline Sankalpa Preview & Empty-State Artwork:** Real-time Devanagari, Telugu, and IAST preview directly inside Onboarding & Profile forms, `48dp` minimum touch targets with `FlowRow` wrapping for large font scaling, and minimal monoline **Diya** and **Palm-Leaf Manuscript** empty states.
 
 ---
 
 ## Core Features
 
-### 1. Dual-Engine Astronomical Panchangam (`PanchangEngine` + Keyless Drik Sync)
-- **Offline VSOP87 / NOVAS Ephemeris**: Powered locally by `io.github.cosinekitty:astronomy` with **Chitra Paksha (Lahiri) Ayanamsa**, calculating topocentric **Sunrise**, **Solar Noon**, **Sunset**, geocentric **Tithi** (with exact root-found end times via `searchMoonPhase`), **Nakshatra**, **Yoga**, **Karana**, **Paksha**, **Masa**, **Ritu**, **Ayana**, and **Samvatsara** completely offline.
-- **Keyless Daily-Cached Drik Sync**: Automatically upgrades today's Panchangam with keyless JPL DE421 Drik Panchang endpoints cached once per day per city in Jetpack DataStore, falling back seamlessly to local VSOP87 math when offline.
+### 1. 100% Offline-First Privacy Philosophy
+- Zero logins, zero Firebase/Firestore, zero analytics SDKs, zero ads, and zero broad storage permissions.
+- All personal profiles, bookmarks, custom stotras, and preferences reside solely in local **Room (SQLite + FTS4)** and **Jetpack Preferences DataStore**.
+- Export or restore everything anytime as a portable JSON file via Android's zero-permission **Storage Access Framework (`BackupManager`)**.
 
-### 2. Public User Onboarding & Offline Birth Chart Calculator (`BirthChartCalculator`)
-- **First-Launch Setup Wizard**: Welcomes any new user with a 3-step Warm Paper wizard (plus a **"Skip for now"** option and re-entry from Profile).
-- **Two-Way Janma Details**:
-  - **Calculate from Birth Details (100% Offline)**: Enter Date of Birth, Time of Birth, and Place of Birth (searchable 60+ city offline database across India, UK/EU, US & APAC, plus optional `Geocoder` lookup) to compute **Sidereal Moon → Janma Rashi (1–12), Janma Nakshatra (1–27) + Pada (1–4)** and **Sidereal Ascendant → Janma Lagna (1–12)** using Local Sidereal Time, IAU obliquity, and Lahiri Ayanamsa.
-  - **Enter Manually**: Clean bilingual pickers for Janma Rashi, Janma Nakshatra, Janma Lagna, and optional Pada.
-- **Lineage Auto-Fill & Transliteration**: Automatic phonetic Latin-to-Devanagari name helper (`DevanagariTransliterator`), searchable Gotra & Pravara directory (`assets/gotra_pravara.json`) with custom manual entry, and Veda/Sutra presets (Krishna Yajurveda Apastamba/Bodhayana, Shukla Yajurveda, Rigveda, Samaveda, and General Smarta).
-- **Multi-Profile Family Support**: Save and switch between **Self, Spouse, Parents, and Children** in Room (`family_profiles`), with 1-tap switching right inside the Today Sankalpa card.
+### 2. Vedic Identity, Transliteration & Multi-Profile Family Support
+- **Live 3-Script Identity Form:** English / IAST name entry automatically transliterates in real time to **Devanagari (देवनागरी)** and **Telugu (తెలుగు)** using bundled `Noto Serif Devanagari` and `Noto Serif Telugu` fonts, with editable fields and auto-calculated or manual age.
+- **Cascading Veda → Shakha & Sutra Picker:** Structured dropdowns covering Rigveda, Krishna Yajurveda, Shukla Yajurveda, Samaveda, and Atharvaveda lineages.
+- **4-Field Synced Gotra & Pravara Directory:** Searchable offline catalog (`assets/gotra_pravara.json`) plus custom manual entry keeping `gotraIast`, `gotraDevanagari`, `pravaraIast`, and `pravaraDevanagari` synchronized automatically.
+- **Two-Way Janma Details (`BirthChartCalculator`):** Calculate sidereal **Janma Rashi**, **Janma Nakshatra + Pada**, and **Janma Lagna** completely offline from Date of Birth, Time of Birth, and Place of Birth (60+ bundled global cities + optional `Geocoder` lookup), or choose manually. All inputs persist per profile with `remember(activeProfileId)` scoping.
 
-### 3. Dynamic Location-Aware Sankalpa & Auto-Kshetra Mapping
-- Generates complete **Pratah, Madhyahnika, and Sayam Sandhya Sankalpa** mantras in **Devanagari (देवनागरी)** with a 1-tap **English (IAST)** transliteration toggle, copy-to-clipboard, and full-screen wake-lock reading mode.
-- **Travel / Auto-Kshetra Mapping (`CityKshetra.kt`)**: Resolves device GPS or manual city selection into traditional Sanskrit Kshetra phrases across major Indian cities (Hyderabad, Bengaluru, Chennai, Mumbai, Delhi, Kashi, Tirupati) as well as **London & 10 UK/European cities** (`क्रौञ्चद्वीपे, पश्चिमदेशे`) with offline bounding-box fallback.
+### 3. Live Drik Panchangam, Auto-Kshetra Sankalpa & Muhurta Engine
+- **Local VSOP87 / NOVAS Ephemeris (`io.github.cosinekitty:astronomy`):** Computes Chitra Paksha (Lahiri) Ayanamsa, topocentric Sunrise/Solar Noon/Sunset, exact Tithi/Nakshatra/Yoga/Karana transition times, Paksha, Masa, Ritu, Ayana, and Samvatsara offline.
+- **Keyless Daily-Cached Drik Sync:** Optionally refreshes once per day per city in DataStore with zero API keys required, falling back silently to the local ephemeris when offline.
+- **Auto-Kshetra Sankalpa (`CityKshetra.kt`):** Generates Pratah, Madhyahnika, and Sayam Sandhya Sankalpa mantras in **Devanagari, Telugu, and IAST** across Indian, UK/European, US, and APAC locations via GPS or manual city selection.
+- **Muhurta & Vrata Detection:** Daily 8-segment **Rahu Kaal**, **Yamagandam**, and **Gulika Kaal**, auspicious **Abhijit Muhurta**, **Brahma Muhurta**, and Vrata/Parva flags (**Ekadashi**, **Pradosham**, **Purnima**, **Amavasya**, **Sankashti**, **Masik Shivaratri**, and **Shravana Purnima / Upakarma**).
 
-### 4. Exact Trikala Sandhya Alarms, Vrata Alerts & Muhurta / Kaala Windows
-- **Shifting Daily Sandhya Alarms**: `AlarmManager` + `BOOT_COMPLETED` scheduling (`SandhyaAlarmScheduler`, `SandhyaAlarmReceiver`, `BootCompletedReceiver`) recomputes each day's solar shifts and alerts 10 minutes before Pratah, Madhyahnika, and Sayam Sandhya with a gentle temple bell chime (`res/raw/temple_bell.ogg`) that respects Do Not Disturb and falls back gracefully when exact alarm permission is disabled.
-- **Vrata & Lunar Observance Badges**: Offline detection for **Ekadashi**, **Pradosham**, **Purnima**, **Amavasya**, **Sankashti Chaturthi**, and **Masik Shivaratri**.
-- **Muhurta & Kaala Card**: Computes exact weekday 8-segment **Rahu Kaal**, **Yamagandam**, and **Gulika Kaal** plus auspicious noon **Abhijit Muhurta** (`solarNoon ± dayDuration / 30`).
+### 4. Exact Notifications & Lead-Time Controls
+- Offline `AlarmManager` + `BOOT_COMPLETED` scheduling for **Trikala Sandhya**, **Brahma Muhurta**, **Abhijit Muhurta**, **Rahu Kaal**, and **Vrata & Festival Alerts** (evening before & morning of).
+- Configurable lead times (**At start / 5 / 10 / 15 / 30 min**), quiet temple-bell chime (`res/raw/temple_bell.ogg`) respecting Do Not Disturb, graceful fallback when exact alarm permission is off, and a **Send Test Notification** button in Profile.
 
-### 5. Offline Room FTS4 Sloka Library, Vedic Swara Marks & JSON Backup
-- **Instant Full-Text Search (FTS4)**: Bundled offline collection including *Sri Suktam*, *Purusha Suktam*, *Sankata Nashana Ganesha Stotram*, *Mahalakshmi Ashtakam*, *Hanuman Chalisa*, *Ghora Kashtoddharana Stotram*, *Siddha Mangala Stotram*, *Vishnu Sahasranama*, and *Kalabhairava Ashtakam*.
-- **Authentic Vedic Swara Notation**: Bundles full Devanagari `Noto Serif Devanagari` (`noto_serif_devanagari.ttf`) with **Anudatta (`॒`), Svarita (`॑`), and Dirgha Svarita (`᳚`)** marks rendered at generous `1.75em` line height so accents never clip.
-- **Custom Slokas & SAF JSON Backup/Restore**: Add personal stotras directly into the Room FTS4 database (`+ Add Sloka`), and export or restore all saved family profiles, preferences, bookmarks, and custom slokas as a portable JSON file via Android's Storage Access Framework (`BackupManager`).
+### 5. Guided Yagnopavita Dharana & Offline FTS4 Stotra Library
+- **5-Step Yagnopavita Dharana (Janeu / Jandhyam) Guide:** Achamanam, personalized Sankalpa, Dharana Mantra, Old Thread Removal, and Gayatri Japa Counter (**10 / 28 / 108** with haptics & animated progress) in Devanagari, Telugu, and IAST.
+- **Instant Room FTS4 Search:** Bundled collection (*Sri Suktam*, *Purusha Suktam*, *Sankata Nashana Ganesha Stotram*, *Mahalakshmi Ashtakam*, *Hanuman Chalisa*, *Vishnu Sahasranama*, *Kalabhairava Ashtakam*, and more) plus **+ Add Custom Sloka** saved locally.
 
 ---
 
-## Technical Architecture
+## Roadmap
+
+### `v1.1` (Current)
+- [x] Auto Twilight & AMOLED True-Black adaptive altar lighting
+- [x] Optional in-verse Vedic Swara color coding (`Anudātta`, `Svarita`, `Dīrgha Svarita`)
+- [x] Quick Family Profile Switcher modal sheet & progressive disclosure on Today
+- [x] Animated 5-step Yagnopavita Dharana flow with haptic Japa milestones
+- [x] Live inline Devanagari / Telugu / IAST Sankalpa preview, `48dp` accessibility targets, and monoline empty-state illustrations
+
+### `v2.0.0` (Planned) — Offline Jyotish
+- [ ] **Offline D-1 Kundali Charts:** Authentic South Indian and North Indian diamond chart rendering computed completely on-device from saved birth details
+- [ ] **Vimshottari Dasha Timeline:** Offline Mahadasha / Antardasha / Pratyantardasha tree synced with Janma Nakshatra longitude
+- [ ] **Gochara (Transit) Overlays:** Daily planetary transit highlights and personal Tara Bala / Chandra Bala cues
+
+---
+
+## Tech Stack & Architecture
+
+- **Language & UI:** 100% Kotlin, Jetpack Compose, Material Design 3, strict edge-to-edge `WindowInsets.safeDrawing` (`statusBarsPadding()`, `navigationBarsPadding()`, `imePadding()`), adaptive `NavigationRail` on tablets/foldables.
+- **Local Persistence:** Room v4 (FTS4 full-text search, non-destructive migrations, `family_profiles`, `slokas`, `yagnopavita_mantras`) + Jetpack Preferences DataStore.
+- **Astronomy Engine:** `io.github.cosinekitty:astronomy` (VSOP87 / NOVAS C 3.1) + Lahiri Ayanamsa.
+- **Typography:** Bundled local fonts — `Plus Jakarta Sans`, `Noto Serif Devanagari`, `Noto Sans Devanagari`, and `Noto Serif Telugu`.
+- **Shrinking & Optimization:** R8 full code & resource shrinking enabled (`isMinifyEnabled = true`, `isShrinkResources = true`).
 
 ```text
 app/src/main/java/com/kishan/arghya/
-├── MainActivity.kt                     # Edge-to-edge Compose host, adaptive BottomBar / NavigationRail, Onboarding gate
-├── alarm/
-│   ├── SandhyaAlarmScheduler.kt        # Daily shifting Trikala Sandhya AlarmManager scheduler + notification channel
-│   ├── SandhyaAlarmReceiver.kt         # Fires quiet temple-bell alert & schedules next day's window
-│   └── BootCompletedReceiver.kt        # Re-schedules alarms after device reboot
+├── MainActivity.kt                  # Edge-to-edge Compose host, onboarding gate, BottomBar / NavigationRail
+├── alarm/                           # Exact AlarmManager scheduler, receivers & BOOT_COMPLETED reschedule
 ├── data/
-│   ├── model/                          # PanchangData, UserProfile, FamilyProfileEntity, SlokaEntity, CityKshetra
-│   └── local/                          # SlokaDatabase (Room v3 + FTS4 + Migrations), UserProfileStore (DataStore),
-│                                       # PanchangRepository (keyless Drik + offline fallback), BackupManager (SAF JSON v2)
-├── domain/
-│   ├── PanchangEngine.kt               # VSOP87 / NOVAS ephemeris, Lahiri Ayanamsa, Tithi root-finding, Muhurta & Vrata
-│   ├── BirthChartCalculator.kt         # Offline Sidereal Moon (Rashi/Nakshatra/Pada) & Ascendant (Lagna) calculator
-│   ├── SankalpaGenerator.kt            # Dynamic Devanagari + IAST Sankalpa assembler
-│   ├── DevanagariTransliterator.kt     # Phonetic English-to-Devanagari name helper
-│   └── LocationHelper.kt               # Play Services FusedLocation + Geocoder + offline Kshetra fallback
+│   ├── model/                       # UserProfile, AppThemeMode, FamilyProfileEntity, PanchangData, SlokaEntity
+│   └── local/                       # SlokaDatabase (Room v4 + FTS4), UserProfileStore (DataStore), BackupManager
+├── domain/                          # PanchangEngine, BirthChartCalculator, SankalpaGenerator,
+│                                    # DevanagariTransliterator, TeluguTransliterator, LocationHelper
 └── ui/
-    ├── theme/                          # Warm Paper (#FAF7F2) & Sandalwood Dark (#161513) Material 3 theme + Noto Serif Devanagari
-    ├── viewmodel/ArghyaViewModel.kt    # Unidirectional StateFlow architecture
-    ├── components/                     # PaperCard, ScriptTogglePill, CityPickerSheet, ProfileSetupComponents
-    └── screens/                        # OnboardingScreen, TodayScreen, SlokasScreen, SlokaReaderScreen, ProfileScreen
-```
-
-### Key Build & Quality Highlights
-- **Language & UI**: 100% Kotlin, Jetpack Compose, Material 3, edge-to-edge `WindowInsets.safeDrawing`, adaptive `NavigationRail` on tablets/foldables.
-- **Persistence**: Room v3 (non-destructive migrations + FTS4 virtual table) + Jetpack Preferences DataStore.
-- **Optimization**: R8 full code shrinking & resource shrinking enabled (`isMinifyEnabled = true`, `isShrinkResources = true`) with tailored `proguard-rules.pro`.
-- **Privacy & Policy**: Zero third-party analytics, zero broad storage permissions (uses zero-permission SAF `CreateDocument` / `OpenDocument`), and least-privilege runtime permissions (`ACCESS_COARSE_LOCATION`/`ACCESS_FINE_LOCATION`, `POST_NOTIFICATIONS`).
-
-### Building Locally
-
-```bash
-# Run JVM unit tests (ephemeris, birth chart, Sankalpa, Muhurta, Vrata, Auto-Kshetra)
-./gradlew :app:testDebugUnitTest --tests "com.kishan.arghya.PanchangEngineAndSankalpaTest"
-
-# Build release APK with R8 shrinking enabled
-./gradlew :app:assembleRelease
+    ├── theme/                       # Warm Paper, Sandalwood Dark, AMOLED True-Black & SwaraAccentPalette
+    ├── viewmodel/ArghyaViewModel.kt # Unidirectional StateFlow state management
+    ├── components/                  # ArghyaArtwork (SolarArc, Diya, Manuscript, FamilySwitcher, LivePreview),
+    │                                # ArghyaComponents, ProfileSetupComponents, CityPickerSheet
+    └── screens/                     # OnboardingScreen, TodayScreen, SlokasScreen, SlokaReaderScreen,
+                                     # YagnopavitaScreen, ProfileScreen
 ```
 
 ---
 
-## Store Release Roadmap (Google Play Store & Apple App Store)
+## Build & Install
 
-### Phase 1 — Google Play Store Launch (Android)
-- [x] Offline-first VSOP87 + keyless Drik Panchangam & Trikala Sandhya engine
-- [x] Public onboarding wizard, offline Birth Chart calculator & multi-profile family support
-- [x] R8 code/resource shrinking, ProGuard rules, SAF JSON backup, and Play-policy-compliant permissions
-- [x] Automated GitHub Actions APK release pipeline (`.github/workflows/release-apk.yml`)
-- [ ] Configure Play App Signing upload keystore & generate signed `.aab` (`./gradlew bundleRelease`)
-- [ ] Complete Play Console Data Safety form (100% on-device storage, zero data collected/shared) & Closed Testing track (14-day requirement)
-- [ ] Publish Store Listing with localized English + Hindi metadata and Warm Paper screenshots
+### Install Prebuilt APK
+1. Open the [Releases page](https://github.com/KishanGollamudi/arghya/releases) and download `arghya.apk`.
+2. Open the downloaded file on Android and allow installation from your browser/file manager if prompted.
 
-### Phase 2 — Apple App Store Expansion (iOS via Kotlin Multiplatform / SwiftUI)
-- [ ] Extract shared pure-Kotlin domain layer (`PanchangEngine`, `BirthChartCalculator`, `SankalpaGenerator`, `DevanagariTransliterator`, `CityKshetra`) into a **Kotlin Multiplatform (KMP)** shared framework (`ArghyaCore.xcframework`)
-- [ ] Build native **SwiftUI** presentation layer preserving the identical Warm Paper / Sandalwood design tokens, `UNUserNotificationCenter` daily shifting Trikala Sandhya notifications, and CoreLocation Kshetra mapping
-- [ ] Add Home Screen & Lock Screen **WidgetKit** widgets for active Sandhya countdowns, Tithi, and Rahu Kaal
-- [ ] Ship TestFlight beta followed by public Apple App Store release
+### Build Locally from Source
+
+```bash
+# Run JVM unit tests (ephemeris, birth chart, Sankalpa, Auto Twilight, Swara coloring, backup)
+./gradlew :app:testDebugUnitTest --tests "com.kishan.arghya.PanchangEngineAndSankalpaTest"
+
+# Build debug APK -> app/build/outputs/apk/debug/app-debug.apk
+./gradlew assembleDebug
+
+# Build R8-shrunk release APK
+./gradlew assembleRelease
+```

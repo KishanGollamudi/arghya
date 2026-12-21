@@ -1,15 +1,20 @@
 package com.kishan.arghya.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -21,8 +26,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -30,17 +33,15 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.OpenInFull
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.NightsStay
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material.icons.outlined.WbTwilight
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -51,18 +52,17 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -79,8 +79,10 @@ import com.kishan.arghya.data.model.SankalpaResult
 import com.kishan.arghya.data.model.ScriptMode
 import com.kishan.arghya.data.model.TimeWindow
 import com.kishan.arghya.data.model.WindowStatus
+import com.kishan.arghya.ui.components.FamilyProfileSwitcherSheet
 import com.kishan.arghya.ui.components.PaperCard
 import com.kishan.arghya.ui.components.ScriptTogglePill
+import com.kishan.arghya.ui.components.SolarArcCanvas
 import com.kishan.arghya.ui.theme.DevanagariSerifFont
 
 @Composable
@@ -88,9 +90,11 @@ fun TodayScreen(
     panchang: PanchangInfo,
     sankalpa: SankalpaResult,
     scriptMode: ScriptMode,
+    activeProfileName: String,
     familyProfiles: List<FamilyProfileEntity>,
     activeFamilyProfileId: Long,
     onSwitchFamilyProfile: (FamilyProfileEntity) -> Unit,
+    onManageProfiles: () -> Unit,
     onSelectScript: (ScriptMode) -> Unit,
     onSelectSandhyaPeriod: (SandhyaPeriod) -> Unit,
     onOpenCityPicker: () -> Unit,
@@ -100,8 +104,14 @@ fun TodayScreen(
     modifier: Modifier = Modifier
 ) {
     var sankalpaExpanded by rememberSaveable { mutableStateOf(false) }
+    var muhurtaExpanded by rememberSaveable { mutableStateOf(false) }
+    var vrataExpanded by rememberSaveable { mutableStateOf(false) }
+    var panchangExpanded by rememberSaveable { mutableStateOf(false) }
+    var showProfileSheet by remember { mutableStateOf(false) }
+
     val clipboard = LocalClipboardManager.current
     val copiedMsg = stringResource(R.string.today_sankalpa_copied)
+    val nowMillis = System.currentTimeMillis()
 
     Box(
         modifier = modifier.fillMaxSize(),
@@ -114,37 +124,30 @@ fun TodayScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp)
                 .padding(top = 12.dp, bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // Compact Header: "Arghya · अर्घ्य" + Location Pill + Tithi strip
+            // 1. Calm focused header: Brand + Profile Avatar Switcher Pill + Location Pill + Tithi strip
             TodayHeader(
                 panchang = panchang,
                 scriptMode = scriptMode,
-                onOpenCityPicker = onOpenCityPicker,
-                onOpenYagnopavita = onOpenYagnopavita
+                activeProfileName = activeProfileName,
+                onOpenProfileSwitcher = { showProfileSheet = true },
+                onOpenCityPicker = onOpenCityPicker
             )
 
-            // Prominent Trikala Sandhya Hero Card
+            // 2. Trikala Sandhya Hero Card with serene Solar Arc & countdown
             TrikalaSandhyaHeroCard(
                 panchang = panchang,
                 selectedPeriod = sankalpa.period,
                 scriptMode = scriptMode,
+                nowEpochMillis = nowMillis,
                 onSelectPeriod = onSelectSandhyaPeriod
             )
 
-            // Compact Muhurta & Kaala Card (Rahu Kaal, Yamagandam, Gulika Kaal, Abhijit Muhurta)
-            MuhurtaKaalaCard(
-                muhurtaKaala = panchang.muhurtaKaala,
-                scriptMode = scriptMode
-            )
-
-            // Expandable Sankalpa Card with Script Toggle, Family Switcher & Full-Screen Reading Mode
+            // 3. 1-Tap Daily Sankalpa Card
             SankalpaCard(
                 sankalpa = sankalpa,
                 scriptMode = scriptMode,
-                familyProfiles = familyProfiles,
-                activeFamilyProfileId = activeFamilyProfileId,
-                onSwitchFamilyProfile = onSwitchFamilyProfile,
                 expanded = sankalpaExpanded,
                 onToggleExpand = { sankalpaExpanded = !sankalpaExpanded },
                 onSelectScript = onSelectScript,
@@ -155,63 +158,139 @@ fun TodayScreen(
                 onOpenFullScreen = onOpenFullSankalpa
             )
 
-            // Guided Yagnopavita Dharana (Janeu / Jandhyam) quick access
+            // 4. Progressive Disclosure: Expandable Vrata / Upakarma Notes (when applicable)
+            if (panchang.vrataAlert != null || panchang.isShravanaPurnima) {
+                ExpandableVrataCard(
+                    panchang = panchang,
+                    scriptMode = scriptMode,
+                    expanded = vrataExpanded,
+                    onToggleExpand = { vrataExpanded = !vrataExpanded },
+                    onOpenYagnopavita = onOpenYagnopavita
+                )
+            }
+
+            // 5. Progressive Disclosure: Expandable Muhurta & Kaala Card
+            ExpandableMuhurtaCard(
+                muhurtaKaala = panchang.muhurtaKaala,
+                scriptMode = scriptMode,
+                expanded = muhurtaExpanded,
+                onToggleExpand = { muhurtaExpanded = !muhurtaExpanded }
+            )
+
+            // 6. Progressive Disclosure: Expandable Full Panchangam Grid
+            ExpandablePanchangCard(
+                panchang = panchang,
+                scriptMode = scriptMode,
+                expanded = panchangExpanded,
+                onToggleExpand = { panchangExpanded = !panchangExpanded }
+            )
+
+            // 7. Compact Guided Yagnopavita Dharana quick-access card
             YagnopavitaQuickCard(
                 isUpakarmaDay = panchang.isShravanaPurnima,
                 scriptMode = scriptMode,
                 onOpenYagnopavita = onOpenYagnopavita
             )
-
-            // Panchangam Details Grid
-            PanchangGridCard(
-                panchang = panchang,
-                scriptMode = scriptMode
-            )
         }
+    }
+
+    if (showProfileSheet) {
+        FamilyProfileSwitcherSheet(
+            familyProfiles = familyProfiles,
+            activeFamilyProfileId = activeFamilyProfileId,
+            onSelectProfile = onSwitchFamilyProfile,
+            onManageProfiles = onManageProfiles,
+            onDismiss = { showProfileSheet = false }
+        )
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TodayHeader(
     panchang: PanchangInfo,
     scriptMode: ScriptMode,
-    onOpenCityPicker: () -> Unit,
-    onOpenYagnopavita: () -> Unit
+    activeProfileName: String,
+    onOpenProfileSwitcher: () -> Unit,
+    onOpenCityPicker: () -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = stringResource(R.string.main_header_title),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.testTag("main_header_title")
-            )
+    val cleanDisplay = activeProfileName.trim().ifBlank { "Devotee" }
+    val avatarInitial = cleanDisplay.firstOrNull()?.uppercaseChar()?.toString() ?: "D"
 
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = stringResource(R.string.main_header_title),
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.testTag("main_header_title")
+        )
+
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            // Tappable Active User Avatar / Name Pill -> opens quick Family Profile Switcher sheet
+            Surface(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .clickable(onClick = onOpenProfileSwitcher)
+                    .heightIn(min = 48.dp)
+                    .testTag("today_profile_switcher_chip"),
+                shape = RoundedCornerShape(50),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+            ) {
+                Row(
+                    modifier = Modifier.padding(start = 6.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(30.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primaryContainer),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = avatarInitial,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                    Text(
+                        text = cleanDisplay,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+
+            // Location / Kshetra Pill
             Surface(
                 modifier = Modifier
                     .clip(RoundedCornerShape(50))
                     .clickable(onClick = onOpenCityPicker)
+                    .heightIn(min = 48.dp)
                     .testTag("today_location_chip"),
                 shape = RoundedCornerShape(50),
                 color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
             ) {
                 Row(
-                    modifier = Modifier
-                        .heightIn(min = 36.dp)
-                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
                         imageVector = if (panchang.isUsingGps) Icons.Filled.MyLocation else Icons.Outlined.LocationOn,
                         contentDescription = "Change city",
                         tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(15.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
@@ -225,7 +304,7 @@ private fun TodayHeader(
             }
         }
 
-        // Compact Tithi / Date / Source strip
+        // Calm Tithi / Nakshatra / Date strip
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -246,87 +325,6 @@ private fun TodayHeader(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-
-        // Subtle Saffron Vrata / Parva Alert Badge whenever Ekadashi, Pradosham, Purnima, Amavasya, Sankashti, or Shivaratri occurs
-        panchang.vrataAlert?.let { vrata ->
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("today_vrata_badge"),
-                shape = RoundedCornerShape(10.dp),
-                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f))
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.AutoAwesome,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Text(
-                        text = vrata.nameForScript(scriptMode),
-                        style = MaterialTheme.typography.labelLarge.copy(
-                            fontFamily = DevanagariSerifFont,
-                            fontWeight = FontWeight.SemiBold
-                        ),
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Text(
-                        text = "· ${vrata.detailForScript(scriptMode)}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            }
-        }
-
-        // Prominent Shravana Purnima / Upakarma badge linking directly to Yagnopavita Dharana
-        if (panchang.isShravanaPurnima) {
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(10.dp))
-                    .clickable(onClick = onOpenYagnopavita)
-                    .testTag("today_upakarma_badge"),
-                shape = RoundedCornerShape(10.dp),
-                color = MaterialTheme.colorScheme.primary,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.AutoAwesome,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Text(
-                        text = stringResource(R.string.yagnopavita_upakarma_badge),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onPrimary,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            }
-        }
     }
 }
 
@@ -335,152 +333,125 @@ private fun TrikalaSandhyaHeroCard(
     panchang: PanchangInfo,
     selectedPeriod: SandhyaPeriod,
     scriptMode: ScriptMode,
+    nowEpochMillis: Long,
     onSelectPeriod: (SandhyaPeriod) -> Unit
 ) {
     val heroWindow = panchang.highlightedWindow
-    val surfaceColor = MaterialTheme.colorScheme.surface
 
     Surface(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("trikala_sandhya_hero_card"),
         shape = MaterialTheme.shapes.large,
-        color = surfaceColor,
+        color = MaterialTheme.colorScheme.surface,
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            // Hero Banner Area with subtle dawn watercolor illustration on right
-            Box(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 156.dp)
+                    .padding(horizontal = 18.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Image(
-                    painter = painterResource(id = R.drawable.img_sandhya_dawn_1797341155909),
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    alpha = 0.34f,
-                    modifier = Modifier.matchParentSize()
-                )
-                // Soft gradient scrim ensuring crisp ink legibility in both Warm Paper & Sandalwood modes
-                Box(
-                    modifier = Modifier
-                        .matchParentSize()
-                        .background(
-                            Brush.horizontalGradient(
-                                0.0f to surfaceColor.copy(alpha = 0.96f),
-                                0.52f to surfaceColor.copy(alpha = 0.84f),
-                                1.0f to surfaceColor.copy(alpha = 0.42f)
-                            )
-                        )
-                )
-
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        val isActive = heroWindow.status == WindowStatus.ACTIVE
-                        Surface(
-                            shape = RoundedCornerShape(50),
-                            color = if (isActive) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.primaryContainer
-                            }
-                        ) {
-                            Text(
-                                text = if (isActive) {
-                                    stringResource(R.string.today_active_now)
-                                } else {
-                                    stringResource(R.string.today_upcoming)
-                                },
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = if (isActive) {
-                                    MaterialTheme.colorScheme.onPrimary
-                                } else {
-                                    MaterialTheme.colorScheme.onPrimaryContainer
-                                },
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                            )
+                    val isActive = heroWindow.status == WindowStatus.ACTIVE
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = if (isActive) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.primaryContainer
                         }
+                    ) {
                         Text(
-                            text = panchang.statusDetailText,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            text = if (isActive) {
+                                stringResource(R.string.today_active_now)
+                            } else {
+                                stringResource(R.string.today_upcoming)
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (isActive) {
+                                MaterialTheme.colorScheme.onPrimary
+                            } else {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            },
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                         )
                     }
-
                     Text(
-                        text = if (scriptMode == ScriptMode.DEVANAGARI) {
-                            heroWindow.period.titleDevanagari
-                        } else {
-                            heroWindow.period.titleIast
-                        },
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.onSurface
+                        text = panchang.statusDetailText,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
+                }
 
-                    Text(
-                        text = "${heroWindow.formattedStart} — ${heroWindow.formattedEnd}",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.SemiBold
+                Text(
+                    text = if (scriptMode == ScriptMode.DEVANAGARI) {
+                        heroWindow.period.titleDevanagari
+                    } else {
+                        heroWindow.period.titleIast
+                    },
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+
+                Text(
+                    text = "${heroWindow.formattedStart} — ${heroWindow.formattedEnd}",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.SemiBold
+                )
+
+                // Monoline Solar Arc showing real-time progress across daylight
+                SolarArcCanvas(
+                    sunriseEpochMillis = panchang.sunriseEpochMillis,
+                    sunsetEpochMillis = panchang.sunsetEpochMillis,
+                    nowEpochMillis = nowEpochMillis,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+
+                // Solar Anchor Strip: Sunrise · Solar Noon · Sunset
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly
+                ) {
+                    SolarTimeCell(
+                        icon = Icons.Outlined.WbTwilight,
+                        label = stringResource(R.string.today_sunrise),
+                        time = panchang.formattedSunrise,
+                        modifier = Modifier.weight(1f)
                     )
-
-                    Text(
-                        text = "${panchang.samvatsara.forScript(scriptMode)} · ${panchang.masa.forScript(scriptMode)} · ${panchang.dataSource.label}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    SolarTimeCell(
+                        icon = Icons.Outlined.WbSunny,
+                        label = stringResource(R.string.today_solar_noon),
+                        time = panchang.formattedSolarNoon,
+                        modifier = Modifier.weight(1f)
+                    )
+                    SolarTimeCell(
+                        icon = Icons.Outlined.NightsStay,
+                        label = stringResource(R.string.today_sunset),
+                        time = panchang.formattedSunset,
+                        modifier = Modifier.weight(1f)
                     )
                 }
             }
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 
-            // Solar Anchor Strip: Sunrise · Solar Noon · Sunset
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly
-            ) {
-                SolarTimeCell(
-                    icon = Icons.Outlined.WbTwilight,
-                    label = stringResource(R.string.today_sunrise),
-                    time = panchang.formattedSunrise,
-                    modifier = Modifier.weight(1f)
-                )
-                SolarTimeCell(
-                    icon = Icons.Outlined.WbSunny,
-                    label = stringResource(R.string.today_solar_noon),
-                    time = panchang.formattedSolarNoon,
-                    modifier = Modifier.weight(1f)
-                )
-                SolarTimeCell(
-                    icon = Icons.Outlined.NightsStay,
-                    label = stringResource(R.string.today_sunset),
-                    time = panchang.formattedSunset,
-                    modifier = Modifier.weight(1f)
-                )
-            }
-
-            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-
-            // All 3 Trikala Sandhya Windows (tap any row to switch Sankalpa period)
+            // Compact Trikala Sandhya Windows selector
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 12.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 panchang.sandhyaWindows.forEach { window ->
                     SandhyaWindowRow(
@@ -511,7 +482,7 @@ private fun SolarTimeCell(
             imageVector = icon,
             contentDescription = label,
             tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(18.dp)
+            modifier = Modifier.size(16.dp)
         )
         Text(
             text = label,
@@ -560,24 +531,19 @@ private fun SandhyaWindowRow(
                 .background(dotColor)
         )
         Spacer(modifier = Modifier.width(10.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = if (scriptMode == ScriptMode.DEVANAGARI) {
-                    window.period.titleDevanagari
-                } else {
-                    window.period.titleIast
-                },
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            if (scriptMode == ScriptMode.DEVANAGARI) {
-                Text(
-                    text = window.period.titleIast,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
+        Text(
+            text = if (scriptMode == ScriptMode.DEVANAGARI) {
+                window.period.titleDevanagari
+            } else {
+                window.period.titleIast
+            },
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        Spacer(modifier = Modifier.width(8.dp))
         Text(
             text = "${window.formattedStart} – ${window.formattedEnd}",
             style = MaterialTheme.typography.labelMedium,
@@ -591,19 +557,287 @@ private fun SandhyaWindowRow(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun MuhurtaKaalaCard(
-    muhurtaKaala: MuhurtaKaala,
-    scriptMode: ScriptMode
+private fun SankalpaCard(
+    sankalpa: SankalpaResult,
+    scriptMode: ScriptMode,
+    expanded: Boolean,
+    onToggleExpand: () -> Unit,
+    onSelectScript: (ScriptMode) -> Unit,
+    onCopy: () -> Unit,
+    onOpenFullScreen: () -> Unit
 ) {
     PaperCard(
-        modifier = Modifier.testTag("today_muhurta_kaala_card"),
+        modifier = Modifier.testTag("today_sankalpa_card"),
         contentPadding = PaddingValues(16.dp)
     ) {
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Column {
+                Text(
+                    text = stringResource(R.string.today_sankalpa_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = if (scriptMode == ScriptMode.DEVANAGARI) {
+                        sankalpa.period.titleDevanagari
+                    } else {
+                        sankalpa.period.titleIast
+                    },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+            ScriptTogglePill(
+                scriptMode = scriptMode,
+                onSelect = onSelectScript
+            )
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        if (!expanded) {
+            Text(
+                text = sankalpa.previewText(scriptMode),
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    fontFamily = DevanagariSerifFont,
+                    lineHeight = 27.sp
+                ),
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onToggleExpand)
+            )
+        }
+
+        AnimatedVisibility(
+            visible = expanded,
+            enter = expandVertically(animationSpec = tween(220)) + fadeIn(),
+            exit = shrinkVertically(animationSpec = tween(200)) + fadeOut()
+        ) {
+            Text(
+                text = sankalpa.fullText(scriptMode),
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    fontFamily = DevanagariSerifFont,
+                    fontSize = 17.sp,
+                    lineHeight = 28.sp
+                ),
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+        HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+        Spacer(modifier = Modifier.height(8.dp))
+
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            TextButton(
+                onClick = onToggleExpand,
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .testTag("sankalpa_expand_button")
+            ) {
+                Text(
+                    text = stringResource(
+                        if (expanded) R.string.today_sankalpa_collapse else R.string.today_sankalpa_expand
+                    )
+                )
+            }
+
+            OutlinedButton(
+                onClick = onCopy,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .testTag("sankalpa_copy_button")
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.ContentCopy,
+                    contentDescription = stringResource(R.string.today_sankalpa_copy),
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = stringResource(R.string.today_sankalpa_copy),
+                    style = MaterialTheme.typography.labelMedium
+                )
+            }
+
+            OutlinedButton(
+                onClick = onOpenFullScreen,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .testTag("sankalpa_fullscreen_button")
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.OpenInFull,
+                    contentDescription = stringResource(R.string.today_sankalpa_fullscreen),
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = stringResource(R.string.today_sankalpa_fullscreen),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ExpandableVrataCard(
+    panchang: PanchangInfo,
+    scriptMode: ScriptMode,
+    expanded: Boolean,
+    onToggleExpand: () -> Unit,
+    onOpenYagnopavita: () -> Unit
+) {
+    val rotation by animateFloatAsState(
+        targetValue = if (expanded) 180f else 0f,
+        animationSpec = tween(220),
+        label = "vrata_chevron"
+    )
+    val vrata = panchang.vrataAlert
+    val headline = when {
+        panchang.isShravanaPurnima -> stringResource(R.string.yagnopavita_upakarma_badge)
+        vrata != null -> vrata.nameForScript(scriptMode)
+        else -> "Observance"
+    }
+    val summary = when {
+        panchang.isShravanaPurnima -> "Sacred Upakarma · Tap for ritual guidance"
+        vrata != null -> vrata.detailForScript(scriptMode)
+        else -> ""
+    }
+
+    PaperCard(
+        modifier = Modifier.testTag("today_vrata_badge"),
+        contentPadding = PaddingValues(0.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onToggleExpand)
+                .heightIn(min = 56.dp)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Filled.AutoAwesome,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(18.dp)
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = headline,
+                    style = MaterialTheme.typography.titleSmall.copy(fontFamily = DevanagariSerifFont),
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (summary.isNotBlank()) {
+                    Text(
+                        text = summary,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+            Icon(
+                imageVector = Icons.Filled.ExpandMore,
+                contentDescription = if (expanded) "Collapse Vrata notes" else "Expand Vrata notes",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.rotate(rotation)
+            )
+        }
+
+        AnimatedVisibility(
+            visible = expanded,
+            enter = expandVertically(animationSpec = tween(220)) + fadeIn(),
+            exit = shrinkVertically(animationSpec = tween(200)) + fadeOut()
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                vrata?.let {
+                    Text(
+                        text = "${it.nameForScript(scriptMode)} — ${it.detailForScript(scriptMode)}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+                if (panchang.isShravanaPurnima) {
+                    OutlinedButton(
+                        onClick = onOpenYagnopavita,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .testTag("today_upakarma_badge")
+                    ) {
+                        Text(
+                            text = "Open Guided Yagnopavita Dharana",
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ExpandableMuhurtaCard(
+    muhurtaKaala: MuhurtaKaala,
+    scriptMode: ScriptMode,
+    expanded: Boolean,
+    onToggleExpand: () -> Unit
+) {
+    val rotation by animateFloatAsState(
+        targetValue = if (expanded) 180f else 0f,
+        animationSpec = tween(220),
+        label = "muhurta_chevron"
+    )
+    val summaryText = "Rāhu Kāla ${muhurtaKaala.rahuKaal.formattedStart} · Abhijit ${muhurtaKaala.abhijitMuhurta.formattedStart}"
+
+    PaperCard(
+        modifier = Modifier.testTag("today_muhurta_kaala_card"),
+        contentPadding = PaddingValues(0.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onToggleExpand)
+                .heightIn(min = 56.dp)
+                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .testTag("today_muhurta_toggle"),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Icon(
                 imageVector = Icons.Outlined.Schedule,
@@ -611,76 +845,205 @@ private fun MuhurtaKaalaCard(
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(18.dp)
             )
-            Text(
-                text = stringResource(R.string.today_muhurta_title),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.today_muhurta_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = summaryText,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Icon(
+                imageVector = Icons.Filled.ExpandMore,
+                contentDescription = if (expanded) "Collapse Muhurta windows" else "Expand Muhurta windows",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.rotate(rotation)
             )
         }
 
-        Spacer(modifier = Modifier.height(10.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        AnimatedVisibility(
+            visible = expanded,
+            enter = expandVertically(animationSpec = tween(220)) + fadeIn(),
+            exit = shrinkVertically(animationSpec = tween(200)) + fadeOut()
         ) {
-            MuhurtaCell(
-                label = if (scriptMode == ScriptMode.DEVANAGARI) "राहु काल" else "Rāhu Kāla",
-                subLabel = if (scriptMode == ScriptMode.DEVANAGARI) "Rahu Kaal" else "Avoid new starts",
-                window = muhurtaKaala.rahuKaal,
-                isAuspicious = false,
+            Column(
                 modifier = Modifier
-                    .weight(1f)
-                    .testTag("muhurta_rahu_kaal")
-            )
-            MuhurtaCell(
-                label = if (scriptMode == ScriptMode.DEVANAGARI) "यमगण्डम्" else "Yamagaṇḍam",
-                subLabel = if (scriptMode == ScriptMode.DEVANAGARI) "Yamagandam" else "Inauspicious",
-                window = muhurtaKaala.yamagandam,
-                isAuspicious = false,
-                modifier = Modifier
-                    .weight(1f)
-                    .testTag("muhurta_yamagandam")
-            )
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    MuhurtaCell(
+                        label = if (scriptMode == ScriptMode.DEVANAGARI) "राहु काल" else "Rāhu Kāla",
+                        subLabel = if (scriptMode == ScriptMode.DEVANAGARI) "Rahu Kaal" else "Avoid new starts",
+                        window = muhurtaKaala.rahuKaal,
+                        isAuspicious = false,
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("muhurta_rahu_kaal")
+                    )
+                    MuhurtaCell(
+                        label = if (scriptMode == ScriptMode.DEVANAGARI) "यमगण्डम्" else "Yamagaṇḍam",
+                        subLabel = if (scriptMode == ScriptMode.DEVANAGARI) "Yamagandam" else "Inauspicious",
+                        window = muhurtaKaala.yamagandam,
+                        isAuspicious = false,
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("muhurta_yamagandam")
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    MuhurtaCell(
+                        label = if (scriptMode == ScriptMode.DEVANAGARI) "गुलिक काल" else "Gulika Kāla",
+                        subLabel = if (scriptMode == ScriptMode.DEVANAGARI) "Gulika Kaal" else "Saturn segment",
+                        window = muhurtaKaala.gulikaKaal,
+                        isAuspicious = false,
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("muhurta_gulika_kaal")
+                    )
+                    MuhurtaCell(
+                        label = if (scriptMode == ScriptMode.DEVANAGARI) "अभिजित् मुहूर्त" else "Abhijit Muhūrta",
+                        subLabel = if (scriptMode == ScriptMode.DEVANAGARI) "Abhijit · Auspicious" else "Auspicious Noon",
+                        window = muhurtaKaala.abhijitMuhurta,
+                        isAuspicious = true,
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("muhurta_abhijit")
+                    )
+                }
+
+                MuhurtaCell(
+                    label = if (scriptMode == ScriptMode.DEVANAGARI) "ब्राह्म मुहूर्त" else "Brāhma Muhūrta",
+                    subLabel = if (scriptMode == ScriptMode.DEVANAGARI) "Brahma Muhurta · Pre-dawn Japa" else "Sacred pre-dawn window",
+                    window = muhurtaKaala.brahmaMuhurta,
+                    isAuspicious = true,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("muhurta_brahma")
+                )
+            }
         }
+    }
+}
 
-        Spacer(modifier = Modifier.height(10.dp))
+@Composable
+private fun ExpandablePanchangCard(
+    panchang: PanchangInfo,
+    scriptMode: ScriptMode,
+    expanded: Boolean,
+    onToggleExpand: () -> Unit
+) {
+    val rotation by animateFloatAsState(
+        targetValue = if (expanded) 180f else 0f,
+        animationSpec = tween(220),
+        label = "panchang_chevron"
+    )
+    val tithiDisplay = buildString {
+        append(panchang.tithi.forScript(scriptMode))
+        panchang.formattedTithiEnd?.let { endStr ->
+            append(" ($endStr)")
+        }
+    }
+    val rows = listOf(
+        Pair("संवत्सरः · Samvatsara", panchang.samvatsara.forScript(scriptMode)) to
+            Pair("अयनम् · Ayana", panchang.ayana.forScript(scriptMode)),
+        Pair("ऋतुः · Ritu", panchang.ritu.forScript(scriptMode)) to
+            Pair("मासः · Masa", panchang.masa.forScript(scriptMode)),
+        Pair("पक्षः · Paksha", panchang.paksha.forScript(scriptMode)) to
+            Pair("तिथिः · Tithi", tithiDisplay),
+        Pair("वासरः · Vasara", panchang.vasara.forScript(scriptMode)) to
+            Pair("नक्षत्रम् · Nakshatra", panchang.nakshatra.forScript(scriptMode)),
+        Pair("योगः · Yoga", panchang.yoga.forScript(scriptMode)) to
+            Pair("करणम् · Karana", panchang.karana.forScript(scriptMode))
+    )
 
+    PaperCard(
+        modifier = Modifier.testTag("today_panchang_card"),
+        contentPadding = PaddingValues(0.dp)
+    ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            MuhurtaCell(
-                label = if (scriptMode == ScriptMode.DEVANAGARI) "गुलिक काल" else "Gulika Kāla",
-                subLabel = if (scriptMode == ScriptMode.DEVANAGARI) "Gulika Kaal" else "Saturn segment",
-                window = muhurtaKaala.gulikaKaal,
-                isAuspicious = false,
-                modifier = Modifier
-                    .weight(1f)
-                    .testTag("muhurta_gulika_kaal")
-            )
-            MuhurtaCell(
-                label = if (scriptMode == ScriptMode.DEVANAGARI) "अभिजित् मुहूर्त" else "Abhijit Muhūrta",
-                subLabel = if (scriptMode == ScriptMode.DEVANAGARI) "Abhijit · Auspicious" else "Auspicious Noon",
-                window = muhurtaKaala.abhijitMuhurta,
-                isAuspicious = true,
-                modifier = Modifier
-                    .weight(1f)
-                    .testTag("muhurta_abhijit")
-            )
-        }
-
-        Spacer(modifier = Modifier.height(10.dp))
-
-        MuhurtaCell(
-            label = if (scriptMode == ScriptMode.DEVANAGARI) "ब्राह्म मुहूर्त" else "Brāhma Muhūrta",
-            subLabel = if (scriptMode == ScriptMode.DEVANAGARI) "Brahma Muhurta · Pre-dawn Japa" else "Sacred pre-dawn window",
-            window = muhurtaKaala.brahmaMuhurta,
-            isAuspicious = true,
             modifier = Modifier
                 .fillMaxWidth()
-                .testTag("muhurta_brahma")
-        )
+                .clickable(onClick = onToggleExpand)
+                .heightIn(min = 56.dp)
+                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .testTag("today_panchang_toggle"),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.CalendarMonth,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(18.dp)
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.today_panchang_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = "${panchang.samvatsara.forScript(scriptMode)} · ${panchang.masa.forScript(scriptMode)} · ${panchang.dataSource.label}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Icon(
+                imageVector = Icons.Filled.ExpandMore,
+                contentDescription = if (expanded) "Collapse Panchangam details" else "Expand Panchangam details",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.rotate(rotation)
+            )
+        }
+
+        AnimatedVisibility(
+            visible = expanded,
+            enter = expandVertically(animationSpec = tween(220)) + fadeIn(),
+            exit = shrinkVertically(animationSpec = tween(200)) + fadeOut()
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 14.dp)
+            ) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                Spacer(modifier = Modifier.height(6.dp))
+                rows.forEachIndexed { idx, (left, right) ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        PanchangCell(label = left.first, value = left.second, modifier = Modifier.weight(1f))
+                        PanchangCell(label = right.first, value = right.second, modifier = Modifier.weight(1f))
+                    }
+                    if (idx < rows.lastIndex) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -819,241 +1182,6 @@ private fun MuhurtaCell(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-        }
-    }
-}
-
-@Composable
-private fun SankalpaCard(
-    sankalpa: SankalpaResult,
-    scriptMode: ScriptMode,
-    familyProfiles: List<FamilyProfileEntity>,
-    activeFamilyProfileId: Long,
-    onSwitchFamilyProfile: (FamilyProfileEntity) -> Unit,
-    expanded: Boolean,
-    onToggleExpand: () -> Unit,
-    onSelectScript: (ScriptMode) -> Unit,
-    onCopy: () -> Unit,
-    onOpenFullScreen: () -> Unit
-) {
-    PaperCard(
-        modifier = Modifier.testTag("today_sankalpa_card"),
-        contentPadding = PaddingValues(16.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.today_sankalpa_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = if (scriptMode == ScriptMode.DEVANAGARI) {
-                        sankalpa.period.titleDevanagari
-                    } else {
-                        sankalpa.period.titleIast
-                    },
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-            ScriptTogglePill(
-                scriptMode = scriptMode,
-                onSelect = onSelectScript
-            )
-        }
-
-        if (familyProfiles.size > 1) {
-            Spacer(modifier = Modifier.height(8.dp))
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                items(familyProfiles, key = { it.id }) { member ->
-                    val selected = member.id == activeFamilyProfileId
-                    FilterChip(
-                        selected = selected,
-                        onClick = { onSwitchFamilyProfile(member) },
-                        label = {
-                            Text(
-                                text = "${member.relationLabel}: ${member.displayTitle}",
-                                style = MaterialTheme.typography.labelSmall,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
-                        ),
-                        border = FilterChipDefaults.filterChipBorder(
-                            enabled = true,
-                            selected = selected,
-                            borderColor = MaterialTheme.colorScheme.outline,
-                            selectedBorderColor = MaterialTheme.colorScheme.primary
-                        ),
-                        modifier = Modifier.testTag("today_family_switch_${member.id}")
-                    )
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        if (!expanded) {
-            Text(
-                text = sankalpa.previewText(scriptMode),
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    fontFamily = DevanagariSerifFont,
-                    lineHeight = 27.sp
-                ),
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(onClick = onToggleExpand)
-            )
-        }
-
-        AnimatedVisibility(
-            visible = expanded,
-            enter = expandVertically(),
-            exit = shrinkVertically()
-        ) {
-            Text(
-                text = sankalpa.fullText(scriptMode),
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    fontFamily = DevanagariSerifFont,
-                    fontSize = 17.sp,
-                    lineHeight = 28.sp
-                ),
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-        HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            TextButton(
-                onClick = onToggleExpand,
-                modifier = Modifier.testTag("sankalpa_expand_button")
-            ) {
-                Icon(
-                    imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(
-                    text = stringResource(
-                        if (expanded) R.string.today_sankalpa_collapse else R.string.today_sankalpa_expand
-                    )
-                )
-            }
-
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(
-                    onClick = onCopy,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                    modifier = Modifier.testTag("sankalpa_copy_button")
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.ContentCopy,
-                        contentDescription = stringResource(R.string.today_sankalpa_copy),
-                        modifier = Modifier.size(15.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = stringResource(R.string.today_sankalpa_copy),
-                        style = MaterialTheme.typography.labelMedium
-                    )
-                }
-
-                OutlinedButton(
-                    onClick = onOpenFullScreen,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                    modifier = Modifier.testTag("sankalpa_fullscreen_button")
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.OpenInFull,
-                        contentDescription = stringResource(R.string.today_sankalpa_fullscreen),
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(15.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = stringResource(R.string.today_sankalpa_fullscreen),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun PanchangGridCard(
-    panchang: PanchangInfo,
-    scriptMode: ScriptMode
-) {
-    val tithiDisplay = buildString {
-        append(panchang.tithi.forScript(scriptMode))
-        panchang.formattedTithiEnd?.let { endStr ->
-            append(" ($endStr)")
-        }
-    }
-    val rows = listOf(
-        Pair("संवत्सरः · Samvatsara", panchang.samvatsara.forScript(scriptMode)) to
-            Pair("अयनम् · Ayana", panchang.ayana.forScript(scriptMode)),
-        Pair("ऋतुः · Ritu", panchang.ritu.forScript(scriptMode)) to
-            Pair("मासः · Masa", panchang.masa.forScript(scriptMode)),
-        Pair("पक्षः · Paksha", panchang.paksha.forScript(scriptMode)) to
-            Pair("तिथिः · Tithi", tithiDisplay),
-        Pair("वासरः · Vasara", panchang.vasara.forScript(scriptMode)) to
-            Pair("नक्षत्रम् · Nakshatra", panchang.nakshatra.forScript(scriptMode)),
-        Pair("योगः · Yoga", panchang.yoga.forScript(scriptMode)) to
-            Pair("करणम् · Karana", panchang.karana.forScript(scriptMode))
-    )
-
-    PaperCard(
-        modifier = Modifier.testTag("today_panchang_card"),
-        contentPadding = PaddingValues(16.dp)
-    ) {
-        Text(
-            text = stringResource(R.string.today_panchang_title),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-
-        rows.forEachIndexed { idx, (left, right) ->
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                PanchangCell(label = left.first, value = left.second, modifier = Modifier.weight(1f))
-                PanchangCell(label = right.first, value = right.second, modifier = Modifier.weight(1f))
-            }
-            if (idx < rows.lastIndex) {
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-            }
         }
     }
 }

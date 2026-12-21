@@ -54,6 +54,8 @@ class UserProfileStore(private val context: Context) {
             birthLng = prefs[KEY_BIRTH_LNG] ?: 0.0,
             birthTimezoneId = prefs[KEY_BIRTH_TZ] ?: "",
             themeMode = AppThemeMode.fromKey(prefs[KEY_THEME_MODE]),
+            amoledTrueBlack = prefs[KEY_AMOLED_TRUE_BLACK] ?: false,
+            swaraColorCodingEnabled = prefs[KEY_SWARA_COLOR_CODING] ?: true,
             scriptMode = ScriptMode.fromKey(prefs[KEY_SCRIPT_MODE]),
             locationMode = LocationMode.fromKey(prefs[KEY_LOCATION_MODE]),
             selectedCityId = prefs[KEY_CITY_ID] ?: CityKshetraDirectory.DEFAULT_CITY_ID,
@@ -104,6 +106,8 @@ class UserProfileStore(private val context: Context) {
             prefs[KEY_BIRTH_LNG] = profile.birthLng
             prefs[KEY_BIRTH_TZ] = profile.birthTimezoneId
             prefs[KEY_THEME_MODE] = profile.themeMode.key
+            prefs[KEY_AMOLED_TRUE_BLACK] = profile.amoledTrueBlack
+            prefs[KEY_SWARA_COLOR_CODING] = profile.swaraColorCodingEnabled
             prefs[KEY_SCRIPT_MODE] = profile.scriptMode.key
             prefs[KEY_LOCATION_MODE] = profile.locationMode.key
             prefs[KEY_CITY_ID] = profile.selectedCityId
@@ -134,6 +138,14 @@ class UserProfileStore(private val context: Context) {
 
     suspend fun updateThemeMode(mode: AppThemeMode) {
         context.userProfileDataStore.edit { it[KEY_THEME_MODE] = mode.key }
+    }
+
+    suspend fun updateAmoledTrueBlack(enabled: Boolean) {
+        context.userProfileDataStore.edit { it[KEY_AMOLED_TRUE_BLACK] = enabled }
+    }
+
+    suspend fun updateSwaraColorCoding(enabled: Boolean) {
+        context.userProfileDataStore.edit { it[KEY_SWARA_COLOR_CODING] = enabled }
     }
 
     suspend fun updateLocationPreference(mode: LocationMode, cityId: String) {
@@ -212,6 +224,8 @@ class UserProfileStore(private val context: Context) {
         private val KEY_BIRTH_LNG = doublePreferencesKey("birth_lng")
         private val KEY_BIRTH_TZ = stringPreferencesKey("birth_tz")
         private val KEY_THEME_MODE = stringPreferencesKey("theme_mode")
+        private val KEY_AMOLED_TRUE_BLACK = booleanPreferencesKey("amoled_true_black")
+        private val KEY_SWARA_COLOR_CODING = booleanPreferencesKey("swara_color_coding")
         private val KEY_SCRIPT_MODE = stringPreferencesKey("script_mode")
         private val KEY_LOCATION_MODE = stringPreferencesKey("location_mode")
         private val KEY_CITY_ID = stringPreferencesKey("city_id")

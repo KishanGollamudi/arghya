@@ -7,6 +7,7 @@ import java.time.format.DateTimeParseException
 enum class AppThemeMode(val key: String) {
     LIGHT("light"),
     DARK("dark"),
+    AUTO_TWILIGHT("auto_twilight"),
     SYSTEM("system");
 
     companion object {
@@ -76,6 +77,8 @@ data class UserProfile(
     val birthLng: Double = 0.0,
     val birthTimezoneId: String = "",
     val themeMode: AppThemeMode = AppThemeMode.LIGHT,
+    val amoledTrueBlack: Boolean = false,
+    val swaraColorCodingEnabled: Boolean = true,
     val scriptMode: ScriptMode = ScriptMode.DEVANAGARI,
     val locationMode: LocationMode = LocationMode.MANUAL,
     val selectedCityId: String = CityKshetraDirectory.DEFAULT_CITY_ID,

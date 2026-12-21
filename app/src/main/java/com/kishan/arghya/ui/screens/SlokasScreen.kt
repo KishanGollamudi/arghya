@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -29,7 +31,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -57,14 +58,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.kishan.arghya.R
 import com.kishan.arghya.data.model.ScriptMode
 import com.kishan.arghya.data.model.SlokaEntity
+import com.kishan.arghya.ui.components.DiyaEmptyIllustration
+import com.kishan.arghya.ui.components.ManuscriptEmptyIllustration
 import com.kishan.arghya.ui.theme.DevanagariSerifFont
 import com.kishan.arghya.ui.viewmodel.SlokaFilter
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SlokasScreen(
     slokas: List<SlokaEntity>,
@@ -129,7 +134,7 @@ fun SlokasScreen(
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                         modifier = Modifier
-                            .heightIn(min = 40.dp)
+                            .heightIn(min = 48.dp)
                             .testTag("slokas_add_button")
                     ) {
                         Icon(
@@ -191,9 +196,9 @@ fun SlokasScreen(
                     )
                 )
 
-                Row(
+                FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     FilterChip(
                         selected = filter == SlokaFilter.MY_SLOKAS,
@@ -209,7 +214,9 @@ fun SlokasScreen(
                             borderColor = MaterialTheme.colorScheme.outline,
                             selectedBorderColor = MaterialTheme.colorScheme.primary
                         ),
-                        modifier = Modifier.testTag("slokas_filter_my")
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("slokas_filter_my")
                     )
                     FilterChip(
                         selected = filter == SlokaFilter.ALL,
@@ -225,7 +232,9 @@ fun SlokasScreen(
                             borderColor = MaterialTheme.colorScheme.outline,
                             selectedBorderColor = MaterialTheme.colorScheme.primary
                         ),
-                        modifier = Modifier.testTag("slokas_filter_all")
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("slokas_filter_all")
                     )
                 }
             }
@@ -234,7 +243,9 @@ fun SlokasScreen(
 
             if (slokas.isEmpty()) {
                 SlokasEmptyState(
-                    isFavoritesFilter = filter == SlokaFilter.MY_SLOKAS && searchQuery.isBlank()
+                    isFavoritesFilter = filter == SlokaFilter.MY_SLOKAS && searchQuery.isBlank(),
+                    onBrowseAll = { onSelectFilter(SlokaFilter.ALL) },
+                    onAddCustomSloka = { showAddSheet = true }
                 )
             } else {
                 LazyColumn(
@@ -576,7 +587,11 @@ private fun customFieldColors() = OutlinedTextFieldDefaults.colors(
 )
 
 @Composable
-private fun SlokasEmptyState(isFavoritesFilter: Boolean) {
+private fun SlokasEmptyState(
+    isFavoritesFilter: Boolean,
+    onBrowseAll: () -> Unit,
+    onAddCustomSloka: () -> Unit
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -584,19 +599,19 @@ private fun SlokasEmptyState(isFavoritesFilter: Boolean) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Icon(
-            imageVector = Icons.Outlined.AutoStories,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-            modifier = Modifier.size(44.dp)
-        )
-        Spacer(modifier = Modifier.height(12.dp))
+        if (isFavoritesFilter) {
+            DiyaEmptyIllustration()
+        } else {
+            ManuscriptEmptyIllustration()
+        }
+        Spacer(modifier = Modifier.height(14.dp))
         Text(
             text = stringResource(
                 if (isFavoritesFilter) R.string.slokas_empty_favorites_title else R.string.slokas_empty_title
             ),
             style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onBackground
+            color = MaterialTheme.colorScheme.onBackground,
+            textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(6.dp))
         Text(
@@ -604,7 +619,27 @@ private fun SlokasEmptyState(isFavoritesFilter: Boolean) {
                 if (isFavoritesFilter) R.string.slokas_empty_favorites_subtitle else R.string.slokas_empty_subtitle
             ),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
         )
+        Spacer(modifier = Modifier.height(20.dp))
+        Button(
+            onClick = if (isFavoritesFilter) onBrowseAll else onAddCustomSloka,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            ),
+            shape = MaterialTheme.shapes.medium,
+            modifier = Modifier
+                .heightIn(min = 48.dp)
+                .testTag(if (isFavoritesFilter) "slokas_empty_browse_cta" else "slokas_empty_add_cta")
+        ) {
+            Text(
+                text = stringResource(
+                    if (isFavoritesFilter) R.string.slokas_empty_cta_all else R.string.slokas_empty_cta_add
+                ),
+                style = MaterialTheme.typography.labelLarge
+            )
+        }
     }
 }

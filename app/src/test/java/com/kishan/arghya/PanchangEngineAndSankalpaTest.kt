@@ -1,5 +1,6 @@
 package com.kishan.arghya
 
+import com.kishan.arghya.data.model.AppThemeMode
 import com.kishan.arghya.data.model.CityKshetraDirectory
 import com.kishan.arghya.data.model.FamilyProfileEntity
 import com.kishan.arghya.data.model.PanchangDataSource
@@ -9,6 +10,11 @@ import com.kishan.arghya.domain.DevanagariTransliterator
 import com.kishan.arghya.domain.PanchangEngine
 import com.kishan.arghya.domain.SankalpaGenerator
 import com.kishan.arghya.domain.TeluguTransliterator
+import com.kishan.arghya.ui.components.buildSwaraAnnotatedString
+import com.kishan.arghya.ui.components.containsVedicSwara
+import com.kishan.arghya.ui.theme.DarkSwaraPalette
+import com.kishan.arghya.ui.theme.LightSwaraPalette
+import com.kishan.arghya.ui.theme.resolveIsDarkTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -314,6 +320,47 @@ class PanchangEngineAndSankalpaTest {
             countryCode = "AT"
         )
         assertTrue(vienna.kshetraDevanagari.contains("क्रौञ्चद्वीपे, पश्चिमदेशे"))
+    }
+
+    @Test
+    fun autoTwilightThemeResolutionAndUserProfileV11Defaults() {
+        val sunrise = 6 * 3_600_000L
+        val sunset = 18 * 3_600_000L
+
+        assertEquals(AppThemeMode.AUTO_TWILIGHT, AppThemeMode.fromKey("auto_twilight"))
+        assertFalse(resolveIsDarkTheme(AppThemeMode.LIGHT, isSystemDark = true, sunrise, sunset, 12 * 3_600_000L))
+        assertTrue(resolveIsDarkTheme(AppThemeMode.DARK, isSystemDark = false, sunrise, sunset, 12 * 3_600_000L))
+        assertTrue(resolveIsDarkTheme(AppThemeMode.SYSTEM, isSystemDark = true, sunrise, sunset, 12 * 3_600_000L))
+        assertFalse(resolveIsDarkTheme(AppThemeMode.AUTO_TWILIGHT, isSystemDark = true, sunrise, sunset, 12 * 3_600_000L))
+        assertTrue(resolveIsDarkTheme(AppThemeMode.AUTO_TWILIGHT, isSystemDark = false, sunrise, sunset, 5 * 3_600_000L))
+        assertTrue(resolveIsDarkTheme(AppThemeMode.AUTO_TWILIGHT, isSystemDark = false, sunrise, sunset, 18 * 3_600_000L))
+        assertTrue(resolveIsDarkTheme(AppThemeMode.AUTO_TWILIGHT, isSystemDark = false, sunrise, sunset, 21 * 3_600_000L))
+        assertTrue(resolveIsDarkTheme(AppThemeMode.AUTO_TWILIGHT, isSystemDark = true, 0L, 0L, 12 * 3_600_000L))
+
+        val defaults = UserProfile()
+        assertFalse(defaults.amoledTrueBlack)
+        assertTrue(defaults.swaraColorCodingEnabled)
+    }
+
+    @Test
+    fun vedicSwaraAnnotatedStringDetectsAndTintsAllThreeSwaras() {
+        val plain = "ॐ भूर्भुवः सुवः"
+        assertFalse(containsVedicSwara(plain))
+        assertTrue(buildSwaraAnnotatedString(plain, LightSwaraPalette).spanStyles.isEmpty())
+
+        val swaraText = "अ\u0952ग्निमी\u0951ळे पुरो\u1CDAहितम्"
+        assertTrue(containsVedicSwara(swaraText))
+        val lightAnnotated = buildSwaraAnnotatedString(swaraText, LightSwaraPalette)
+        assertEquals(swaraText, lightAnnotated.text)
+        assertEquals(3, lightAnnotated.spanStyles.size)
+        val lightColors = lightAnnotated.spanStyles.map { it.item.color }.toSet()
+        assertTrue(lightColors.contains(LightSwaraPalette.anudatta))
+        assertTrue(lightColors.contains(LightSwaraPalette.svarita))
+        assertTrue(lightColors.contains(LightSwaraPalette.dirghaSvarita))
+
+        val darkAnnotated = buildSwaraAnnotatedString(swaraText, DarkSwaraPalette)
+        assertEquals(3, darkAnnotated.spanStyles.size)
+        assertTrue(darkAnnotated.spanStyles.any { it.item.color == DarkSwaraPalette.svarita })
     }
 
     private fun containsTeluguScript(text: String): Boolean =

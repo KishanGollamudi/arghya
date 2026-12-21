@@ -237,7 +237,12 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
 
     val shouldShowOnboarding = isProfileLoaded && (!profile.isOnboardingCompleted || showOnboardingOverlay)
 
-    ArghyaTheme(themeMode = profile.themeMode) {
+    ArghyaTheme(
+        themeMode = profile.themeMode,
+        amoledTrueBlack = profile.amoledTrueBlack,
+        sunriseEpochMillis = panchang.sunriseEpochMillis,
+        sunsetEpochMillis = panchang.sunsetEpochMillis
+    ) {
         if (shouldShowOnboarding) {
             OnboardingScreen(
                 existingProfile = profile,
@@ -268,8 +273,10 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
                         contentIast = sloka.contentIast,
                         scriptMode = profile.scriptMode,
                         fontSizeSp = profile.readerFontSizeSp,
+                        swaraColorCodingEnabled = profile.swaraColorCodingEnabled,
                         isFavorite = sloka.isFavorite,
                         onToggleFavorite = { viewModel.toggleSlokaFavorite(sloka.slug) },
+                        onToggleSwaraColorCoding = viewModel::setSwaraColorCoding,
                         onSelectScript = viewModel::setScriptMode,
                         onDecreaseFont = { viewModel.adjustReaderFontSize(-2f) },
                         onIncreaseFont = { viewModel.adjustReaderFontSize(2f) },
@@ -287,8 +294,10 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
                     contentIast = sankalpa.iastFull,
                     scriptMode = profile.scriptMode,
                     fontSizeSp = profile.readerFontSizeSp,
+                    swaraColorCodingEnabled = profile.swaraColorCodingEnabled,
                     isFavorite = null,
                     onToggleFavorite = null,
+                    onToggleSwaraColorCoding = viewModel::setSwaraColorCoding,
                     onSelectScript = viewModel::setScriptMode,
                     onDecreaseFont = { viewModel.adjustReaderFontSize(-2f) },
                     onIncreaseFont = { viewModel.adjustReaderFontSize(2f) },
@@ -347,12 +356,14 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
                                         panchang = panchang,
                                         sankalpa = sankalpa,
                                         scriptMode = profile.scriptMode,
+                                        activeProfileName = profile.fullNameIast.ifBlank { profile.nameDevanagari },
                                         familyProfiles = familyProfiles,
                                         activeFamilyProfileId = profile.activeFamilyProfileId,
                                         onSwitchFamilyProfile = { member ->
                                             viewModel.switchFamilyProfile(member)
                                             showToastMessage("Switched Sankalpa to ${member.displayTitle}")
                                         },
+                                        onManageProfiles = { viewModel.selectTab(MainTab.PROFILE) },
                                         onSelectScript = viewModel::setScriptMode,
                                         onSelectSandhyaPeriod = viewModel::selectSandhyaPeriod,
                                         onOpenCityPicker = { showCityPicker = true },
@@ -388,6 +399,8 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
                                         profile = profile,
                                         familyProfiles = familyProfiles,
                                         currentCity = panchang.city,
+                                        sunriseEpochMillis = panchang.sunriseEpochMillis,
+                                        sunsetEpochMillis = panchang.sunsetEpochMillis,
                                         lineageCatalog = lineageCatalog,
                                         canScheduleExactAlarms = SandhyaAlarmScheduler.canScheduleExactAlarms(context),
                                         onSaveProfile = viewModel::saveUserProfile,
@@ -401,6 +414,7 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
                                         onOpenSetupWizard = viewModel::openSetupWizard,
                                         onGeocodeBirthPlace = viewModel::geocodeBirthPlace,
                                         onThemeChange = viewModel::setThemeMode,
+                                        onAmoledChange = viewModel::setAmoledTrueBlack,
                                         onScriptChange = viewModel::setScriptMode,
                                         onUpdateNotificationSettings = handleUpdateNotificationSettings,
                                         onSendTestNotification = handleSendTestNotification,

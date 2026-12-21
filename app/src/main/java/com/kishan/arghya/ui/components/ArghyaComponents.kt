@@ -114,7 +114,8 @@ private fun ScriptOptionChip(
                 if (selected) MaterialTheme.colorScheme.primary else androidx.compose.ui.graphics.Color.Transparent
             )
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(

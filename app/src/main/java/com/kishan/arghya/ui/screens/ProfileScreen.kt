@@ -31,12 +31,14 @@ import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Translate
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.PhoneAndroid
 import androidx.compose.material.icons.outlined.Upload
+import androidx.compose.material.icons.outlined.WbTwilight
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
@@ -52,6 +54,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -78,14 +81,17 @@ import com.kishan.arghya.domain.BirthPlaceCity
 import com.kishan.arghya.domain.DevanagariTransliterator
 import com.kishan.arghya.domain.TeluguTransliterator
 import com.kishan.arghya.ui.components.CascadingVedaSelector
+import com.kishan.arghya.ui.components.InlineSankalpaPreviewCard
 import com.kishan.arghya.ui.components.JanmaBirthInputs
 import com.kishan.arghya.ui.components.JanmaInputMode
+import com.kishan.arghya.ui.components.ManuscriptEmptyIllustration
 import com.kishan.arghya.ui.components.PaperCard
 import com.kishan.arghya.ui.components.ProfileTextField
 import com.kishan.arghya.ui.components.ScriptTogglePill
 import com.kishan.arghya.ui.components.SearchableGotraSheet
 import com.kishan.arghya.ui.components.TwoWayJanmaEditor
 import com.kishan.arghya.ui.theme.TeluguSerifFont
+import com.kishan.arghya.ui.theme.resolveIsDarkTheme
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -93,6 +99,8 @@ fun ProfileScreen(
     profile: UserProfile,
     familyProfiles: List<FamilyProfileEntity>,
     currentCity: CityKshetra,
+    sunriseEpochMillis: Long,
+    sunsetEpochMillis: Long,
     lineageCatalog: LineageCatalog,
     canScheduleExactAlarms: Boolean,
     onSaveProfile: (UserProfile) -> Unit,
@@ -101,6 +109,7 @@ fun ProfileScreen(
     onOpenSetupWizard: (addNewMember: Boolean) -> Unit,
     onGeocodeBirthPlace: suspend (String) -> BirthPlaceCity?,
     onThemeChange: (AppThemeMode) -> Unit,
+    onAmoledChange: (Boolean) -> Unit,
     onScriptChange: (ScriptMode) -> Unit,
     onUpdateNotificationSettings: (UserProfile) -> Unit,
     onSendTestNotification: () -> Unit,
@@ -215,11 +224,39 @@ fun ProfileScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                if (familyProfiles.isNotEmpty()) {
+                if (familyProfiles.isEmpty()) {
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        ManuscriptEmptyIllustration(modifier = Modifier.size(72.dp))
+                        Text(
+                            text = "No saved profiles yet",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Button(
+                            onClick = { onOpenSetupWizard(false) },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
+                            ),
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .testTag("profile_empty_create_button")
+                        ) {
+                            Text("Create Profile")
+                        }
+                    }
+                } else {
                     Spacer(modifier = Modifier.height(10.dp))
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         familyProfiles.forEach { member ->
                             val isActive = member.id == profile.activeFamilyProfileId
@@ -238,13 +275,13 @@ fun ProfileScreen(
                                         IconButton(
                                             onClick = { onDeleteFamilyProfile(member.id) },
                                             modifier = Modifier
-                                                .size(20.dp)
+                                                .minimumInteractiveComponentSize()
                                                 .testTag("profile_delete_member_${member.id}")
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Filled.Close,
                                                 contentDescription = "Remove ${member.displayTitle}",
-                                                modifier = Modifier.size(14.dp)
+                                                modifier = Modifier.size(16.dp)
                                             )
                                         }
                                     }
@@ -259,7 +296,9 @@ fun ProfileScreen(
                                     borderColor = MaterialTheme.colorScheme.outline,
                                     selectedBorderColor = MaterialTheme.colorScheme.primary
                                 ),
-                                modifier = Modifier.testTag("profile_family_chip_${member.id}")
+                                modifier = Modifier
+                                    .heightIn(min = 48.dp)
+                                    .testTag("profile_family_chip_${member.id}")
                             )
                         }
                     }
@@ -342,6 +381,13 @@ fun ProfileScreen(
                         modifier = Modifier.testTag("theme_mode_dark")
                     )
                     ThemeOptionChip(
+                        label = stringResource(R.string.profile_theme_auto_twilight),
+                        icon = Icons.Outlined.WbTwilight,
+                        selected = profile.themeMode == AppThemeMode.AUTO_TWILIGHT,
+                        onClick = { onThemeChange(AppThemeMode.AUTO_TWILIGHT) },
+                        modifier = Modifier.testTag("theme_mode_auto_twilight")
+                    )
+                    ThemeOptionChip(
                         label = stringResource(R.string.profile_theme_system),
                         icon = Icons.Outlined.PhoneAndroid,
                         selected = profile.themeMode == AppThemeMode.SYSTEM,
@@ -350,16 +396,71 @@ fun ProfileScreen(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(14.dp))
+                if (profile.themeMode == AppThemeMode.AUTO_TWILIGHT) {
+                    val isCurrentlyDark = resolveIsDarkTheme(
+                        themeMode = AppThemeMode.AUTO_TWILIGHT,
+                        isSystemDark = isSystemInDarkTheme(),
+                        sunriseEpochMillis = sunriseEpochMillis,
+                        sunsetEpochMillis = sunsetEpochMillis,
+                        nowEpochMillis = System.currentTimeMillis()
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = if (isCurrentlyDark) {
+                            "Between sunset and sunrise · currently using ${if (profile.amoledTrueBlack) "AMOLED True-Black" else "Sandalwood Dark"}"
+                        } else {
+                            "Daylight hours · currently using Warm Paper"
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.profile_amoled_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = stringResource(R.string.profile_amoled_subtitle),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Switch(
+                        checked = profile.amoledTrueBlack,
+                        onCheckedChange = onAmoledChange,
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                            checkedTrackColor = MaterialTheme.colorScheme.primary
+                        ),
+                        modifier = Modifier.testTag("profile_amoled_switch")
+                    )
+                }
+
+                HorizontalDivider(
+                    modifier = Modifier.padding(vertical = 12.dp),
+                    color = MaterialTheme.colorScheme.outline
+                )
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
                         text = "Primary Mantra Script",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.align(Alignment.CenterVertically)
                     )
                     ScriptTogglePill(
                         scriptMode = profile.scriptMode,
@@ -507,7 +608,9 @@ fun ProfileScreen(
                                 selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                                 selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
                             ),
-                            modifier = Modifier.testTag("notif_vrata_evening_chip")
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .testTag("notif_vrata_evening_chip")
                         )
                         FilterChip(
                             selected = profile.vrataMorningAlertEnabled,
@@ -521,7 +624,9 @@ fun ProfileScreen(
                                 selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                                 selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
                             ),
-                            modifier = Modifier.testTag("notif_vrata_morning_chip")
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .testTag("notif_vrata_morning_chip")
                         )
                     }
                 }
@@ -821,6 +926,20 @@ fun ProfileScreen(
                     onValueChange = { pravaraDev = it },
                     testTag = "profile_pravara_dev_input",
                     singleLine = false
+                )
+                Spacer(modifier = Modifier.height(14.dp))
+                InlineSankalpaPreviewCard(
+                    nameIast = nameIast,
+                    nameDevanagari = nameDev,
+                    nameTelugu = nameTel,
+                    suffixIast = suffixIast,
+                    suffixDevanagari = suffixDev,
+                    vedaDevanagari = vedaDev,
+                    vedaIast = vedaIast,
+                    gotraDevanagari = gotraDev,
+                    gotraIast = gotraIast,
+                    pravaraDevanagari = pravaraDev,
+                    pravaraIast = pravaraIast
                 )
             }
 
@@ -1131,7 +1250,9 @@ private fun NotificationToggleBlock(
                             borderColor = MaterialTheme.colorScheme.outline,
                             selectedBorderColor = MaterialTheme.colorScheme.primary
                         ),
-                        modifier = Modifier.testTag("${leadTagPrefix}_$mins")
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("${leadTagPrefix}_$mins")
                     )
                 }
             }
@@ -1169,6 +1290,6 @@ private fun ThemeOptionChip(
             borderColor = MaterialTheme.colorScheme.outline,
             selectedBorderColor = MaterialTheme.colorScheme.primary
         ),
-        modifier = modifier
+        modifier = modifier.heightIn(min = 48.dp)
     )
 }
