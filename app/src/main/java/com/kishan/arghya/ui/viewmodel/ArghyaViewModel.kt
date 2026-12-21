@@ -28,6 +28,7 @@ import com.kishan.arghya.domain.BirthPlaceCity
 import com.kishan.arghya.domain.LocationHelper
 import com.kishan.arghya.domain.PanchangEngine
 import com.kishan.arghya.domain.SankalpaGenerator
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,16 +42,26 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import java.util.Calendar
-import java.util.TimeZone
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
 
 enum class MainTab { TODAY, SLOKAS, PROFILE }
 
 enum class SlokaFilter { MY_SLOKAS, ALL }
 
+data class YagnopavitaMantraItem(
+    val id: String,
+    val titleDevanagari: String,
+    val titleIast: String,
+    val contentDevanagari: String,
+    val contentTelugu: String,
+    val contentIast: String
+)
+
 sealed interface ReaderTarget {
     data class Sloka(val slug: String) : ReaderTarget
     data object FullSankalpa : ReaderTarget
+    data object Yagnopavita : ReaderTarget
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -88,7 +99,6 @@ class ArghyaViewModel(application: Application) : AndroidViewModel(application) 
 
     private val _isAddingFamilyMember = MutableStateFlow(false)
     val isAddingFamilyMember: StateFlow<Boolean> = _isAddingFamilyMember.asStateFlow()
-    private var pendingFamilyDraftId: Long? = null
 
     private val _selectedTab = MutableStateFlow(MainTab.TODAY)
     val selectedTab: StateFlow<MainTab> = _selectedTab.asStateFlow()
@@ -106,9 +116,6 @@ class ArghyaViewModel(application: Application) : AndroidViewModel(application) 
         PanchangEngine.compute(CityKshetraDirectory.defaultCity)
     )
     val panchangInfo: StateFlow<PanchangInfo> = _panchangInfo.asStateFlow()
-
-    private val _selectedDateMillis = MutableStateFlow<Long?>(null)
-    val selectedDateMillis: StateFlow<Long?> = _selectedDateMillis.asStateFlow()
 
     val sankalpaResult: StateFlow<SankalpaResult> = combine(
         _panchangInfo,
@@ -162,6 +169,9 @@ class ArghyaViewModel(application: Application) : AndroidViewModel(application) 
     private val _lineageCatalog = MutableStateFlow(LineageCatalog())
     val lineageCatalog: StateFlow<LineageCatalog> = _lineageCatalog.asStateFlow()
 
+    private val _yagnopavitaMantras = MutableStateFlow<Map<String, YagnopavitaMantraItem>>(emptyMap())
+    val yagnopavitaMantras: StateFlow<Map<String, YagnopavitaMantraItem>> = _yagnopavitaMantras.asStateFlow()
+
     private val _isRefreshingLocation = MutableStateFlow(false)
     val isRefreshingLocation: StateFlow<Boolean> = _isRefreshingLocation.asStateFlow()
 
@@ -171,6 +181,9 @@ class ArghyaViewModel(application: Application) : AndroidViewModel(application) 
         }
         viewModelScope.launch {
             _lineageCatalog.value = lineageRepository.loadCatalog()
+        }
+        viewModelScope.launch {
+            _yagnopavitaMantras.value = loadYagnopavitaMantras()
         }
         // Observe location preferences from DataStore
         viewModelScope.launch {
@@ -186,14 +199,11 @@ class ArghyaViewModel(application: Application) : AndroidViewModel(application) 
             while (isActive) {
                 delay(60_000L)
                 val (city, isGps) = _resolvedCity.value
-                val now = System.currentTimeMillis()
-                if (_selectedDateMillis.value == null || isSelectedDateToday(city, now)) {
-                    _panchangInfo.value = panchangRepository.getPanchang(
-                        city = city,
-                        nowMillis = now,
-                        isUsingGps = isGps
-                    )
-                }
+                _panchangInfo.value = panchangRepository.getPanchang(
+                    city = city,
+                    nowMillis = System.currentTimeMillis(),
+                    isUsingGps = isGps
+                )
             }
         }
     }
@@ -208,25 +218,59 @@ class ArghyaViewModel(application: Application) : AndroidViewModel(application) 
             }
             _resolvedCity.value = resolved
             profileStore.saveLastResolvedCity(resolved.first)
-            if (userProfile.value.sandhyaRemindersEnabled) {
-                SandhyaAlarmScheduler.scheduleAllForCity(getApplication(), resolved.first)
+            if (userProfile.value.hasAnyReminderEnabled) {
+                SandhyaAlarmScheduler.scheduleFromProfile(
+                    context = getApplication(),
+                    city = resolved.first,
+                    profile = userProfile.value
+                )
             }
             // Immediately show offline ephemeris so UI renders with zero latency, then upgrade with keyless Drik API / daily cache
-            val calculationTime = selectedDateTime(resolved.first, System.currentTimeMillis())
             _panchangInfo.value = PanchangEngine.compute(
                 city = resolved.first,
-                nowMillis = calculationTime,
+                nowMillis = System.currentTimeMillis(),
                 isUsingGps = resolved.second
             )
             _panchangInfo.value = panchangRepository.getPanchang(
                 city = resolved.first,
-                nowMillis = calculationTime,
+                nowMillis = System.currentTimeMillis(),
                 isUsingGps = resolved.second
             )
         } finally {
             _isRefreshingLocation.value = false
         }
     }
+
+    private suspend fun loadYagnopavitaMantras(): Map<String, YagnopavitaMantraItem> =
+        withContext(Dispatchers.IO) {
+            val targetIds = setOf(
+                "yagnopavita_achamanam",
+                "yagnopavita_dharana_mantra",
+                "yagnopavita_visarjana_mantra"
+            )
+            runCatching {
+                val jsonText = getApplication<Application>().assets.open("slokas.json")
+                    .bufferedReader(Charsets.UTF_8)
+                    .use { it.readText() }
+                val array = JSONArray(jsonText)
+                val result = LinkedHashMap<String, YagnopavitaMantraItem>()
+                for (i in 0 until array.length()) {
+                    val obj = array.getJSONObject(i)
+                    val id = obj.getString("id")
+                    if (id in targetIds) {
+                        result[id] = YagnopavitaMantraItem(
+                            id = id,
+                            titleDevanagari = obj.getString("titleDevanagari"),
+                            titleIast = obj.getString("titleIast"),
+                            contentDevanagari = obj.getString("contentDevanagari"),
+                            contentTelugu = obj.optString("contentTelugu", obj.getString("contentDevanagari")),
+                            contentIast = obj.getString("contentIast")
+                        )
+                    }
+                }
+                result
+            }.getOrDefault(emptyMap())
+        }
 
     fun selectTab(tab: MainTab) {
         _selectedTab.value = tab
@@ -236,75 +280,16 @@ class ArghyaViewModel(application: Application) : AndroidViewModel(application) 
         _selectedSandhyaPeriod.value = period
     }
 
-    fun selectDate(dateUtcMillis: Long) {
-        val utc = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
-            timeInMillis = dateUtcMillis
-        }
-        val normalizedDate = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
-            clear()
-            set(utc.get(Calendar.YEAR), utc.get(Calendar.MONTH), utc.get(Calendar.DAY_OF_MONTH))
-        }.timeInMillis
-        _selectedDateMillis.value = normalizedDate
-        viewModelScope.launch {
-            val (city, isGps) = _resolvedCity.value
-            val calculationTime = selectedDateTime(city, System.currentTimeMillis())
-            _panchangInfo.value = PanchangEngine.compute(city, calculationTime, isGps)
-            val result = panchangRepository.getPanchang(city, calculationTime, isGps)
-            if (_selectedDateMillis.value == normalizedDate) _panchangInfo.value = result
-        }
-    }
-
-    fun resetSelectedDate() {
-        _selectedDateMillis.value = null
-        viewModelScope.launch {
-            val (city, isGps) = _resolvedCity.value
-            val now = System.currentTimeMillis()
-            _panchangInfo.value = PanchangEngine.compute(city, now, isGps)
-            val result = panchangRepository.getPanchang(city, now, isGps)
-            if (_selectedDateMillis.value == null) _panchangInfo.value = result
-        }
-    }
-
-    private fun selectedDateTime(city: CityKshetra, nowMillis: Long): Long {
-        val selected = _selectedDateMillis.value ?: return nowMillis
-        if (isSelectedDateToday(city, nowMillis)) return nowMillis
-        val selectedDate = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
-            timeInMillis = selected
-        }
-        val localNow = Calendar.getInstance(TimeZone.getTimeZone(city.timeZoneId)).apply {
-            timeInMillis = nowMillis
-        }
-        return Calendar.getInstance(TimeZone.getTimeZone(city.timeZoneId)).apply {
-            set(
-                selectedDate.get(Calendar.YEAR),
-                selectedDate.get(Calendar.MONTH),
-                selectedDate.get(Calendar.DAY_OF_MONTH),
-                localNow.get(Calendar.HOUR_OF_DAY),
-                localNow.get(Calendar.MINUTE),
-                0
-            )
-            set(Calendar.MILLISECOND, 0)
-        }.timeInMillis
-    }
-
-    private fun isSelectedDateToday(city: CityKshetra, nowMillis: Long): Boolean {
-        val selected = _selectedDateMillis.value ?: return true
-        val selectedDate = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
-            timeInMillis = selected
-        }
-        val localNow = Calendar.getInstance(TimeZone.getTimeZone(city.timeZoneId)).apply {
-            timeInMillis = nowMillis
-        }
-        return selectedDate.get(Calendar.YEAR) == localNow.get(Calendar.YEAR) &&
-            selectedDate.get(Calendar.DAY_OF_YEAR) == localNow.get(Calendar.DAY_OF_YEAR)
-    }
-
     fun openSlokaReader(slug: String) {
         _readerTarget.value = ReaderTarget.Sloka(slug)
     }
 
     fun openFullSankalpaReader() {
         _readerTarget.value = ReaderTarget.FullSankalpa
+    }
+
+    fun openYagnopavitaGuide() {
+        _readerTarget.value = ReaderTarget.Yagnopavita
     }
 
     fun closeReader() {
@@ -364,60 +349,22 @@ class ArghyaViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun dismissSetupWizard() {
-        val draftId = pendingFamilyDraftId.takeIf { _isAddingFamilyMember.value }
-        pendingFamilyDraftId = null
         _showOnboardingOverlay.value = false
         _isAddingFamilyMember.value = false
-        if (draftId != null) {
-            viewModelScope.launch { familyProfileRepository.deleteById(draftId) }
-        }
     }
 
     fun skipOnboarding() {
-        val draftId = pendingFamilyDraftId.takeIf { _isAddingFamilyMember.value }
-        pendingFamilyDraftId = null
         viewModelScope.launch {
-            if (draftId != null) familyProfileRepository.deleteById(draftId)
             profileStore.setOnboardingCompleted(true)
             _showOnboardingOverlay.value = false
             _isAddingFamilyMember.value = false
         }
     }
 
-    fun persistCalculatedOnboardingProfile(
-        entity: FamilyProfileEntity,
-        onSaved: (Long) -> Unit
-    ) {
-        viewModelScope.launch {
-            val isAddingMember = _isAddingFamilyMember.value
-            val idToSave = when {
-                entity.id > 0L -> entity.id
-                isAddingMember -> pendingFamilyDraftId ?: 0L
-                else -> userProfile.value.activeFamilyProfileId
-            }
-            val savedId = familyProfileRepository.saveOrUpdate(entity.copy(id = idToSave))
-            if (isAddingMember) {
-                pendingFamilyDraftId = savedId
-            } else {
-                val savedEntity = entity.copy(id = savedId)
-                val activeProfileId = userProfile.value.activeFamilyProfileId
-                profileStore.saveProfile(
-                    savedEntity.applyOnto(userProfile.value).copy(
-                        activeFamilyProfileId = activeProfileId
-                    )
-                )
-            }
-            onSaved(savedId)
-        }
-    }
-
     fun completeOnboardingProfile(entity: FamilyProfileEntity, onSaved: () -> Unit = {}) {
         viewModelScope.launch {
-            val idToSave = entity.id.takeIf { it > 0L }
-                ?: pendingFamilyDraftId
-                ?: 0L
+            val idToSave = if (_isAddingFamilyMember.value) 0L else entity.id
             val savedId = familyProfileRepository.saveOrUpdate(entity.copy(id = idToSave))
-            pendingFamilyDraftId = null
             val savedEntity = entity.copy(id = savedId)
             val merged = savedEntity.applyOnto(userProfile.value).copy(
                 isOnboardingCompleted = true,
@@ -461,28 +408,40 @@ class ArghyaViewModel(application: Application) : AndroidViewModel(application) 
     fun saveUserProfile(updated: UserProfile) {
         viewModelScope.launch {
             val syncedId = familyProfileRepository.syncActiveProfile(updated)
-            profileStore.saveProfile(
-                updated.copy(
-                    activeFamilyProfileId = syncedId,
-                    isOnboardingCompleted = true
-                )
+            val saved = updated.copy(
+                activeFamilyProfileId = syncedId,
+                isOnboardingCompleted = true
             )
+            profileStore.saveProfile(saved)
+            val app = getApplication<Application>()
+            if (saved.hasAnyReminderEnabled) {
+                SandhyaAlarmScheduler.scheduleFromProfile(app, _resolvedCity.value.first, saved)
+            } else {
+                SandhyaAlarmScheduler.cancelAll(app)
+            }
         }
     }
 
     suspend fun geocodeBirthPlace(query: String): BirthPlaceCity? =
         locationHelper.geocodeBirthPlace(query)
 
-    fun setSandhyaRemindersEnabled(enabled: Boolean) {
+    fun updateNotificationSettings(updated: UserProfile) {
         viewModelScope.launch {
-            profileStore.updateSandhyaRemindersEnabled(enabled)
+            profileStore.saveProfile(updated)
             val app = getApplication<Application>()
-            if (enabled) {
-                SandhyaAlarmScheduler.scheduleAllForCity(app, _resolvedCity.value.first)
+            if (updated.hasAnyReminderEnabled) {
+                SandhyaAlarmScheduler.scheduleFromProfile(app, _resolvedCity.value.first, updated)
             } else {
                 SandhyaAlarmScheduler.cancelAll(app)
             }
         }
+    }
+
+    fun sendTestNotification(): Boolean =
+        SandhyaAlarmScheduler.sendTestNotification(getApplication(), _resolvedCity.value.first.displayName)
+
+    fun setSandhyaRemindersEnabled(enabled: Boolean) {
+        updateNotificationSettings(userProfile.value.copy(sandhyaRemindersEnabled = enabled))
     }
 
     fun addCustomSloka(

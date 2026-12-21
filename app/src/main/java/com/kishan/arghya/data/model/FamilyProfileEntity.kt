@@ -2,7 +2,6 @@ package com.kishan.arghya.data.model
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import androidx.room.ColumnInfo
 
 @Entity(tableName = "family_profiles")
 data class FamilyProfileEntity(
@@ -10,9 +9,12 @@ data class FamilyProfileEntity(
     val id: Long = 0L,
     val relationLabel: String = "Self",
     val nameDevanagari: String,
+    val nameTelugu: String = "",
     val nameIast: String,
+    val ageYears: Int = -1,
     val suffixDevanagari: String = "",
     val suffixIast: String = "",
+    val vedaCategory: String = UserProfile.DEFAULT_VEDA_CATEGORY,
     val vedaShakhaDevanagari: String = "",
     val vedaShakhaIast: String = "",
     val gotraDevanagari: String = "",
@@ -29,11 +31,8 @@ data class FamilyProfileEntity(
     val birthDateIso: String = "",
     val birthTime24: String = "",
     val birthPlaceName: String = "",
-    @ColumnInfo(defaultValue = "0.0")
-    val birthLatitude: Double = 0.0,
-    @ColumnInfo(defaultValue = "0.0")
-    val birthLongitude: Double = 0.0,
-    @ColumnInfo(defaultValue = "''")
+    val birthLat: Double = 0.0,
+    val birthLng: Double = 0.0,
     val birthTimezoneId: String = ""
 ) {
     val displayTitle: String
@@ -46,9 +45,12 @@ data class FamilyProfileEntity(
         activeFamilyProfileId = id,
         relationLabel = relationLabel,
         nameDevanagari = nameDevanagari,
+        nameTelugu = nameTelugu,
         nameIast = nameIast,
+        ageYears = ageYears.takeIf { it >= 0 },
         suffixDevanagari = suffixDevanagari,
         suffixIast = suffixIast,
+        vedaCategory = vedaCategory.ifBlank { UserProfile.DEFAULT_VEDA_CATEGORY },
         vedaShakhaDevanagari = vedaShakhaDevanagari,
         vedaShakhaIast = vedaShakhaIast,
         gotraDevanagari = gotraDevanagari,
@@ -65,8 +67,8 @@ data class FamilyProfileEntity(
         birthDateIso = birthDateIso,
         birthTime24 = birthTime24,
         birthPlaceName = birthPlaceName,
-        birthLatitude = birthLatitude,
-        birthLongitude = birthLongitude,
+        birthLat = birthLat,
+        birthLng = birthLng,
         birthTimezoneId = birthTimezoneId
     )
 }

@@ -21,6 +21,13 @@ val DevanagariSansFont = FontFamily(
     Font(R.font.noto_sans_devanagari, FontWeight.SemiBold)
 )
 
+val TeluguSerifFont = FontFamily(
+    Font(R.font.noto_serif_telugu, FontWeight.Normal),
+    Font(R.font.noto_serif_telugu, FontWeight.Medium),
+    Font(R.font.noto_serif_telugu, FontWeight.SemiBold),
+    Font(R.font.noto_serif_telugu, FontWeight.Bold)
+)
+
 val LatinUiFont = FontFamily(
     Font(R.font.plus_jakarta_sans, FontWeight.Normal),
     Font(R.font.plus_jakarta_sans, FontWeight.Medium),

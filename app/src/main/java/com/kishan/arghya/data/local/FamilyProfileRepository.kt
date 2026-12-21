@@ -37,9 +37,12 @@ class FamilyProfileRepository(private val dao: FamilyProfileDao) {
             id = existing?.id ?: 0L,
             relationLabel = userProfile.relationLabel.ifBlank { "Self" },
             nameDevanagari = userProfile.nameDevanagari,
+            nameTelugu = userProfile.nameTelugu,
             nameIast = userProfile.nameIast,
+            ageYears = userProfile.ageYears ?: -1,
             suffixDevanagari = userProfile.suffixDevanagari,
             suffixIast = userProfile.suffixIast,
+            vedaCategory = userProfile.vedaCategory.ifBlank { UserProfile.DEFAULT_VEDA_CATEGORY },
             vedaShakhaDevanagari = userProfile.vedaShakhaDevanagari,
             vedaShakhaIast = userProfile.vedaShakhaIast,
             gotraDevanagari = userProfile.gotraDevanagari,
@@ -56,8 +59,8 @@ class FamilyProfileRepository(private val dao: FamilyProfileDao) {
             birthDateIso = userProfile.birthDateIso,
             birthTime24 = userProfile.birthTime24,
             birthPlaceName = userProfile.birthPlaceName,
-            birthLatitude = userProfile.birthLatitude,
-            birthLongitude = userProfile.birthLongitude,
+            birthLat = userProfile.birthLat,
+            birthLng = userProfile.birthLng,
             birthTimezoneId = userProfile.birthTimezoneId
         )
         if (entity.id > 0L) {

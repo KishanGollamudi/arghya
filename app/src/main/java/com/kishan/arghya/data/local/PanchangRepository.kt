@@ -228,6 +228,7 @@ class PanchangRepository(
                 yoga = yogaTerm,
                 karana = karanaTerm,
                 vrataAlert = vrataAlert,
+                isShravanaPurnima = baseline.masa.iast.contains("Śrāvaṇa") && tithiIndex30 == 15,
                 muhurtaKaala = muhurtaKaala
             )
         } catch (_: Exception) {

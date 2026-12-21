@@ -24,12 +24,16 @@ private val Context.userProfileDataStore by preferencesDataStore(name = "arghya_
 class UserProfileStore(private val context: Context) {
 
     val profileFlow: Flow<UserProfile> = context.userProfileDataStore.data.map { prefs ->
+        val rawAge = prefs[KEY_AGE_YEARS] ?: -1
         UserProfile(
             relationLabel = prefs[KEY_RELATION] ?: UserProfile.DEFAULT_RELATION,
             nameDevanagari = prefs[KEY_NAME_DEV] ?: UserProfile.DEFAULT_NAME_DEV,
+            nameTelugu = prefs[KEY_NAME_TEL] ?: UserProfile.DEFAULT_NAME_TEL,
             nameIast = prefs[KEY_NAME_IAST] ?: UserProfile.DEFAULT_NAME_IAST,
+            ageYears = rawAge.takeIf { it >= 0 },
             suffixDevanagari = prefs[KEY_SUFFIX_DEV] ?: UserProfile.DEFAULT_SUFFIX_DEV,
             suffixIast = prefs[KEY_SUFFIX_IAST] ?: UserProfile.DEFAULT_SUFFIX_IAST,
+            vedaCategory = prefs[KEY_VEDA_CATEGORY] ?: UserProfile.DEFAULT_VEDA_CATEGORY,
             vedaShakhaDevanagari = prefs[KEY_VEDA_DEV] ?: UserProfile.DEFAULT_VEDA_DEV,
             vedaShakhaIast = prefs[KEY_VEDA_IAST] ?: UserProfile.DEFAULT_VEDA_IAST,
             gotraDevanagari = prefs[KEY_GOTRA_DEV] ?: UserProfile.DEFAULT_GOTRA_DEV,
@@ -46,15 +50,25 @@ class UserProfileStore(private val context: Context) {
             birthDateIso = prefs[KEY_BIRTH_DATE_ISO] ?: "",
             birthTime24 = prefs[KEY_BIRTH_TIME_24] ?: "",
             birthPlaceName = prefs[KEY_BIRTH_PLACE_NAME] ?: "",
-            birthLatitude = prefs[KEY_BIRTH_LATITUDE] ?: 0.0,
-            birthLongitude = prefs[KEY_BIRTH_LONGITUDE] ?: 0.0,
-            birthTimezoneId = prefs[KEY_BIRTH_TIMEZONE_ID] ?: "",
+            birthLat = prefs[KEY_BIRTH_LAT] ?: 0.0,
+            birthLng = prefs[KEY_BIRTH_LNG] ?: 0.0,
+            birthTimezoneId = prefs[KEY_BIRTH_TZ] ?: "",
             themeMode = AppThemeMode.fromKey(prefs[KEY_THEME_MODE]),
             scriptMode = ScriptMode.fromKey(prefs[KEY_SCRIPT_MODE]),
             locationMode = LocationMode.fromKey(prefs[KEY_LOCATION_MODE]),
             selectedCityId = prefs[KEY_CITY_ID] ?: CityKshetraDirectory.DEFAULT_CITY_ID,
             readerFontSizeSp = prefs[KEY_READER_FONT_SIZE] ?: 20f,
             sandhyaRemindersEnabled = prefs[KEY_SANDHYA_REMINDERS] ?: false,
+            sandhyaLeadMinutes = prefs[KEY_SANDHYA_LEAD_MIN] ?: 10,
+            brahmaMuhurtaEnabled = prefs[KEY_BRAHMA_ENABLED] ?: false,
+            brahmaMuhurtaLeadMinutes = prefs[KEY_BRAHMA_LEAD_MIN] ?: 10,
+            abhijitMuhurtaEnabled = prefs[KEY_ABHIJIT_ENABLED] ?: false,
+            abhijitLeadMinutes = prefs[KEY_ABHIJIT_LEAD_MIN] ?: 10,
+            rahuKaalEnabled = prefs[KEY_RAHU_ENABLED] ?: false,
+            rahuKaalLeadMinutes = prefs[KEY_RAHU_LEAD_MIN] ?: 10,
+            vrataAlertsEnabled = prefs[KEY_VRATA_ENABLED] ?: false,
+            vrataEveningAlertEnabled = prefs[KEY_VRATA_EVENING_ENABLED] ?: true,
+            vrataMorningAlertEnabled = prefs[KEY_VRATA_MORNING_ENABLED] ?: true,
             isOnboardingCompleted = prefs[KEY_ONBOARDING_COMPLETED] ?: false,
             activeFamilyProfileId = prefs[KEY_ACTIVE_FAMILY_ID] ?: 0L
         )
@@ -64,9 +78,12 @@ class UserProfileStore(private val context: Context) {
         context.userProfileDataStore.edit { prefs ->
             prefs[KEY_RELATION] = profile.relationLabel
             prefs[KEY_NAME_DEV] = profile.nameDevanagari
+            prefs[KEY_NAME_TEL] = profile.nameTelugu
             prefs[KEY_NAME_IAST] = profile.nameIast
+            prefs[KEY_AGE_YEARS] = profile.ageYears ?: -1
             prefs[KEY_SUFFIX_DEV] = profile.suffixDevanagari
             prefs[KEY_SUFFIX_IAST] = profile.suffixIast
+            prefs[KEY_VEDA_CATEGORY] = profile.vedaCategory
             prefs[KEY_VEDA_DEV] = profile.vedaShakhaDevanagari
             prefs[KEY_VEDA_IAST] = profile.vedaShakhaIast
             prefs[KEY_GOTRA_DEV] = profile.gotraDevanagari
@@ -83,15 +100,25 @@ class UserProfileStore(private val context: Context) {
             prefs[KEY_BIRTH_DATE_ISO] = profile.birthDateIso
             prefs[KEY_BIRTH_TIME_24] = profile.birthTime24
             prefs[KEY_BIRTH_PLACE_NAME] = profile.birthPlaceName
-            prefs[KEY_BIRTH_LATITUDE] = profile.birthLatitude
-            prefs[KEY_BIRTH_LONGITUDE] = profile.birthLongitude
-            prefs[KEY_BIRTH_TIMEZONE_ID] = profile.birthTimezoneId
+            prefs[KEY_BIRTH_LAT] = profile.birthLat
+            prefs[KEY_BIRTH_LNG] = profile.birthLng
+            prefs[KEY_BIRTH_TZ] = profile.birthTimezoneId
             prefs[KEY_THEME_MODE] = profile.themeMode.key
             prefs[KEY_SCRIPT_MODE] = profile.scriptMode.key
             prefs[KEY_LOCATION_MODE] = profile.locationMode.key
             prefs[KEY_CITY_ID] = profile.selectedCityId
             prefs[KEY_READER_FONT_SIZE] = profile.readerFontSizeSp
             prefs[KEY_SANDHYA_REMINDERS] = profile.sandhyaRemindersEnabled
+            prefs[KEY_SANDHYA_LEAD_MIN] = profile.sandhyaLeadMinutes
+            prefs[KEY_BRAHMA_ENABLED] = profile.brahmaMuhurtaEnabled
+            prefs[KEY_BRAHMA_LEAD_MIN] = profile.brahmaMuhurtaLeadMinutes
+            prefs[KEY_ABHIJIT_ENABLED] = profile.abhijitMuhurtaEnabled
+            prefs[KEY_ABHIJIT_LEAD_MIN] = profile.abhijitLeadMinutes
+            prefs[KEY_RAHU_ENABLED] = profile.rahuKaalEnabled
+            prefs[KEY_RAHU_LEAD_MIN] = profile.rahuKaalLeadMinutes
+            prefs[KEY_VRATA_ENABLED] = profile.vrataAlertsEnabled
+            prefs[KEY_VRATA_EVENING_ENABLED] = profile.vrataEveningAlertEnabled
+            prefs[KEY_VRATA_MORNING_ENABLED] = profile.vrataMorningAlertEnabled
             prefs[KEY_ONBOARDING_COMPLETED] = profile.isOnboardingCompleted
             prefs[KEY_ACTIVE_FAMILY_ID] = profile.activeFamilyProfileId
         }
@@ -159,9 +186,12 @@ class UserProfileStore(private val context: Context) {
     companion object {
         private val KEY_RELATION = stringPreferencesKey("relation_label")
         private val KEY_NAME_DEV = stringPreferencesKey("name_dev")
+        private val KEY_NAME_TEL = stringPreferencesKey("name_tel")
         private val KEY_NAME_IAST = stringPreferencesKey("name_iast")
+        private val KEY_AGE_YEARS = intPreferencesKey("age_years")
         private val KEY_SUFFIX_DEV = stringPreferencesKey("suffix_dev")
         private val KEY_SUFFIX_IAST = stringPreferencesKey("suffix_iast")
+        private val KEY_VEDA_CATEGORY = stringPreferencesKey("veda_category")
         private val KEY_VEDA_DEV = stringPreferencesKey("veda_dev")
         private val KEY_VEDA_IAST = stringPreferencesKey("veda_iast")
         private val KEY_GOTRA_DEV = stringPreferencesKey("gotra_dev")
@@ -178,15 +208,25 @@ class UserProfileStore(private val context: Context) {
         private val KEY_BIRTH_DATE_ISO = stringPreferencesKey("birth_date_iso")
         private val KEY_BIRTH_TIME_24 = stringPreferencesKey("birth_time_24")
         private val KEY_BIRTH_PLACE_NAME = stringPreferencesKey("birth_place_name")
-        private val KEY_BIRTH_LATITUDE = doublePreferencesKey("birth_latitude")
-        private val KEY_BIRTH_LONGITUDE = doublePreferencesKey("birth_longitude")
-        private val KEY_BIRTH_TIMEZONE_ID = stringPreferencesKey("birth_timezone_id")
+        private val KEY_BIRTH_LAT = doublePreferencesKey("birth_lat")
+        private val KEY_BIRTH_LNG = doublePreferencesKey("birth_lng")
+        private val KEY_BIRTH_TZ = stringPreferencesKey("birth_tz")
         private val KEY_THEME_MODE = stringPreferencesKey("theme_mode")
         private val KEY_SCRIPT_MODE = stringPreferencesKey("script_mode")
         private val KEY_LOCATION_MODE = stringPreferencesKey("location_mode")
         private val KEY_CITY_ID = stringPreferencesKey("city_id")
         private val KEY_READER_FONT_SIZE = floatPreferencesKey("reader_font_size")
         private val KEY_SANDHYA_REMINDERS = booleanPreferencesKey("sandhya_reminders_enabled")
+        private val KEY_SANDHYA_LEAD_MIN = intPreferencesKey("sandhya_lead_minutes")
+        private val KEY_BRAHMA_ENABLED = booleanPreferencesKey("brahma_muhurta_enabled")
+        private val KEY_BRAHMA_LEAD_MIN = intPreferencesKey("brahma_muhurta_lead_minutes")
+        private val KEY_ABHIJIT_ENABLED = booleanPreferencesKey("abhijit_muhurta_enabled")
+        private val KEY_ABHIJIT_LEAD_MIN = intPreferencesKey("abhijit_lead_minutes")
+        private val KEY_RAHU_ENABLED = booleanPreferencesKey("rahu_kaal_enabled")
+        private val KEY_RAHU_LEAD_MIN = intPreferencesKey("rahu_kaal_lead_minutes")
+        private val KEY_VRATA_ENABLED = booleanPreferencesKey("vrata_alerts_enabled")
+        private val KEY_VRATA_EVENING_ENABLED = booleanPreferencesKey("vrata_evening_alert_enabled")
+        private val KEY_VRATA_MORNING_ENABLED = booleanPreferencesKey("vrata_morning_alert_enabled")
         private val KEY_ONBOARDING_COMPLETED = booleanPreferencesKey("is_onboarding_completed")
         private val KEY_ACTIVE_FAMILY_ID = longPreferencesKey("active_family_profile_id")
         private val KEY_LAST_LAT = doublePreferencesKey("last_resolved_lat")

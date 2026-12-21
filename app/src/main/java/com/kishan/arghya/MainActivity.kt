@@ -64,6 +64,8 @@ import com.kishan.arghya.ui.screens.ProfileScreen
 import com.kishan.arghya.ui.screens.SlokaReaderScreen
 import com.kishan.arghya.ui.screens.SlokasScreen
 import com.kishan.arghya.ui.screens.TodayScreen
+import com.kishan.arghya.ui.screens.YagnopavitaScreen
+import com.kishan.arghya.data.model.UserProfile
 import com.kishan.arghya.ui.theme.ArghyaTheme
 import com.kishan.arghya.ui.viewmodel.ArghyaViewModel
 import com.kishan.arghya.ui.viewmodel.MainTab
@@ -92,15 +94,17 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
     val selectedTab by viewModel.selectedTab.collectAsStateWithLifecycle()
     val readerTarget by viewModel.readerTarget.collectAsStateWithLifecycle()
     val panchang by viewModel.panchangInfo.collectAsStateWithLifecycle()
-    val selectedDateMillis by viewModel.selectedDateMillis.collectAsStateWithLifecycle()
     val sankalpa by viewModel.sankalpaResult.collectAsStateWithLifecycle()
     val slokas by viewModel.slokas.collectAsStateWithLifecycle()
     val searchQuery by viewModel.slokaSearchQuery.collectAsStateWithLifecycle()
     val slokaFilter by viewModel.slokaFilter.collectAsStateWithLifecycle()
     val activeSloka by viewModel.activeSloka.collectAsStateWithLifecycle()
     val lineageCatalog by viewModel.lineageCatalog.collectAsStateWithLifecycle()
+    val yagnopavitaMantras by viewModel.yagnopavitaMantras.collectAsStateWithLifecycle()
 
     var showCityPicker by remember { mutableStateOf(false) }
+    var pendingNotificationProfile by remember { mutableStateOf<UserProfile?>(null) }
+    var pendingTestNotification by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val customSlokaSavedMsg = stringResource(R.string.slokas_added_confirmation)
@@ -128,12 +132,33 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
+        val pendingProfile = pendingNotificationProfile
+        val wantsTest = pendingTestNotification
+        pendingNotificationProfile = null
+        pendingTestNotification = false
+
         if (granted) {
-            viewModel.setSandhyaRemindersEnabled(true)
-            showToastMessage("Trikala Sandhya reminders scheduled")
+            if (pendingProfile != null) {
+                viewModel.updateNotificationSettings(pendingProfile)
+                showToastMessage("Reminder preferences updated & scheduled")
+            }
+            if (wantsTest) {
+                val sent = viewModel.sendTestNotification()
+                if (sent) showToastMessage("Test notification sent")
+            }
         } else {
-            viewModel.setSandhyaRemindersEnabled(false)
-            showToastMessage("Notification permission required for Sandhya reminders")
+            if (pendingProfile != null) {
+                viewModel.updateNotificationSettings(
+                    pendingProfile.copy(
+                        sandhyaRemindersEnabled = false,
+                        brahmaMuhurtaEnabled = false,
+                        abhijitMuhurtaEnabled = false,
+                        rahuKaalEnabled = false,
+                        vrataAlertsEnabled = false
+                    )
+                )
+            }
+            showToastMessage("Notification permission required for alerts")
         }
     }
 
@@ -162,24 +187,40 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
         )
     }
 
-    val handleToggleSandhyaReminders: (Boolean) -> Unit = { enabled ->
-        if (!enabled) {
-            viewModel.setSandhyaRemindersEnabled(false)
-            showToastMessage("Trikala Sandhya reminders paused")
+    val handleUpdateNotificationSettings: (UserProfile) -> Unit = { updated ->
+        if (!updated.hasAnyReminderEnabled) {
+            viewModel.updateNotificationSettings(updated)
+            showToastMessage("All reminders paused")
         } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val granted = ContextCompat.checkSelfPermission(
                 context,
                 Manifest.permission.POST_NOTIFICATIONS
             ) == PackageManager.PERMISSION_GRANTED
             if (granted) {
-                viewModel.setSandhyaRemindersEnabled(true)
-                showToastMessage("Trikala Sandhya reminders scheduled")
+                viewModel.updateNotificationSettings(updated)
+                showToastMessage("Reminders scheduled offline")
             } else {
+                pendingNotificationProfile = updated
                 notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
         } else {
-            viewModel.setSandhyaRemindersEnabled(true)
-            showToastMessage("Trikala Sandhya reminders scheduled")
+            viewModel.updateNotificationSettings(updated)
+            showToastMessage("Reminders scheduled offline")
+        }
+    }
+
+    val handleSendTestNotification: () -> Unit = {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            !SandhyaAlarmScheduler.hasNotificationPermission(context)
+        ) {
+            pendingTestNotification = true
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            val sent = viewModel.sendTestNotification()
+            showToastMessage(
+                if (sent) "Test notification sent"
+                else "Enable notifications in system settings"
+            )
         }
     }
 
@@ -211,7 +252,6 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
                         showToastMessage("Sankalpa profile saved for ${entity.displayTitle}")
                     }
                 },
-                onPersistCalculatedProfile = viewModel::persistCalculatedOnboardingProfile,
                 onOpenCityPicker = { showCityPicker = true },
                 onRequestGps = triggerGpsRequest,
                 onGeocodeBirthPlace = viewModel::geocodeBirthPlace
@@ -231,6 +271,8 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
                         isFavorite = sloka.isFavorite,
                         onToggleFavorite = { viewModel.toggleSlokaFavorite(sloka.slug) },
                         onSelectScript = viewModel::setScriptMode,
+                        onDecreaseFont = { viewModel.adjustReaderFontSize(-2f) },
+                        onIncreaseFont = { viewModel.adjustReaderFontSize(2f) },
                         onBack = viewModel::closeReader
                     )
                 }
@@ -248,7 +290,24 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
                     isFavorite = null,
                     onToggleFavorite = null,
                     onSelectScript = viewModel::setScriptMode,
+                    onDecreaseFont = { viewModel.adjustReaderFontSize(-2f) },
+                    onIncreaseFont = { viewModel.adjustReaderFontSize(2f) },
                     onBack = viewModel::closeReader
+                )
+            }
+
+            ReaderTarget.Yagnopavita -> {
+                YagnopavitaScreen(
+                    profile = profile,
+                    panchang = panchang,
+                    mantras = yagnopavitaMantras,
+                    initialScriptMode = profile.scriptMode,
+                    initialFontSizeSp = profile.readerFontSizeSp,
+                    onBack = viewModel::closeReader,
+                    onComplete = {
+                        viewModel.closeReader()
+                        showToastMessage("Yagnopavita Dharana completed · Śubham Bhavatu")
+                    }
                 )
             }
 
@@ -287,9 +346,7 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
                                     MainTab.TODAY -> TodayScreen(
                                         panchang = panchang,
                                         sankalpa = sankalpa,
-                                        userProfile = profile,
                                         scriptMode = profile.scriptMode,
-                                        selectedDateMillis = selectedDateMillis,
                                         familyProfiles = familyProfiles,
                                         activeFamilyProfileId = profile.activeFamilyProfileId,
                                         onSwitchFamilyProfile = { member ->
@@ -298,13 +355,9 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
                                         },
                                         onSelectScript = viewModel::setScriptMode,
                                         onSelectSandhyaPeriod = viewModel::selectSandhyaPeriod,
-                                        onSelectDate = viewModel::selectDate,
-                                        onResetDate = viewModel::resetSelectedDate,
                                         onOpenCityPicker = { showCityPicker = true },
                                         onOpenFullSankalpa = viewModel::openFullSankalpaReader,
-                                        onOpenGayatriDhyana = {
-                                            viewModel.openSlokaReader("gayatri_dhyana_smarana")
-                                        },
+                                        onOpenYagnopavita = viewModel::openYagnopavitaGuide,
                                         onShowMessage = showToastMessage
                                     )
 
@@ -317,6 +370,7 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
                                         onSelectFilter = viewModel::setSlokaFilter,
                                         onToggleFavorite = viewModel::toggleSlokaFavorite,
                                         onOpenSloka = viewModel::openSlokaReader,
+                                        onOpenYagnopavita = viewModel::openYagnopavitaGuide,
                                         onAddCustomSloka = { titleDev, titleIast, category, deity, contentDev, contentIast ->
                                             viewModel.addCustomSloka(
                                                 titleDevanagari = titleDev,
@@ -348,7 +402,8 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
                                         onGeocodeBirthPlace = viewModel::geocodeBirthPlace,
                                         onThemeChange = viewModel::setThemeMode,
                                         onScriptChange = viewModel::setScriptMode,
-                                        onToggleSandhyaReminders = handleToggleSandhyaReminders,
+                                        onUpdateNotificationSettings = handleUpdateNotificationSettings,
+                                        onSendTestNotification = handleSendTestNotification,
                                         onOpenExactAlarmSettings = openExactAlarmSettings,
                                         onExportBackup = { exportBackupLauncher.launch("arghya_backup.json") },
                                         onRestoreBackup = {

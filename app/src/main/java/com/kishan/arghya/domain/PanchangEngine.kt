@@ -8,7 +8,6 @@ import com.kishan.arghya.data.model.PanchangInfo
 import com.kishan.arghya.data.model.SandhyaPeriod
 import com.kishan.arghya.data.model.SandhyaWindow
 import com.kishan.arghya.data.model.TimeWindow
-import com.kishan.arghya.data.model.UserProfile
 import com.kishan.arghya.data.model.VrataAlert
 import com.kishan.arghya.data.model.WindowStatus
 import io.github.cosinekitty.astronomy.Body
@@ -26,11 +25,6 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 import kotlin.math.floor
-
-data class PersonalAlignment(
-    val tarabalam: Int?,
-    val chandrabalam: Int?
-)
 
 /**
  * High-precision local astronomical engine built on CosineKitty Astronomy Engine
@@ -64,7 +58,6 @@ object PanchangEngine {
             set(Calendar.SECOND, 0)
             set(Calendar.MILLISECOND, 0)
         }
-
         val localMidnightMillis = midnightCal.timeInMillis
 
         val observer = Observer(city.latitude, city.longitude, city.elevationMeters)
@@ -164,6 +157,7 @@ object PanchangEngine {
         val vasara = VASARAS[(dayOfWeek - 1).coerceIn(0, 6)]
 
         val vrataAlert = detectVrataAlert(tithiIndex1Based)
+        val isShravanaPurnima = masaIndex == 4 && tithiIndex1Based == 15
         val muhurtaKaala = computeMuhurtaKaala(
             sunriseMillis = sunriseMillis,
             solarNoonMillis = solarNoonMillis,
@@ -202,31 +196,11 @@ object PanchangEngine {
             yoga = yoga,
             karana = karana,
             vrataAlert = vrataAlert,
+            isShravanaPurnima = isShravanaPurnima,
             muhurtaKaala = muhurtaKaala,
             sunSiderealLongitude = sunSidereal,
             moonSiderealLongitude = moonSidereal
         )
-    }
-
-    fun personalAlignment(profile: UserProfile, panchang: PanchangInfo): PersonalAlignment? {
-        val janmaNakshatra = NAKSHATRAS.indexOfFirst {
-            it.devanagari == profile.janmaNakshatraDevanagari.trim() ||
-                it.iast.equals(profile.janmaNakshatraIast.trim(), ignoreCase = true)
-        }.takeIf { profile.janmaNakshatraDevanagari.isNotBlank() || profile.janmaNakshatraIast.isNotBlank() }
-        val janmaRashi = RASHIS.indexOfFirst {
-            it.devanagari == profile.janmaRashiDevanagari.trim() ||
-                it.iast.equals(profile.janmaRashiIast.trim(), ignoreCase = true)
-        }.takeIf { profile.janmaRashiDevanagari.isNotBlank() || profile.janmaRashiIast.isNotBlank() }
-
-        val tara = janmaNakshatra?.takeIf { it >= 0 }?.let { janma ->
-            val today = NAKSHATRAS.indexOf(panchang.nakshatra)
-            if (today >= 0) ((today - janma + NAKSHATRAS.size) % NAKSHATRAS.size) % 9 + 1 else null
-        }
-        val chandra = janmaRashi?.takeIf { it >= 0 }?.let { janma ->
-            val today = floor(norm360(panchang.moonSiderealLongitude) / 30.0).toInt().coerceIn(0, 11)
-            (today - janma + RASHIS.size) % RASHIS.size + 1
-        }
-        return if (tara == null && chandra == null) null else PersonalAlignment(tara, chandra)
     }
 
     /**
@@ -358,6 +332,16 @@ object PanchangEngine {
             )
         }
 
+        val brahmaStart = sunriseMillis - 96L * MS_PER_MINUTE
+        val brahmaEnd = sunriseMillis - 48L * MS_PER_MINUTE
+        val brahmaMuhurta = TimeWindow(
+            startEpochMillis = brahmaStart,
+            endEpochMillis = brahmaEnd,
+            formattedStart = timeFmt.format(Date(brahmaStart)),
+            formattedEnd = timeFmt.format(Date(brahmaEnd)),
+            isActive = nowMillis in brahmaStart..brahmaEnd
+        )
+
         val abhijitHalfWidth = dayDuration / 30L
         val abhijitStart = solarNoonMillis - abhijitHalfWidth
         val abhijitEnd = solarNoonMillis + abhijitHalfWidth
@@ -370,6 +354,7 @@ object PanchangEngine {
         )
 
         return MuhurtaKaala(
+            brahmaMuhurta = brahmaMuhurta,
             rahuKaal = segmentWindow(rahuSeg),
             yamagandam = segmentWindow(yamaSeg),
             gulikaKaal = segmentWindow(gulikaSeg),

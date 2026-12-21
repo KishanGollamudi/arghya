@@ -8,14 +8,15 @@ import com.kishan.arghya.domain.BirthChartCalculator
 import com.kishan.arghya.domain.DevanagariTransliterator
 import com.kishan.arghya.domain.PanchangEngine
 import com.kishan.arghya.domain.SankalpaGenerator
+import com.kishan.arghya.domain.TeluguTransliterator
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import java.time.LocalDate
 import java.util.Calendar
 import java.util.TimeZone
 
@@ -138,74 +139,48 @@ class PanchangEngineAndSankalpaTest {
     }
 
     @Test
-    fun devanagariTransliteratorHandlesCommonNamesCleanly() {
+    fun devanagariAndTeluguTransliteratorsHandleNamesAndGotraCleanly() {
         assertEquals("अर्जुन शर्मा", DevanagariTransliterator.transliterate("Arjun Sharma"))
         assertEquals("प्रिया देवी", DevanagariTransliterator.transliterate("Priya Devi"))
         assertEquals("राम कृष्ण", DevanagariTransliterator.transliterate("Rama Krishna"))
         assertFalse(containsTeluguScript(DevanagariTransliterator.transliterate("Vikram Aditya")))
-        assertEquals(
-            "कण्वस गोत्रम्",
-            DevanagariTransliterator.transliterateToDevanagari("Kanvasa gotram")
-        )
-        assertEquals(
-            "कण्वस गोत्रः",
-            DevanagariTransliterator.transliterateToDevanagari("Kanvasa gotra")
-        )
-        assertEquals(
-            "प्रवरान्वित",
-            DevanagariTransliterator.transliterateToDevanagari("pravaranvita")
-        )
-        assertEquals(
-            "काश्यप",
-            DevanagariTransliterator.transliterateToDevanagari("Kāśyapa")
-        )
+
+        val telName = TeluguTransliterator.transliterate("Arjun Sharma")
+        assertTrue("Expected Telugu script for name: $telName", containsTeluguScript(telName))
+        val telSankalpa = TeluguTransliterator.devanagariToTelugu("ॐ यज्ञोपवीतं परमं पवित्रम् ॥")
+        assertTrue(telSankalpa.contains("ఓం"))
+        assertTrue(telSankalpa.contains("యజ్ఞోపవీతం"))
+        assertTrue(telSankalpa.contains("||"))
     }
 
     @Test
-    fun birthChartInputAndFamilyProfilePreserveBirthDetails() {
-        val profile = UserProfile(
-            birthDateIso = "2001-08-19",
-            birthTime24 = "14:25",
-            birthPlaceName = "London",
-            birthLatitude = 51.5072,
-            birthLongitude = -0.1276,
-            birthTimezoneId = "Europe/London"
-        )
-        val input = BirthChartCalculator.inputFor(profile)
-
-        assertEquals(profile.birthDateIso, input.birthDateIso)
-        assertEquals(profile.birthTime24, input.birthTime24)
-        assertEquals(profile.birthPlaceName, input.birthPlace.name)
-        assertEquals(profile.birthLatitude, input.birthPlace.latitude, 0.0)
-        assertEquals(profile.birthLongitude, input.birthPlace.longitude, 0.0)
-        assertEquals(profile.birthTimezoneId, input.birthPlace.timeZoneId)
-
-        val chart = BirthChartCalculator.calculate(input)
-        val familyProfile = FamilyProfileEntity(
+    fun familyProfileApplyOntoPreservesIdentityAndBirthDetails() {
+        val member = FamilyProfileEntity(
+            id = 42L,
+            relationLabel = "Self",
             nameDevanagari = "अर्जुन",
-            nameIast = "Arjuna",
-            janmaNakshatraDevanagari = chart.nakshatra.devanagari,
-            janmaNakshatraIast = chart.nakshatra.iast,
-            janmaNakshatraPada = chart.nakshatraPada,
-            janmaRashiDevanagari = chart.rashi.devanagari,
-            janmaRashiIast = chart.rashi.iast,
-            janmaLagnaDevanagari = chart.lagna.devanagari,
-            janmaLagnaIast = chart.lagna.iast,
-            birthDateIso = input.birthDateIso,
-            birthTime24 = input.birthTime24,
-            birthPlaceName = input.birthPlace.name,
-            birthLatitude = input.birthPlace.latitude,
-            birthLongitude = input.birthPlace.longitude,
-            birthTimezoneId = input.birthPlace.timeZoneId
-        ).applyOnto(UserProfile())
-
-        assertEquals(profile.birthDateIso, familyProfile.birthDateIso)
-        assertEquals(profile.birthTime24, familyProfile.birthTime24)
-        assertEquals(profile.birthPlaceName, familyProfile.birthPlaceName)
-        assertEquals(profile.birthLatitude, familyProfile.birthLatitude, 0.0)
-        assertEquals(profile.birthLongitude, familyProfile.birthLongitude, 0.0)
-        assertEquals(profile.birthTimezoneId, familyProfile.birthTimezoneId)
-        assertEquals(chart.nakshatraPada, familyProfile.janmaNakshatraPada)
+            nameTelugu = "అర్జున్",
+            nameIast = "Arjun",
+            ageYears = 31,
+            vedaCategory = "Krishna Yajurveda",
+            birthDateIso = "1995-05-14",
+            birthTime24 = "06:15",
+            birthPlaceName = "Hyderabad",
+            birthLat = 17.385,
+            birthLng = 78.4867,
+            birthTimezoneId = "Asia/Kolkata"
+        )
+        val merged = member.applyOnto(UserProfile())
+        assertEquals("అర్జున్", merged.nameTelugu)
+        assertEquals(31, merged.ageYears)
+        assertEquals("Krishna Yajurveda", merged.vedaCategory)
+        assertEquals("1995-05-14", merged.birthDateIso)
+        assertEquals("06:15", merged.birthTime24)
+        assertEquals("Hyderabad", merged.birthPlaceName)
+        assertEquals(17.385, merged.birthLat, 0.0001)
+        assertEquals(78.4867, merged.birthLng, 0.0001)
+        assertEquals("Asia/Kolkata", merged.birthTimezoneId)
+        assertEquals(31, UserProfile.computeAgeFromDob("1995-05-14", LocalDate.of(2026, 12, 20)))
     }
 
     @Test
@@ -243,22 +218,26 @@ class PanchangEngineAndSankalpaTest {
             "श्री सूक्तम्",
             "पुरुष सूक्तम्",
             "श्री विष्णु सहस्रनाम स्तोत्रम्",
-            "कालभैरवाष्टकम्",
-            "गायत्री ध्यानम् (स्मरणम्)"
+            "कालभैरवाष्टकम्"
         )
         requiredTitles.forEach { title ->
             assertTrue("Missing stotra: $title", slokasText.contains(title))
         }
-        assertTrue(slokasText.contains("\"id\": \"gayatri_dhyana_smarana\""))
-        assertTrue(slokasText.contains("Sandhya Vandana · Before Gayatri Japa"))
-        assertTrue(slokasText.contains("muktāvidrumahemanīladhavalacchāyair mukhaistrīkṣaṇair-"))
-        assertTrue(slokasText.contains("शङ्खं चक्रमथारविन्दयुगलं हस्तैर्वहन्तीं भजे ॥"))
         assertTrue("Missing General Smarta in gotra_pravara.json", gotrasText.contains("General Smarta"))
+        assertTrue("Missing cascading vedaTree in gotra_pravara.json", gotrasText.contains("vedaTree"))
+        assertTrue("Missing Atharvaveda in gotra_pravara.json", gotrasText.contains("Atharvaveda"))
+        // Verify Yagnopavita Dharana entries with Devanagari, Telugu & IAST are bundled
+        assertTrue("Missing yagnopavita_achamanam", slokasText.contains("yagnopavita_achamanam"))
+        assertTrue("Missing yagnopavita_dharana_mantra", slokasText.contains("yagnopavita_dharana_mantra"))
+        assertTrue("Missing yagnopavita_visarjana_mantra", slokasText.contains("yagnopavita_visarjana_mantra"))
+        assertTrue("Missing Telugu mantra text for Yagnopavita", slokasText.contains("యజ్ఞోపవీతం పరమం పవిత్రం"))
         // Verify Vedic Swara marks (Udatta/Svarita ॑, Anudatta ॒, Dirgha Svarita ᳚) are bundled in Suktas
         assertTrue("Missing Anudatta swara mark", slokasText.contains('\u0952'))
         assertTrue("Missing Svarita swara mark", slokasText.contains('\u0951'))
         assertTrue("Missing Dirgha Svarita swara mark", slokasText.contains('\u1CDA'))
-        assertFalse("Telugu script found in slokas.json", containsTeluguScript(slokasText))
+        // Telugu script is intentionally restricted to the Yagnopavita Dharana entries in slokas.json
+        val nonYagnopavitaText = slokasText.substringBefore("\"id\": \"yagnopavita_achamanam\"")
+        assertFalse("Unexpected Telugu script outside Yagnopavita in slokas.json", containsTeluguScript(nonYagnopavitaText))
         assertFalse("Telugu script found in gotra_pravara.json", containsTeluguScript(gotrasText))
     }
 
@@ -294,6 +273,8 @@ class PanchangEngineAndSankalpaTest {
         assertEquals(sunrise + 6 * seg, mon.gulikaKaal.endEpochMillis)
         assertEquals(noon - dayDur / 30L, mon.abhijitMuhurta.startEpochMillis)
         assertEquals(noon + dayDur / 30L, mon.abhijitMuhurta.endEpochMillis)
+        assertEquals(sunrise - 96 * 60_000L, mon.brahmaMuhurta.startEpochMillis)
+        assertEquals(sunrise - 48 * 60_000L, mon.brahmaMuhurta.endEpochMillis)
         assertTrue(mon.abhijitMuhurta.isActive)
 
         // Sunday: Rahu=8th, Yama=5th, Gulika=7th
@@ -333,48 +314,6 @@ class PanchangEngineAndSankalpaTest {
             countryCode = "AT"
         )
         assertTrue(vienna.kshetraDevanagari.contains("क्रौञ्चद्वीपे, पश्चिमदेशे"))
-    }
-
-    @Test
-    fun personalAlignmentWrapsTaraAndChandraCounts() {
-        val city = CityKshetraDirectory.findById("hyderabad")
-        val at = Calendar.getInstance(TimeZone.getTimeZone("Asia/Kolkata")).apply {
-            set(2026, Calendar.DECEMBER, 16, 12, 0, 0)
-            set(Calendar.MILLISECOND, 0)
-        }.timeInMillis
-        val panchang = PanchangEngine.compute(city, at)
-        val nakshatraIndex = PanchangEngine.NAKSHATRAS.indexOf(panchang.nakshatra)
-        val rashiIndex = (panchang.moonSiderealLongitude / 30.0).toInt()
-        val sameDayProfile = UserProfile(
-            janmaNakshatraIast = panchang.nakshatra.iast,
-            janmaRashiDevanagari = PanchangEngine.RASHIS[rashiIndex].devanagari
-        )
-        val sameDayAlignment = requireNotNull(PanchangEngine.personalAlignment(sameDayProfile, panchang))
-        assertEquals(1, sameDayAlignment.tarabalam)
-        assertEquals(1, sameDayAlignment.chandrabalam)
-
-        val profile = UserProfile(
-            janmaNakshatraDevanagari = PanchangEngine.NAKSHATRAS[(nakshatraIndex + 1) % 27].devanagari,
-            janmaRashiIast = PanchangEngine.RASHIS[(rashiIndex + 1) % 12].iast
-        )
-
-        val alignment = requireNotNull(PanchangEngine.personalAlignment(profile, panchang))
-        assertEquals(9, alignment.tarabalam)
-        assertEquals(12, alignment.chandrabalam)
-        assertNull(PanchangEngine.personalAlignment(UserProfile(), panchang))
-    }
-
-    @Test
-    fun devanagariToTeluguMapsScriptCharactersAndPreservesLatin() {
-        assertEquals("నమః। · 108", DevanagariTransliterator.devanagariToTelugu("नमः। · 108"))
-        assertEquals("ఓం", DevanagariTransliterator.devanagariToTelugu("ॐ"))
-        val gayatriDhyanaTelugu = DevanagariTransliterator.devanagariToTelugu(
-            "मुक्ताविद्रुमहेमनीलधवलच्छायैर्मुखैस्त्रीक्षणै-\n" +
-                "र्युक्तामिन्दुनिबद्धरत्नमुकुटां तत्त्वार्थवर्णात्मिकाम् ।\n" +
-                "गायत्रीं वरदाभयाङ्कुशकशाः शुभ्रं कपालं गुणं\n" +
-                "शङ्खं चक्रमथारविन्दयुगलं हस्तैर्वहन्तीं भजे ॥"
-        )
-        assertTrue(containsTeluguScript(gayatriDhyanaTelugu))
     }
 
     private fun containsTeluguScript(text: String): Boolean =

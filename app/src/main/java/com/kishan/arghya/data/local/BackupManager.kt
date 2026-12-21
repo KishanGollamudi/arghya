@@ -119,9 +119,12 @@ object BackupManager {
         val profileObj = JSONObject().apply {
             put("relationLabel", profile.relationLabel)
             put("nameDevanagari", profile.nameDevanagari)
+            put("nameTelugu", profile.nameTelugu)
             put("nameIast", profile.nameIast)
+            put("ageYears", profile.ageYears ?: -1)
             put("suffixDevanagari", profile.suffixDevanagari)
             put("suffixIast", profile.suffixIast)
+            put("vedaCategory", profile.vedaCategory)
             put("vedaShakhaDevanagari", profile.vedaShakhaDevanagari)
             put("vedaShakhaIast", profile.vedaShakhaIast)
             put("gotraDevanagari", profile.gotraDevanagari)
@@ -138,8 +141,8 @@ object BackupManager {
             put("birthDateIso", profile.birthDateIso)
             put("birthTime24", profile.birthTime24)
             put("birthPlaceName", profile.birthPlaceName)
-            put("birthLatitude", profile.birthLatitude)
-            put("birthLongitude", profile.birthLongitude)
+            put("birthLat", profile.birthLat)
+            put("birthLng", profile.birthLng)
             put("birthTimezoneId", profile.birthTimezoneId)
             put("themeMode", profile.themeMode.key)
             put("scriptMode", profile.scriptMode.key)
@@ -147,6 +150,16 @@ object BackupManager {
             put("selectedCityId", profile.selectedCityId)
             put("readerFontSizeSp", profile.readerFontSizeSp.toDouble())
             put("sandhyaRemindersEnabled", profile.sandhyaRemindersEnabled)
+            put("sandhyaLeadMinutes", profile.sandhyaLeadMinutes)
+            put("brahmaMuhurtaEnabled", profile.brahmaMuhurtaEnabled)
+            put("brahmaMuhurtaLeadMinutes", profile.brahmaMuhurtaLeadMinutes)
+            put("abhijitMuhurtaEnabled", profile.abhijitMuhurtaEnabled)
+            put("abhijitLeadMinutes", profile.abhijitLeadMinutes)
+            put("rahuKaalEnabled", profile.rahuKaalEnabled)
+            put("rahuKaalLeadMinutes", profile.rahuKaalLeadMinutes)
+            put("vrataAlertsEnabled", profile.vrataAlertsEnabled)
+            put("vrataEveningAlertEnabled", profile.vrataEveningAlertEnabled)
+            put("vrataMorningAlertEnabled", profile.vrataMorningAlertEnabled)
             put("isOnboardingCompleted", profile.isOnboardingCompleted)
         }
         root.put("profile", profileObj)
@@ -157,9 +170,12 @@ object BackupManager {
                 JSONObject().apply {
                     put("relationLabel", member.relationLabel)
                     put("nameDevanagari", member.nameDevanagari)
+                    put("nameTelugu", member.nameTelugu)
                     put("nameIast", member.nameIast)
+                    put("ageYears", member.ageYears)
                     put("suffixDevanagari", member.suffixDevanagari)
                     put("suffixIast", member.suffixIast)
+                    put("vedaCategory", member.vedaCategory)
                     put("vedaShakhaDevanagari", member.vedaShakhaDevanagari)
                     put("vedaShakhaIast", member.vedaShakhaIast)
                     put("gotraDevanagari", member.gotraDevanagari)
@@ -176,8 +192,8 @@ object BackupManager {
                     put("birthDateIso", member.birthDateIso)
                     put("birthTime24", member.birthTime24)
                     put("birthPlaceName", member.birthPlaceName)
-                    put("birthLatitude", member.birthLatitude)
-                    put("birthLongitude", member.birthLongitude)
+                    put("birthLat", member.birthLat)
+                    put("birthLng", member.birthLng)
                     put("birthTimezoneId", member.birthTimezoneId)
                 }
             )
@@ -213,12 +229,16 @@ object BackupManager {
         val root = JSONObject(jsonText)
         val p = root.optJSONObject("profile") ?: JSONObject()
 
+        val rawAge = p.optInt("ageYears", -1)
         val profile = UserProfile(
             relationLabel = p.optString("relationLabel", UserProfile.DEFAULT_RELATION),
             nameDevanagari = p.optString("nameDevanagari", UserProfile.DEFAULT_NAME_DEV),
+            nameTelugu = p.optString("nameTelugu", UserProfile.DEFAULT_NAME_TEL),
             nameIast = p.optString("nameIast", UserProfile.DEFAULT_NAME_IAST),
+            ageYears = rawAge.takeIf { it >= 0 },
             suffixDevanagari = p.optString("suffixDevanagari", UserProfile.DEFAULT_SUFFIX_DEV),
             suffixIast = p.optString("suffixIast", UserProfile.DEFAULT_SUFFIX_IAST),
+            vedaCategory = p.optString("vedaCategory", UserProfile.DEFAULT_VEDA_CATEGORY),
             vedaShakhaDevanagari = p.optString("vedaShakhaDevanagari", UserProfile.DEFAULT_VEDA_DEV),
             vedaShakhaIast = p.optString("vedaShakhaIast", UserProfile.DEFAULT_VEDA_IAST),
             gotraDevanagari = p.optString("gotraDevanagari", UserProfile.DEFAULT_GOTRA_DEV),
@@ -235,8 +255,8 @@ object BackupManager {
             birthDateIso = p.optString("birthDateIso", ""),
             birthTime24 = p.optString("birthTime24", ""),
             birthPlaceName = p.optString("birthPlaceName", ""),
-            birthLatitude = p.optDouble("birthLatitude", 0.0),
-            birthLongitude = p.optDouble("birthLongitude", 0.0),
+            birthLat = p.optDouble("birthLat", 0.0),
+            birthLng = p.optDouble("birthLng", 0.0),
             birthTimezoneId = p.optString("birthTimezoneId", ""),
             themeMode = AppThemeMode.fromKey(p.optString("themeMode", AppThemeMode.LIGHT.key)),
             scriptMode = ScriptMode.fromKey(p.optString("scriptMode", ScriptMode.DEVANAGARI.key)),
@@ -244,6 +264,16 @@ object BackupManager {
             selectedCityId = p.optString("selectedCityId", CityKshetraDirectory.DEFAULT_CITY_ID),
             readerFontSizeSp = p.optDouble("readerFontSizeSp", 20.0).toFloat().coerceIn(14f, 34f),
             sandhyaRemindersEnabled = p.optBoolean("sandhyaRemindersEnabled", false),
+            sandhyaLeadMinutes = p.optInt("sandhyaLeadMinutes", 10),
+            brahmaMuhurtaEnabled = p.optBoolean("brahmaMuhurtaEnabled", false),
+            brahmaMuhurtaLeadMinutes = p.optInt("brahmaMuhurtaLeadMinutes", 10),
+            abhijitMuhurtaEnabled = p.optBoolean("abhijitMuhurtaEnabled", false),
+            abhijitLeadMinutes = p.optInt("abhijitLeadMinutes", 10),
+            rahuKaalEnabled = p.optBoolean("rahuKaalEnabled", false),
+            rahuKaalLeadMinutes = p.optInt("rahuKaalLeadMinutes", 10),
+            vrataAlertsEnabled = p.optBoolean("vrataAlertsEnabled", false),
+            vrataEveningAlertEnabled = p.optBoolean("vrataEveningAlertEnabled", true),
+            vrataMorningAlertEnabled = p.optBoolean("vrataMorningAlertEnabled", true),
             isOnboardingCompleted = p.optBoolean("isOnboardingCompleted", true)
         )
 
@@ -256,9 +286,12 @@ object BackupManager {
                     FamilyProfileEntity(
                         relationLabel = m.optString("relationLabel", "Self"),
                         nameDevanagari = m.optString("nameDevanagari", UserProfile.DEFAULT_NAME_DEV),
+                        nameTelugu = m.optString("nameTelugu", ""),
                         nameIast = m.optString("nameIast", UserProfile.DEFAULT_NAME_IAST),
+                        ageYears = m.optInt("ageYears", -1),
                         suffixDevanagari = m.optString("suffixDevanagari", ""),
                         suffixIast = m.optString("suffixIast", ""),
+                        vedaCategory = m.optString("vedaCategory", UserProfile.DEFAULT_VEDA_CATEGORY),
                         vedaShakhaDevanagari = m.optString("vedaShakhaDevanagari", ""),
                         vedaShakhaIast = m.optString("vedaShakhaIast", ""),
                         gotraDevanagari = m.optString("gotraDevanagari", ""),
@@ -275,8 +308,8 @@ object BackupManager {
                         birthDateIso = m.optString("birthDateIso", ""),
                         birthTime24 = m.optString("birthTime24", ""),
                         birthPlaceName = m.optString("birthPlaceName", ""),
-                        birthLatitude = m.optDouble("birthLatitude", 0.0),
-                        birthLongitude = m.optDouble("birthLongitude", 0.0),
+                        birthLat = m.optDouble("birthLat", 0.0),
+                        birthLng = m.optDouble("birthLng", 0.0),
                         birthTimezoneId = m.optString("birthTimezoneId", "")
                     )
                 )

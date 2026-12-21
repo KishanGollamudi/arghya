@@ -64,15 +64,12 @@ abstract class SlokaDatabase : RoomDatabase() {
 
         private val MIGRATION_3_4 = object : Migration(3, 4) {
             override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL(
-                    "ALTER TABLE family_profiles ADD COLUMN birthLatitude REAL NOT NULL DEFAULT 0.0"
-                )
-                db.execSQL(
-                    "ALTER TABLE family_profiles ADD COLUMN birthLongitude REAL NOT NULL DEFAULT 0.0"
-                )
-                db.execSQL(
-                    "ALTER TABLE family_profiles ADD COLUMN birthTimezoneId TEXT NOT NULL DEFAULT ''"
-                )
+                db.execSQL("ALTER TABLE family_profiles ADD COLUMN nameTelugu TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE family_profiles ADD COLUMN ageYears INTEGER NOT NULL DEFAULT -1")
+                db.execSQL("ALTER TABLE family_profiles ADD COLUMN vedaCategory TEXT NOT NULL DEFAULT 'Krishna Yajurveda'")
+                db.execSQL("ALTER TABLE family_profiles ADD COLUMN birthLat REAL NOT NULL DEFAULT 0.0")
+                db.execSQL("ALTER TABLE family_profiles ADD COLUMN birthLng REAL NOT NULL DEFAULT 0.0")
+                db.execSQL("ALTER TABLE family_profiles ADD COLUMN birthTimezoneId TEXT NOT NULL DEFAULT ''")
             }
         }
 

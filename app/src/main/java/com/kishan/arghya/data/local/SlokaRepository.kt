@@ -44,8 +44,35 @@ class SlokaRepository(
                 }
                 dao.insertAll(entities)
             } else {
-                // Non-destructively upgrade bundled Suktas (e.g., Vedic Swara diacritics)
-                // while preserving all user bookmarks and custom slokas
+                // Non-destructively insert any newly bundled entries (e.g., Yagnopavita mantras)
+                // and upgrade bundled Suktas with Vedic Swaras while preserving bookmarks & custom slokas.
+                val existingSlugs = dao.getAllOnce().map { it.slug }.toHashSet()
+                val missingEntities = ArrayList<SlokaEntity>()
+                for (i in 0 until array.length()) {
+                    val obj = array.getJSONObject(i)
+                    val slug = obj.getString("id")
+                    if (slug !in existingSlugs) {
+                        missingEntities.add(
+                            SlokaEntity(
+                                slug = slug,
+                                titleDevanagari = obj.getString("titleDevanagari"),
+                                titleIast = obj.getString("titleIast"),
+                                deity = obj.getString("deity"),
+                                category = obj.getString("category"),
+                                verseCount = obj.optInt("verseCount", 0),
+                                contentDevanagari = obj.getString("contentDevanagari"),
+                                contentIast = obj.getString("contentIast"),
+                                isFavorite = obj.optBoolean("isDefaultFavorite", false),
+                                sortOrder = i,
+                                isCustom = false
+                            )
+                        )
+                    }
+                }
+                if (missingEntities.isNotEmpty()) {
+                    dao.insertAll(missingEntities)
+                }
+
                 val sriExisting = dao.getBySlugOnce("sri_suktam")
                 val needsSwaraRefresh = sriExisting != null && !sriExisting.contentDevanagari.contains('\u0952')
                 if (needsSwaraRefresh) {
@@ -60,30 +87,6 @@ class SlokaRepository(
                             )
                         }
                     }
-                }
-
-                val gayatriSlug = "gayatri_dhyana_smarana"
-                if (dao.getBySlugOnce(gayatriSlug) == null) {
-                    val obj = (0 until array.length())
-                        .asSequence()
-                        .map { array.getJSONObject(it) }
-                        .firstOrNull { it.getString("id") == gayatriSlug }
-                        ?: error("Bundled sloka '$gayatriSlug' is missing from slokas.json")
-                    dao.insertOne(
-                        SlokaEntity(
-                            slug = gayatriSlug,
-                            titleDevanagari = obj.getString("titleDevanagari"),
-                            titleIast = obj.getString("titleIast"),
-                            deity = obj.getString("deity"),
-                            category = obj.getString("category"),
-                            verseCount = obj.optInt("verseCount", 0),
-                            contentDevanagari = obj.getString("contentDevanagari"),
-                            contentIast = obj.getString("contentIast"),
-                            isFavorite = obj.optBoolean("isDefaultFavorite", false),
-                            sortOrder = dao.maxSortOrder() + 1,
-                            isCustom = false
-                        )
-                    )
                 }
             }
         }

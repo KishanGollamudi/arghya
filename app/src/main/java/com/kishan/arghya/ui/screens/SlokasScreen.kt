@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -74,6 +75,7 @@ fun SlokasScreen(
     onSelectFilter: (SlokaFilter) -> Unit,
     onToggleFavorite: (String) -> Unit,
     onOpenSloka: (String) -> Unit,
+    onOpenYagnopavita: () -> Unit,
     onAddCustomSloka: (
         titleDev: String,
         titleIast: String,
@@ -87,7 +89,7 @@ fun SlokasScreen(
     var showAddSheet by remember { mutableStateOf(false) }
 
     Box(
-        modifier = modifier.fillMaxSize().imePadding(),
+        modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.TopCenter
     ) {
         Column(
@@ -240,6 +242,52 @@ fun SlokasScreen(
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
+                    if (searchQuery.isBlank()) {
+                        item(key = "yagnopavita_featured_banner") {
+                            Surface(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(MaterialTheme.shapes.large)
+                                    .clickable(onClick = onOpenYagnopavita)
+                                    .testTag("slokas_yagnopavita_card"),
+                                shape = MaterialTheme.shapes.large,
+                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.48f),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f))
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 60.dp)
+                                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = if (scriptMode == ScriptMode.DEVANAGARI) {
+                                                "यज्ञोपवीत धारणम् · Guided Ritual"
+                                            } else {
+                                                "Yajñopavīta Dhāraṇam · Guided Ritual"
+                                            },
+                                            style = MaterialTheme.typography.titleSmall.copy(fontFamily = DevanagariSerifFont),
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                                        )
+                                        Text(
+                                            text = "देवनागरी / తెలుగు / IAST · Sankalpa & Gayatri Japa Counter",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        text = "Start",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                            }
+                        }
+                    }
                     items(slokas, key = { it.slug }) { sloka ->
                         SlokaLibraryCard(
                             sloka = sloka,
@@ -391,6 +439,7 @@ private fun AddCustomSlokaSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .navigationBarsPadding()
                 .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)

@@ -2,6 +2,8 @@ package com.kishan.arghya.data.local
 
 import android.content.Context
 import com.kishan.arghya.data.model.GotraPravaraPreset
+import com.kishan.arghya.data.model.VedaCategoryNode
+import com.kishan.arghya.data.model.VedaShakhaOption
 import com.kishan.arghya.data.model.VedaShakhaPreset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -9,6 +11,7 @@ import org.json.JSONObject
 
 data class LineageCatalog(
     val vedaShakhas: List<VedaShakhaPreset> = emptyList(),
+    val vedaTree: List<VedaCategoryNode> = emptyList(),
     val gotras: List<GotraPravaraPreset> = emptyList()
 )
 
@@ -29,6 +32,31 @@ class GotraPravaraRepository(private val context: Context) {
             )
         }
 
+        val treeArr = root.optJSONArray("vedaTree")
+        val vedaTree = if (treeArr != null) {
+            List(treeArr.length()) { i ->
+                val catObj = treeArr.getJSONObject(i)
+                val shakhaArr = catObj.getJSONArray("shakhas")
+                val shakhas = List(shakhaArr.length()) { j ->
+                    val sObj = shakhaArr.getJSONObject(j)
+                    VedaShakhaOption(
+                        id = sObj.getString("id"),
+                        label = sObj.getString("label"),
+                        devanagari = sObj.getString("devanagari"),
+                        iast = sObj.getString("iast")
+                    )
+                }
+                VedaCategoryNode(
+                    id = catObj.getString("id"),
+                    title = catObj.getString("title"),
+                    titleDevanagari = catObj.getString("titleDevanagari"),
+                    shakhas = shakhas
+                )
+            }
+        } else {
+            emptyList()
+        }
+
         val gotraArr = root.getJSONArray("gotras")
         val gotras = List(gotraArr.length()) { i ->
             val obj = gotraArr.getJSONObject(i)
@@ -41,6 +69,6 @@ class GotraPravaraRepository(private val context: Context) {
                 rishis = obj.getString("rishis")
             )
         }
-        LineageCatalog(vedaShakhas = vedas, gotras = gotras)
+        LineageCatalog(vedaShakhas = vedas, vedaTree = vedaTree, gotras = gotras)
     }
 }

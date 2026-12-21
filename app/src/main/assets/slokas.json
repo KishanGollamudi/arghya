@@ -99,17 +99,6 @@
     "contentIast": "Devarājasevyamānapāvanāṅghripaṅkajaṃ\nVyālayajñasūtraminduśekharaṃ kṛpākaram |\nNāradādiyogivṛndavanditaṃ digambaraṃ\nKāśikāpurādhinātha Kālabhairavaṃ bhaje || 1 ||\n\nBhānukoṭibhāsvaraṃ bhavābdhitārakaṃ paraṃ\nNīlakaṇṭhamīpsitārthadāyakaṃ trilocanam |\nKālakālamambujākṣamakṣaśūlamakṣaraṃ\nKāśikāpurādhinātha Kālabhairavaṃ bhaje || 2 ||\n\nŚūlaṭaṅkapāśadaṇḍapāṇimādikāraṇaṃ\nŚyāmakāyamādidevamakṣaraṃ nirāmayam |\nBhīmavikramaṃ prabhuṃ vicitratāṇḍavapriyaṃ\nKāśikāpurādhinātha Kālabhairavaṃ bhaje || 3 ||\n\nBhuktimuktidāyakaṃ praśastacāruvigrahaṃ\nBhaktavatsalaṃ sthitaṃ samastalokavigraham |\nVinikvaṇanmanojñahemakiṅkiṇīlasatkaṭiṃ\nKāśikāpurādhinātha Kālabhairavaṃ bhaje || 4 ||\n\nDharmasetupālakaṃ tvadharmamārganāśanaṃ\nKarmapāśamocakaṃ suśarmadāyakaṃ vibhum |\nSvarṇavarṇaśeṣapāśaśobhitāṅgamaṇḍalaṃ\nKāśikāpurādhinātha Kālabhairavaṃ bhaje || 5 ||\n\nRatnapādukāprabhābhirāmapādayugmakaṃ\nNityamadvitīyamiṣṭadaivataṃ nirañjanam |\nMṛtyudarpanāśanaṃ karāladaṃṣṭramokṣaṇaṃ\nKāśikāpurādhinātha Kālabhairavaṃ bhaje || 6 ||\n\nAṭṭahāsabhinnapadmajāṇḍakośasantatiṃ\nDṛṣṭipātanaṣṭapāpajālamugraśāsanam |\nAṣṭasiddhidāyakaṃ kapālamālikādharaṃ\nKāśikāpurādhinātha Kālabhairavaṃ bhaje || 7 ||\n\nBhūtasaṅghanāyakaṃ viśālakīrtidāyakaṃ\nKāśivāsalokapuṇyapāpaśodhakaṃ vibhum |\nNītimārgakovidaṃ purātanaṃ jagatpatiṃ\nKāśikāpurādhinātha Kālabhairavaṃ bhaje || 8 ||\n\nKālabhairavāṣṭakaṃ paṭhanti ye manoharaṃ\nJñānamuktisādhanaṃ vicitrapuṇyavardhanam |\nŚokamohadainyalobhakopatāpanāśanaṃ\nPrayānti Kālabhairavāṅghrisannidhiṃ narā dhruvam || 9 ||\n\nIti Śrīmatparamahaṃsaparivrājakācārya Śrīmacchaṅkarācārya viracitaṃ Śrīkālabhairavāṣṭakaṃ sampūrṇam ||"
   },
   {
-    "id": "gayatri_dhyana_smarana",
-    "titleDevanagari": "गायत्री ध्यानम् (स्मरणम्)",
-    "titleIast": "Gāyatrī Dhyāna (Smarana)",
-    "deity": "Śrī Gāyatrī Devī",
-    "category": "Sandhya Vandana · Before Gayatri Japa",
-    "verseCount": 1,
-    "isDefaultFavorite": true,
-    "contentDevanagari": "मुक्ताविद्रुमहेमनीलधवलच्छायैर्मुखैस्त्रीक्षणै-\nर्युक्तामिन्दुनिबद्धरत्नमुकुटां तत्त्वार्थवर्णात्मिकाम् ।\nगायत्रीं वरदाभयाङ्कुशकशाः शुभ्रं कपालं गुणं\nशङ्खं चक्रमथारविन्दयुगलं हस्तैर्वहन्तीं भजे ॥",
-    "contentIast": "muktāvidrumahemanīladhavalacchāyair mukhaistrīkṣaṇair-\nyuktāmindunibaddharatnamukuṭāṃ tattvārthavarṇātmikām |\ngāyatrīṃ varadābhayāṅkuśakaśāḥ śubhraṃ kapālaṃ guṇaṃ\nśaṅkhaṃ cakramathāravindayugalaṃ hastairvahantīṃ bhaje ||"
-  },
-  {
     "id": "sandhyavandanam_essentials",
     "titleDevanagari": "सन्ध्यावन्दन आवश्यक मन्त्राः",
     "titleIast": "Sandhyāvandana Essentials (Kṛṣṇa Yajurveda)",
@@ -119,5 +108,41 @@
     "isDefaultFavorite": false,
     "contentDevanagari": "१. आचमनम् ।\nॐ अच्युताय नमः । ॐ अनन्ताय नमः । ॐ गोविन्दाय नमः ॥\nकेशव नारायण माधव गोविन्द विष्णो मधुसूदन त्रिविक्रम वामन श्रीधर हृषीकेश पद्मनाभ दामोदर ॥\n\n२. प्राणायामः ।\nॐ भूः ॐ भुवः ॐ सुवः ॐ महः ॐ जनः ॐ तपः ॐ सत्यम् ।\nॐ तत्सवितुर्वरेण्यं भर्गो देवस्य धीमहि । धियो यो नः प्रचोदयात् ।\nॐ आपो ज्योती रसोऽमृतं ब्रह्म भूर्भुवः सुवरोम् ॥\n\n३. मार्जनम् ।\nआपो हि ष्ठा मयोभुवस्ता न ऊर्जे दधातन । महे रणाय चक्षसे ।\nयो वः शिवतमो रसस्तस्य भाजयतेह नः । उशतीरिव मातरः ।\nतस्मा अरं गमाम वो यस्य क्षयाय जिन्वथ । आपो जनयथा च नः ॥\n\n४. प्रातः / माध्याह्निक / सायं अर्घ्यप्रदानम् ।\nॐ भूर्भुवः सुवः । तत्सवितुर्वरेण्यं भर्गो देवस्य धीमहि । धियो यो नः प्रचोदयात् ॥\n(प्रातः तिष्ठन् पूर्वमुखः त्रिवारम्, माध्याह्निके द्विवारम्, सायं उपविश्य पश्चिममुखः त्रिवारम् अर्घ्यं दद्यात् ।)\n\n५. गायत्री आवाहनम् ।\nआयातु वरदा देवी अक्षरं ब्रह्मसम्मितम् ।\nगायत्रीं छन्दसां मातेदं ब्रह्म जुषस्व मे ॥\nओजोऽसि सहोऽसि बलमसि भ्राजोऽसि देवानां धाम नामासि विश्वमसि विश्वायुः सर्वमसि सर्वायुरभिभूरों गायत्रीमावाहयामि सावित्रीमावाहयामि सरस्वतीमावाहयामि ॥\n\n६. श्री गायत्री महामन्त्रः (जपः) ।\nॐ भूर्भुवः सुवः ।\nतत्सवितुर्वरेण्यं भर्गो देवस्य धीमहि ।\nधियो यो नः प्रचोदयात् ॥\n\n७. उपस्थानम् (मित्र / सूर्य / वरुण) ।\nमित्रस्य चर्षणीधृतः श्रवो देवस्य सानसिम् । सत्यं चित्रश्रवस्तमम् ॥\nआसत्येन रजसा वर्तमानो निवेशयन्नमृतं मर्त्यं च । हिरण्ययेन सविता रथेना देवो याति भुवना विपश्यन् ॥\nइमं मे वरुण श्रुधी हवमद्या च मृडय । त्वामवस्युराचके ॥\n\n८. समर्पणम् ।\nकायेन वाचा मनसेन्द्रियैर्वा बुद्ध्यात्मना वा प्रकृतेः स्वभावात् ।\nकरोमि यद्यत्सकलं परस्मै नारायणायेति समर्पयामि ॥\nॐ तत्सत् ब्रह्मार्पणमस्तु ॥",
     "contentIast": "1. Ācamanam |\nOṃ Acyutāya namaḥ | Oṃ Anantāya namaḥ | Oṃ Govindāya namaḥ ||\nKeśava Nārāyaṇa Mādhava Govinda Viṣṇo Madhusūdana Trivikrama Vāmana Śrīdhara Hṛṣīkeśa Padmanābha Dāmodara ||\n\n2. Prāṇāyāmaḥ |\nOṃ bhūḥ Oṃ bhuvaḥ Oṃ suvaḥ Oṃ mahaḥ Oṃ janaḥ Oṃ tapaḥ Oṃ satyam |\nOṃ tatsaviturvareṇyaṃ bhargo devasya dhīmahi | Dhiyo yo naḥ pracodayāt |\nOṃ āpo jyotī raso'mṛtaṃ brahma bhūrbhuvaḥ suvarom ||\n\n3. Mārjanam |\nĀpo hi ṣṭhā mayobhuvastā na ūrje dadhātana | Mahe raṇāya cakṣase |\nYo vaḥ śivatamo rasastasya bhājayateha naḥ | Uśatīriva mātaraḥ |\nTasmā araṃ gamāma vo yasya kṣayāya jinvatha | Āpo janayathā ca naḥ ||\n\n4. Prātaḥ / Mādhyāhnika / Sāyaṃ Arghyapradānam |\nOṃ bhūrbhuvaḥ suvaḥ | Tatsaviturvareṇyaṃ bhargo devasya dhīmahi | Dhiyo yo naḥ pracodayāt ||\n(Offer Arghya 3 times standing East at dawn, 2 times at noon, 3 times seated West at dusk.)\n\n5. Gāyatrī Āvāhanam |\nĀyātu varadā devī akṣaraṃ brahmasammitam |\nGāyatrīṃ chandasāṃ mātedaṃ brahma juṣasva me ||\nOjo'si saho'si balamasi bhrājo'si devānāṃ dhāma nāmāsi viśvamasi viśvāyuḥ sarvamasi sarvāyurabhibhūroṃ Gāyatrīmāvāhayāmi Sāvitrīmāvāhayāmi Sarasvatīmāvāhayāmi ||\n\n6. Śrī Gāyatrī Mahāmantraḥ (Japaḥ) |\nOṃ bhūrbhuvaḥ suvaḥ |\nTatsaviturvareṇyaṃ bhargo devasya dhīmahi |\nDhiyo yo naḥ pracodayāt ||\n\n7. Upasthānam (Mitra / Sūrya / Varuṇa) |\nMitrasya carṣaṇīdhṛtaḥ śravo devasya sānasim | Satyaṃ citraśravastamam ||\nĀsatyena rajasā vartamāno niveśayannamṛtaṃ martyaṃ ca | Hiraṇyayena Savitā rathenā devo yāti bhuvanā vipaśyan ||\nImaṃ me Varuṇa śrudhī havamadyā ca mṛḍaya | Tvāmavasyurācake ||\n\n8. Samarpaṇam |\nKāyena vācā manasendriyairvā buddhyātmanā vā prakṛteḥ svabhāvāt |\nKaromi yadyatsakalaṃ parasmai Nārāyaṇāyeti samarpayāmi ||\nOṃ Tatsat Brahmārpaṇamastu ||"
+  },
+  {
+    "id": "yagnopavita_achamanam",
+    "titleDevanagari": "आचमनम् एवं प्राणायामः",
+    "titleIast": "Ācamanam & Prāṇāyāmaḥ",
+    "deity": "Śrī Mahāviṣṇu",
+    "category": "Samskara",
+    "verseCount": 3,
+    "isDefaultFavorite": false,
+    "contentDevanagari": "१. आचमनम् ।\nॐ अच्युताय नमः । ॐ अनन्ताय नमः । ॐ गोविन्दाय नमः ॥\nकेशव नारायण माधव गोविन्द विष्णो मधुसूदन त्रिविक्रम वामन श्रीधर हृषीकेश पद्मनाभ दामोदर ॥\n\n२. शुचिभावः ।\nॐ अपवित्रः पवित्रो वा सर्वावस्थां गतोऽपि वा ।\nयः स्मरेत्पुण्डरीकाक्षं स बाह्याभ्यन्तरः शुचिः ॥\n\n३. प्राणायामः ।\nॐ भूः । ॐ भुवः । ॐ सुवः । ॐ महः । ॐ जनः । ॐ तपः । ॐ सत्यम् ।\nॐ तत्स॑वि॒तुर्वरे᳚ण्यं॒ भर्गो॑ दे॒वस्य॑ धीमहि । धियो॒ यो नः॑ प्रचो॒दया᳚त् ॥\nॐ आपो॒ ज्योती॒ रसो॒ऽमृतं॒ ब्रह्म॒ भूर्भुवः॒ सुव॒रोम् ॥",
+    "contentTelugu": "1. ఆచమనమ్ |\nఓం అచ్యుతాయ నమః | ఓం అనంతాయ నమః | ఓం గోవిందాయ నమః ||\nకేశవ నారాయణ మాధవ గోవింద విష్ణో మధుసూదన త్రివిక్రమ వామన శ్రీధర హృషీకేశ పద్మనాభ దామోదర ||\n\n2. శుచిభావః |\nఓం అపవిత్రః పవిత్రో వా సర్వావస్థాం గతోఽపి వా |\nయః స్మరేత్పుండరీకాక్షం స బాహ్యాభ్యంతరః శుచిః ||\n\n3. ప్రాణాయామః |\nఓం భూః | ఓం భువః | ఓం సువః | ఓం మహః | ఓం జనః | ఓం తపః | ఓం సత్యమ్ |\nఓం తత్సవితుర్వరేణ్యం భర్గో దేవస్య ధీమహి | ధియో యో నః ప్రచోదయాత్ ||\nఓం ఆపో జ్యోతీ రసోఽమృతం బ్రహ్మ భూర్భువః సువరోమ్ ||",
+    "contentIast": "1. Ācamanam |\nOṃ Acyutāya namaḥ | Oṃ Anantāya namaḥ | Oṃ Govindāya namaḥ ||\nKeśava Nārāyaṇa Mādhava Govinda Viṣṇo Madhusūdana Trivikrama Vāmana Śrīdhara Hṛṣīkeśa Padmanābha Dāmodara ||\n\n2. Śucibhāvaḥ (Purification) |\nOṃ apavitraḥ pavitro vā sarvāvasthāṃ gato'pi vā |\nYaḥ smaret Puṇḍarīkākṣaṃ sa bāhyābhyantaraḥ śuciḥ ||\n\n3. Prāṇāyāmaḥ |\nOṃ bhūḥ | Oṃ bhuvaḥ | Oṃ suvaḥ | Oṃ mahaḥ | Oṃ janaḥ | Oṃ tapaḥ | Oṃ satyam |\nOṃ Tatsaviturvareṇyaṃ bhargo devasya dhīmahi | Dhiyo yo naḥ pracodayāt ||\nOṃ āpo jyotī raso'mṛtaṃ brahma bhūrbhuvaḥ suvarom ||"
+  },
+  {
+    "id": "yagnopavita_dharana_mantra",
+    "titleDevanagari": "नूतन यज्ञोपवीत धारण मन्त्रः",
+    "titleIast": "Nūtana Yajñopavīta Dhāraṇa Mantraḥ",
+    "deity": "Śrī Parameśvara · Gāyatrī",
+    "category": "Samskara",
+    "verseCount": 2,
+    "isDefaultFavorite": false,
+    "contentDevanagari": "ध्यानम् (नूतन यज्ञोपवीतम् स्पृष्ट्वा) ।\nॐ यज्ञोपवीतं परमं पवित्रं\nप्रजापतेर्यत्सहजं पुरस्तात् ।\nआयुष्यमग्र्यं प्रतिमुञ्च शुभ्रं\nयज्ञोपवीतं बलमस्तु तेजः ॥\n\nसस्वर वेदपाठः —\nॐ य॒ज्ञो॒प॒वी॒तं प॒रमं॑ प॒वित्रं॑\nप्र॒जाप॑ते॒र्यत्स॒हजं॑ पु॒रस्ता᳚त् ।\nआयु॑ष्यमग्र्यं॒ प्रति॑मुञ्च शु॒भ्रं\nय॒ज्ञो॒प॒वी॒तं बल॑मस्तु॒ तेजः॑ ॥\n\n(धारयित्वा आचमनं कृत्वा — ब्रह्मग्रन्थिः वामस्कन्धे, त्रीणि सूत्राणि दक्षिणे पार्श्वे स्यात् ।)",
+    "contentTelugu": "ధ్యానమ్ (నూతన యజ్ఞోపవీతం స్పృష్ట్వా) |\nఓం యజ్ఞోపవీతం పరమం పవిత్రం\nప్రజాపతేర్యత్సహజం పురస్తాత్ |\nఆయుష్యమగ్ర్యం ప్రతిముంచ శుభ్రం\nయజ్ఞోపవీతం బలమస్తు తేజః ||\n\nసస్వర వేదపాఠః —\nఓం యజ్ఞోపవీతం పరమం పవిత్రం\nప్రజాపతేర్యత్సహజం పురస్తాత్ |\nఆయుష్యమగ్ర్యం ప్రతిముంచ శుభ్రం\nయజ్ఞోపవీతం బలమస్తు తేజః ||\n\n(ధారయిత్వా ఆచమనం కృత్వా — బ్రహ్మగ్రంథిః వామస్కంధే, త్రీణి సూత్రాణి దక్షిణే పార్శ్వే స్యాత్ |)",
+    "contentIast": "Hold the new Yajñopavīta (upavīta posture, Brahma-granthi on the left shoulder) and chant:\n\nOṃ Yajñopavītaṃ paramaṃ pavitraṃ\nPrajāpater yat sahajaṃ purastāt |\nĀyuṣyam agryaṃ pratimuñca śubhraṃ\nYajñopavītaṃ balam astu tejaḥ ||\n\nMeaning: This sacred thread is supremely pure, born naturally with Prajāpati at the dawn of creation. Wear this auspicious, bright thread granting longevity and pre-eminence; may the Yajñopavīta bestow strength and spiritual radiance.\n\n(After wearing the new thread, perform Ācamanam once.)"
+  },
+  {
+    "id": "yagnopavita_visarjana_mantra",
+    "titleDevanagari": "जीर्ण यज्ञोपवीत विसर्जन मन्त्रः",
+    "titleIast": "Jīrṇa Yajñopavīta Visarjana Mantraḥ",
+    "deity": "Śrī Parameśvara",
+    "category": "Samskara",
+    "verseCount": 2,
+    "isDefaultFavorite": false,
+    "contentDevanagari": "जीर्ण यज्ञोपवीत विसर्जनम् ।\nउपवीतं छिन्नतन्तुं जीर्णं कश्मलदूषितम् ।\nविसृजामि पुनश्चापि वर्चो दीर्घायुरस्तु मे ॥\n\n(पुराणं यज्ञोपवीतं अधः पादेभ्यः अवतार्य, शुभ्रजले वा पवित्रवृक्षमूले विसृज्य, पुनः आचमनं कुर्यात् ।)\n\nसमर्पणम् ।\nकायेन वाचा मनसेन्द्रियैर्वा बुद्ध्यात्मना वा प्रकृतेः स्वभावात् ।\nकरोमि यद्यत्सकलं परस्मै नारायणायेति समर्पयामि ॥\nॐ तत्सत् ब्रह्मार्पणमस्तु ॥",
+    "contentTelugu": "జీర్ణ యజ్ఞోపవీత విసర్జనమ్ |\nఉపవీతం ఛిన్నతంతుం జీర్ణం కశ్మలదూషితమ్ |\nవిసృజామి పునశ్చాపి వర్చో దీర్ఘాయురస్తు మే ||\n\n(పురాణం యజ్ఞోపవీతం అధః పాదేభ్యః అవతార్య, శుభ్రజలే వా పవిత్రవృక్షమూలే విసృజ్య, పునః ఆచమనం కుర్యాత్ |)\n\nసమర్పణమ్ |\nకాయేన వాచా మనసేంద్రియైర్వా బుద్ధ్యాత్మనా వా ప్రకృతేః స్వభావాత్ |\nకరోమి యద్యత్సకలం పరస్మై నారాయణాయేతి సమర్పయామి ||\nఓం తత్సత్ బ్రహ్మార్పణమస్తు ||",
+    "contentIast": "Jīrṇa Yajñopavīta Visarjana (Removal of the Old Thread) |\n\nUpavītaṃ chinnatantuṃ jīrṇaṃ kaśmaladūṣitam |\nVisṛjāmi punaścāpi varco dīrghāyurastu me ||\n\nMeaning: I discard this worn-out, frayed, and aged sacred thread. May fresh spiritual lustre and long life abide in me.\n\n(Remove the old thread downward over the feet, place it respectfully in clean flowing water or at the base of a sacred tree/plant, and conclude with Ācamanam.)\n\nSamarpaṇam |\nKāyena vācā manasendriyairvā buddhyātmanā vā prakṛteḥ svabhāvāt |\nKaromi yadyatsakalaṃ parasmai Nārāyaṇāyeti samarpayāmi ||\nOṃ Tatsat Brahmārpaṇamastu ||"
   }
 ]

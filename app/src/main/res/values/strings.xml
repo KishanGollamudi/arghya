@@ -54,7 +54,6 @@
     <string name="profile_gotra_iast">Gotra (IAST)</string>
     <string name="profile_pravara_dev">Pravara (देवनागरी)</string>
     <string name="profile_pravara_iast">Pravara (IAST)</string>
-    <string name="profile_auto_sync">Auto-sync हिंदी/संस्कृत</string>
     <string name="profile_choose_gotra_preset">Choose from Gotra &amp; Pravara Directory</string>
     <string name="profile_janma_nakshatra">Janma Nakshatra</string>
     <string name="profile_janma_rashi">Janma Rashi</string>
@@ -119,4 +118,34 @@
     <string name="birth_chart_calculate_action">Calculate Rashi, Nakshatra &amp; Lagna</string>
     <string name="janma_pada_label">Nakshatra Pada (Optional)</string>
     <string name="gotra_custom_option_label">Custom Gotra &amp; Pravara (Manual Entry)</string>
+
+    <string name="profile_name_telugu">Name in Telugu (తెలుగు — editable)</string>
+    <string name="profile_age_label">Age (Years)</string>
+    <string name="veda_category_label">Veda (वेदः)</string>
+    <string name="veda_shakha_sutra_label">Sub-Veda / Shakha &amp; Sutra (शाखा सूत्रम्)</string>
+
+    <string name="notif_section_title">Notifications &amp; Muhurta Alerts</string>
+    <string name="notif_sandhya_title">Trikala Sandhya</string>
+    <string name="notif_sandhya_subtitle">Pratah, Madhyahnika &amp; Sayam windows</string>
+    <string name="notif_brahma_title">Brahma Muhurta</string>
+    <string name="notif_brahma_subtitle">96 to 48 mins before local sunrise</string>
+    <string name="notif_abhijit_title">Abhijit Muhurta</string>
+    <string name="notif_abhijit_subtitle">Auspicious midday window around solar noon</string>
+    <string name="notif_rahu_title">Rahu Kaal (Heads-up)</string>
+    <string name="notif_rahu_subtitle">Optional alert before Rahu Kaal begins</string>
+    <string name="notif_vrata_title">Vrata &amp; Festival Alerts</string>
+    <string name="notif_vrata_subtitle">Ekadashi, Pradosham, Sankashti &amp; Parva days</string>
+    <string name="notif_vrata_evening">Evening before (6:00 PM)</string>
+    <string name="notif_vrata_morning">Morning of (6:30 AM)</string>
+    <string name="notif_test_button">Send Test Notification</string>
+    <string name="notif_exact_alarm_note">Using approximate timing (Exact Alarm permission off)</string>
+
+    <string name="yagnopavita_title">यज्ञोपवीत धारणम्</string>
+    <string name="yagnopavita_subtitle">Guided Yagnopavita Dharana (Janeu / Jandhyam)</string>
+    <string name="yagnopavita_upakarma_badge">Shravana Purnima / Upakarma · Change Yagnopavita</string>
+    <string name="yagnopavita_japa_counter_title">Gayatri Japa Counter</string>
+    <string name="yagnopavita_japa_reset">Reset</string>
+    <string name="yagnopavita_step_prev">Previous</string>
+    <string name="yagnopavita_step_next">Next Step</string>
+    <string name="yagnopavita_step_done">Complete</string>
 </resources>

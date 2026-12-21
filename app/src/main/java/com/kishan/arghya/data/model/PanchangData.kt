@@ -77,6 +77,7 @@ data class TimeWindow(
 )
 
 data class MuhurtaKaala(
+    val brahmaMuhurta: TimeWindow,
     val rahuKaal: TimeWindow,
     val yamagandam: TimeWindow,
     val gulikaKaal: TimeWindow,
@@ -112,6 +113,7 @@ data class PanchangInfo(
     val yoga: BilingualTerm,
     val karana: BilingualTerm,
     val vrataAlert: VrataAlert? = null,
+    val isShravanaPurnima: Boolean = false,
     val muhurtaKaala: MuhurtaKaala,
     val sunSiderealLongitude: Double,
     val moonSiderealLongitude: Double

@@ -33,6 +33,121 @@
       "iast": "General Smarta"
     }
   ],
+  "vedaTree": [
+    {
+      "id": "rigveda",
+      "title": "Rigveda",
+      "titleDevanagari": "ऋग्वेदः",
+      "shakhas": [
+        {
+          "id": "rv_shakala_ashvalayana",
+          "label": "Shakala · Ashvalayana Sutra",
+          "devanagari": "ऋग्वेदः (शाकल शाखा · आश्वलायन सूत्रम्)",
+          "iast": "Ṛgveda · Śākala (Āśvalāyana Sūtra)"
+        },
+        {
+          "id": "rv_kaushitaki_shankhayana",
+          "label": "Kaushitaki / Shankhayana",
+          "devanagari": "ऋग्वेदः (कौषीतकी · शाङ्खायन सूत्रम्)",
+          "iast": "Ṛgveda · Kauṣītakī (Śāṅkhāyana Sūtra)"
+        }
+      ]
+    },
+    {
+      "id": "krishna_yajurveda",
+      "title": "Krishna Yajurveda",
+      "titleDevanagari": "कृष्ण यजुर्वेदः",
+      "shakhas": [
+        {
+          "id": "kyv_taittiriya_apastamba",
+          "label": "Taittiriya · Apastamba Sutra",
+          "devanagari": "कृष्ण यजुर्वेदः (तैत्तिरीय · आपस्तम्ब सूत्रम्)",
+          "iast": "Kṛṣṇa Yajurveda · Taittirīya (Āpastamba Sūtra)"
+        },
+        {
+          "id": "kyv_taittiriya_bodhayana",
+          "label": "Taittiriya · Bodhayana Sutra",
+          "devanagari": "कृष्ण यजुर्वेदः (तैत्तिरीय · बोधायन सूत्रम्)",
+          "iast": "Kṛṣṇa Yajurveda · Taittirīya (Bodhāyana Sūtra)"
+        },
+        {
+          "id": "kyv_taittiriya_hiranyakeshi",
+          "label": "Taittiriya · Hiranyakeshi Sutra",
+          "devanagari": "कृष्ण यजुर्वेदः (तैत्तिरीय · हिरण्यकेशि सूत्रम्)",
+          "iast": "Kṛṣṇa Yajurveda · Taittirīya (Hiraṇyakeśi Sūtra)"
+        },
+        {
+          "id": "kyv_taittiriya_vaikhanasa",
+          "label": "Taittiriya · Vaikhanasa Sutra",
+          "devanagari": "कृष्ण यजुर्वेदः (तैत्तिरीय · वैखानस सूत्रम्)",
+          "iast": "Kṛṣṇa Yajurveda · Taittirīya (Vaikhānasa Sūtra)"
+        }
+      ]
+    },
+    {
+      "id": "shukla_yajurveda",
+      "title": "Shukla Yajurveda",
+      "titleDevanagari": "शुक्ल यजुर्वेदः",
+      "shakhas": [
+        {
+          "id": "syv_madhyandina_katyayana",
+          "label": "Madhyandina · Katyayana Sutra",
+          "devanagari": "शुक्ल यजुर्वेदः (माध्यन्दिन · कात्यायन सूत्रम्)",
+          "iast": "Śukla Yajurveda · Mādhyandina (Kātyāyana Sūtra)"
+        },
+        {
+          "id": "syv_kanva_katyayana",
+          "label": "Kanva · Katyayana Sutra",
+          "devanagari": "शुक्ल यजुर्वेदः (काण्व · कात्यायन सूत्रम्)",
+          "iast": "Śukla Yajurveda · Kāṇva (Kātyāyana Sūtra)"
+        }
+      ]
+    },
+    {
+      "id": "samaveda",
+      "title": "Samaveda",
+      "titleDevanagari": "सामवेदः",
+      "shakhas": [
+        {
+          "id": "sv_kauthuma_drahyayana",
+          "label": "Kauthuma · Gobhila / Drahyayana",
+          "devanagari": "सामवेदः (कौथुम · गोभिल / द्राह्यायण सूत्रम्)",
+          "iast": "Sāmaveda · Kauthuma (Gobhila / Drāhyāyaṇa Sūtra)"
+        },
+        {
+          "id": "sv_ranayaniya_gobhila",
+          "label": "Ranayaniya · Gobhila / Drahyayana",
+          "devanagari": "सामवेदः (राणायनीय · गोभिल / द्राह्यायण सूत्रम्)",
+          "iast": "Sāmaveda · Rāṇāyanīya (Gobhila / Drāhyāyaṇa Sūtra)"
+        },
+        {
+          "id": "sv_jaiminiya",
+          "label": "Jaiminiya",
+          "devanagari": "सामवेदः (जैमिनीय शाखा)",
+          "iast": "Sāmaveda · Jaiminīya Śākhā"
+        }
+      ]
+    },
+    {
+      "id": "atharvaveda",
+      "title": "Atharvaveda",
+      "titleDevanagari": "अथर्ववेदः",
+      "shakhas": [
+        {
+          "id": "av_shaunaka",
+          "label": "Shaunaka",
+          "devanagari": "अथर्ववेदः (शौनक शाखा)",
+          "iast": "Atharvaveda · Śaunaka Śākhā"
+        },
+        {
+          "id": "av_paippalada",
+          "label": "Paippalada",
+          "devanagari": "अथर्ववेदः (पैप्पलाद शाखा)",
+          "iast": "Atharvaveda · Paippalāda Śākhā"
+        }
+      ]
+    }
+  ],
   "gotras": [
     {
       "id": "kanvasa",
