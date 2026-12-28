@@ -1,0 +1,552 @@
+{
+  "purvaShlokaDevanagari": "सुमुखं सम्पुटं चैव विततं विस्तृतं तथा ।\nद्विमुखं त्रिमुखं चैव चतुः पञ्चमुखं तथा ॥ १ ॥\nषण्मुखोऽधोमुखं चैव व्यापकाञ्जलिकं तथा ।\nशकटं यमपाशं च ग्रथितं सम्मुखोन्मुखम् ॥ २ ॥\nप्रलम्बं मुष्टिकं चैव मत्स्यः कूर्मो वराहकम् ।\nसिंहाक्रान्तं महाक्रान्तं मुद्गरं पल्लवं तथा ॥ ३ ॥\nएता मुद्रा न जानाति गायत्री निष्फला भवेत् ॥",
+  "purvaShlokaIast": "Sumukhaṃ sampuṭaṃ caiva vitataṃ vistṛtaṃ tathā |\nDvimukhaṃ trimukhaṃ caiva catuḥ pañcamukhaṃ tathā || 1 ||\nṢaṇmukho'dhomukhaṃ caiva vyāpakāñjalikaṃ tathā |\nŚakaṭaṃ yamapāśaṃ ca grathitaṃ sammukhonmukham || 2 ||\nPralambaṃ muṣṭikaṃ caiva matsyaḥ kūrmo varāhakam |\nSiṃhākrāntaṃ mahākrāntaṃ mudgaraṃ pallavaṃ tathā || 3 ||\nEtā mudrā na jānāti gāyatrī niṣphalā bhavet ||",
+  "uttaraShlokaDevanagari": "सुरभिः ज्ञान चक्रे च योनिः कूर्मोऽथ पङ्कजम् ।\nलिङ्गं निर्याण मुद्रा चेत्यष्टमुद्राः प्रकीर्तिताः ॥",
+  "uttaraShlokaIast": "Surabhiḥ jñāna cakre ca yoniḥ kūrmo'tha paṅkajam |\nLiṅgaṃ niryāṇa mudrā cetyaṣṭamudrāḥ prakīrtitāḥ ||",
+  "mudras": [
+    {
+      "id": "purva_01_sumukham",
+      "number": 1,
+      "group": "purva",
+      "nameDevanagari": "सुमुखम्",
+      "nameIast": "Sumukham",
+      "mantraPhraseDevanagari": "सुमुखम्",
+      "mantraPhraseIast": "Sumukham",
+      "meaning": "Graceful / Pleasant Face",
+      "gestureType": "cup_open",
+      "symbolism": "Welcomes the radiance of Gayatri with a calm, open countenance.",
+      "placementInstructions": [
+        "Hold both hands in front of your chest with palms facing upward.",
+        "Keep fingers of each hand gently joined and slightly curved inward.",
+        "Bring the inner edges of the palms together so they form an open pleasant lotus-cup facing upward."
+      ]
+    },
+    {
+      "id": "purva_02_samputam",
+      "number": 2,
+      "group": "purva",
+      "nameDevanagari": "सम्पुटम्",
+      "nameIast": "Sampuṭam",
+      "mantraPhraseDevanagari": "सम्पुटं चैव",
+      "mantraPhraseIast": "Sampuṭaṃ caiva",
+      "meaning": "Enclosed Vessel / Casket",
+      "gestureType": "cup_closed",
+      "symbolism": "Encloses and preserves the sacred energy of the mantra within the heart.",
+      "placementInstructions": [
+        "Start from Sumukham with palms gently curved.",
+        "Turn the right palm downward over the left palm to form a hollow enclosed sphere.",
+        "Let the fingertips rest lightly over the opposite wrist edge without pressing hard."
+      ]
+    },
+    {
+      "id": "purva_03_vitatam",
+      "number": 3,
+      "group": "purva",
+      "nameDevanagari": "विततम्",
+      "nameIast": "Vitatam",
+      "mantraPhraseDevanagari": "विततम्",
+      "mantraPhraseIast": "Vitatam",
+      "meaning": "Extended / Spread Wide",
+      "gestureType": "spread_out",
+      "symbolism": "Represents the vast expansion of cosmic light across space.",
+      "placementInstructions": [
+        "Open both hands outward horizontally at chest level, palms facing each other.",
+        "Keep all fingers straight and joined softly.",
+        "Maintain about one palm-width of space between both palms."
+      ]
+    },
+    {
+      "id": "purva_04_vistritam",
+      "number": 4,
+      "group": "purva",
+      "nameDevanagari": "विस्तृतम्",
+      "nameIast": "Vistṛtam",
+      "mantraPhraseDevanagari": "विस्तृतं तथा",
+      "mantraPhraseIast": "Vistṛtaṃ tathā",
+      "meaning": "Unfolded / Fully Opened",
+      "gestureType": "palms_flat_open",
+      "symbolism": "Opens the seeker's awareness in every direction before chanting.",
+      "placementInstructions": [
+        "Extend both arms slightly farther apart than in Vitatam.",
+        "Turn both open palms forward/outward facing away from the chest.",
+        "Fan all fingers gently outward with relaxed wrists."
+      ]
+    },
+    {
+      "id": "purva_05_dvimukham",
+      "number": 5,
+      "group": "purva",
+      "nameDevanagari": "द्विमुखम्",
+      "nameIast": "Dvimukham",
+      "mantraPhraseDevanagari": "द्विमुखम्",
+      "mantraPhraseIast": "Dvimukham",
+      "meaning": "Two-Faced",
+      "gestureType": "two_fingers",
+      "symbolism": "Harmonizes duality—Prana and Apana, Sun and Moon.",
+      "placementInstructions": [
+        "Bring both hands close together facing upward.",
+        "Touch the tips of both little fingers and both ring fingers together.",
+        "Keep thumbs, index, and middle fingers slightly separated so two paired faces show."
+      ]
+    },
+    {
+      "id": "purva_06_trimukham",
+      "number": 6,
+      "group": "purva",
+      "nameDevanagari": "त्रिमुखम्",
+      "nameIast": "Trimukham",
+      "mantraPhraseDevanagari": "त्रिमुखं चैव",
+      "mantraPhraseIast": "Trimukhaṃ caiva",
+      "meaning": "Three-Faced",
+      "gestureType": "three_fingers",
+      "symbolism": "Honors the three Vyahritis—Bhuh, Bhuvah, Suvah—and the three Vedas.",
+      "placementInstructions": [
+        "Hold both hands horizontally with palms facing upward.",
+        "Join the tips of the middle, ring, and little fingers of both hands.",
+        "Keep the thumbs and index fingers gracefully extended to show three active points."
+      ]
+    },
+    {
+      "id": "purva_07_chaturmukham",
+      "number": 7,
+      "group": "purva",
+      "nameDevanagari": "चतुर्मुखम्",
+      "nameIast": "Caturmukham",
+      "mantraPhraseDevanagari": "चतुः",
+      "mantraPhraseIast": "Catuḥ",
+      "meaning": "Four-Faced (Brahma)",
+      "gestureType": "four_fingers",
+      "symbolism": "Evokes four-faced Brahma and the four sacred Vedas.",
+      "placementInstructions": [
+        "Keep palms facing each other vertically at heart level.",
+        "Join the tips of all four fingers (index, middle, ring, little) of each hand against the other.",
+        "Fold both thumbs gently inward toward the palms."
+      ]
+    },
+    {
+      "id": "purva_08_panchamukham",
+      "number": 8,
+      "group": "purva",
+      "nameDevanagari": "पञ्चमुखम्",
+      "nameIast": "Pañcamukham",
+      "mantraPhraseDevanagari": "पञ्चमुखं तथा",
+      "mantraPhraseIast": "Pañcamukhaṃ tathā",
+      "meaning": "Five-Faced (Shiva)",
+      "gestureType": "five_fingers",
+      "symbolism": "Aligns the five elements (Pancha Bhutas) and five Pranas.",
+      "placementInstructions": [
+        "Bring all five fingertips (thumb through little finger) of the right hand to touch the matching fingertips of the left.",
+        "Keep a hollow dome inside between both palms.",
+        "Hold softly upright facing your chest."
+      ]
+    },
+    {
+      "id": "purva_09_shanmukham",
+      "number": 9,
+      "group": "purva",
+      "nameDevanagari": "षण्मुखम्",
+      "nameIast": "Ṣaṇmukham",
+      "mantraPhraseDevanagari": "षण्मुखः",
+      "mantraPhraseIast": "Ṣaṇmukhaḥ",
+      "meaning": "Six-Faced (Skanda)",
+      "gestureType": "six_crown",
+      "symbolism": "Awakens the six spiritual centers (Shat-Chakras).",
+      "placementInstructions": [
+        "Maintain the five-finger arch from Panchamukham.",
+        "Slightly release both little fingers so they point lightly downward while thumbs, index, middle, and ring tips remain joined.",
+        "Lift elbows gently outward."
+      ]
+    },
+    {
+      "id": "purva_10_adhomukham",
+      "number": 10,
+      "group": "purva",
+      "nameDevanagari": "अधोमुखम्",
+      "nameIast": "Adhomukham",
+      "mantraPhraseDevanagari": "अधोमुखं चैव",
+      "mantraPhraseIast": "Adhomukhaṃ caiva",
+      "meaning": "Downward-Facing",
+      "gestureType": "downward",
+      "symbolism": "Grounds excess energy humbly into Bhumi Devi (Mother Earth).",
+      "placementInstructions": [
+        "Turn both palms downward facing the floor with wrists touching or nearly touching.",
+        "Curl fingers downward in parallel so the fingertips point toward the earth.",
+        "Keep shoulders relaxed and breath steady."
+      ]
+    },
+    {
+      "id": "purva_11_vyapakanjalikam",
+      "number": 11,
+      "group": "purva",
+      "nameDevanagari": "व्यापकाञ्जलिकम्",
+      "nameIast": "Vyāpakāñjalikam",
+      "mantraPhraseDevanagari": "व्यापकाञ्जलिकं तथा",
+      "mantraPhraseIast": "Vyāpakāñjalikaṃ tathā",
+      "meaning": "All-Pervading Offering",
+      "gestureType": "anjali",
+      "symbolism": "Offers the entire being and senses to the all-pervading Savitr.",
+      "placementInstructions": [
+        "Join both hands side-by-side in a wide open Anjali facing upward.",
+        "Sweep both palms outward and upward in a graceful arc around the face and chest.",
+        "Finish gently near the heart center."
+      ]
+    },
+    {
+      "id": "purva_12_shakatam",
+      "number": 12,
+      "group": "purva",
+      "nameDevanagari": "शकटम्",
+      "nameIast": "Śakaṭam",
+      "mantraPhraseDevanagari": "शकटम्",
+      "mantraPhraseIast": "Śakaṭam",
+      "meaning": "Chariot / Cart",
+      "gestureType": "chariot",
+      "symbolism": "Carries the mind steadily on the chariot of dharma.",
+      "placementInstructions": [
+        "Make loose fists with both hands with palms facing upward.",
+        "Extend both thumbs and both index fingers straight outward.",
+        "Touch the knuckles of the middle, ring, and little fingers of both hands side by side."
+      ]
+    },
+    {
+      "id": "purva_13_yamapasham",
+      "number": 13,
+      "group": "purva",
+      "nameDevanagari": "यमपाशम्",
+      "nameIast": "Yamapāśam",
+      "mantraPhraseDevanagari": "यमपाशं च",
+      "mantraPhraseIast": "Yamapāśaṃ ca",
+      "meaning": "Noose of Restraint (Yama)",
+      "gestureType": "linked_chain",
+      "symbolism": "Symbolizes self-discipline and freedom from attachment.",
+      "placementInstructions": [
+        "Bend both index fingers into hooks and interlock them tightly together.",
+        "Curl middle, ring, and little fingers softly inward into each palm.",
+        "Touch the thumb tips onto the middle-finger nails of each hand."
+      ]
+    },
+    {
+      "id": "purva_14_grathitam",
+      "number": 14,
+      "group": "purva",
+      "nameDevanagari": "ग्रथितम्",
+      "nameIast": "Grathitam",
+      "mantraPhraseDevanagari": "ग्रथितम्",
+      "mantraPhraseIast": "Grathitam",
+      "meaning": "Interwoven / Knotted",
+      "gestureType": "interlocked",
+      "symbolism": "Binds the scattered thoughts of the mind into one-pointed Japa.",
+      "placementInstructions": [
+        "Interlace all fingers of both hands inward (or outward facing the chest).",
+        "Cross both thumbs gently over each other.",
+        "Hold loosely at heart height without straining."
+      ]
+    },
+    {
+      "id": "purva_15_sammukhonmukham",
+      "number": 15,
+      "group": "purva",
+      "nameDevanagari": "सम्मुखोन्मुखम्",
+      "nameIast": "Sammukhonmukham",
+      "mantraPhraseDevanagari": "सम्मुखोन्मुखम्",
+      "mantraPhraseIast": "Sammukhonmukham",
+      "meaning": "Directly Facing Each Other",
+      "gestureType": "facing_palms",
+      "symbolism": "Reflects harmony between the individual soul (Jivatman) and the Divine (Paramatman).",
+      "placementInstructions": [
+        "Raise both hands to eye/chest level with palms facing directly toward each other.",
+        "Keep fingers extended, straight, and close together.",
+        "Hold symmetrically parallel like two mirrors facing each other."
+      ]
+    },
+    {
+      "id": "purva_16_pralambam",
+      "number": 16,
+      "group": "purva",
+      "nameDevanagari": "प्रलम्बम्",
+      "nameIast": "Pralambam",
+      "mantraPhraseDevanagari": "प्रलम्बम्",
+      "mantraPhraseIast": "Pralambam",
+      "meaning": "Hanging / Suspended",
+      "gestureType": "hanging",
+      "symbolism": "Cultivates surrender and effortless release.",
+      "placementInstructions": [
+        "Hold both forearms loosely downward in front of the waist.",
+        "Let the palms hang parallel facing inward with fingers extended straight down.",
+        "Keep wrists soft and shoulders dropped."
+      ]
+    },
+    {
+      "id": "purva_17_mushtikam",
+      "number": 17,
+      "group": "purva",
+      "nameDevanagari": "मुष्टिकम्",
+      "nameIast": "Muṣṭikam",
+      "mantraPhraseDevanagari": "मुष्टिकं चैव",
+      "mantraPhraseIast": "Muṣṭikaṃ caiva",
+      "meaning": "Firm Fist",
+      "gestureType": "fist",
+      "symbolism": "Gathers spiritual resolve (Sankalpa Shakti) inside the hands.",
+      "placementInstructions": [
+        "Close all four fingers of each hand into gentle fists.",
+        "Rest both thumbs vertically upward beside the index fingers.",
+        "Bring the inner edges of both fists lightly together near the solar plexus."
+      ]
+    },
+    {
+      "id": "purva_18_matsyam",
+      "number": 18,
+      "group": "purva",
+      "nameDevanagari": "मत्स्यम्",
+      "nameIast": "Matsyam",
+      "mantraPhraseDevanagari": "मत्स्यः",
+      "mantraPhraseIast": "Matsyaḥ",
+      "meaning": "Fish (Matsya Avatara)",
+      "gestureType": "fish",
+      "symbolism": "Honors Matsya who safeguarded the Vedas in the cosmic waters.",
+      "placementInstructions": [
+        "Place the right palm flat over the back of the left hand, both palms facing downward.",
+        "Extend both thumbs outward to the sides like fins.",
+        "Gently wave the thumbs back and forth like a swimming fish."
+      ]
+    },
+    {
+      "id": "purva_19_kurmam",
+      "number": 19,
+      "group": "purva",
+      "nameDevanagari": "कूर्मम्",
+      "nameIast": "Kūrmam",
+      "mantraPhraseDevanagari": "कूर्मः",
+      "mantraPhraseIast": "Kūrmaḥ",
+      "meaning": "Tortoise (Kurma Avatara)",
+      "gestureType": "turtle",
+      "symbolism": "Withdraws the five senses inward like a tortoise into its shell (Pratyahara).",
+      "placementInstructions": [
+        "Cross the right thumb under the left palm and hold palms facing downward.",
+        "Interlock the little, ring, and middle fingers gently beneath the palms.",
+        "Rest the palms like a calm rounded tortoise shell."
+      ]
+    },
+    {
+      "id": "purva_20_varahakam",
+      "number": 20,
+      "group": "purva",
+      "nameDevanagari": "वराहकम्",
+      "nameIast": "Varāhakam",
+      "mantraPhraseDevanagari": "वराहकम्",
+      "mantraPhraseIast": "Varāhakam",
+      "meaning": "Boar (Varaha Avatara)",
+      "gestureType": "boar",
+      "symbolism": "Symbolizes uplifting wisdom and steadiness on Earth.",
+      "placementInstructions": [
+        "Turn the left palm upward and right palm downward.",
+        "Interlock the fingers of both hands loosely.",
+        "Touch the tip of the right thumb to the left index knuckle and point the left thumb slightly upward."
+      ]
+    },
+    {
+      "id": "purva_21_simhakrantam",
+      "number": 21,
+      "group": "purva",
+      "nameDevanagari": "सिंहाक्रान्तम्",
+      "nameIast": "Siṃhākrāntam",
+      "mantraPhraseDevanagari": "सिंहाक्रान्तम्",
+      "mantraPhraseIast": "Siṃhākrāntam",
+      "meaning": "Lion's Might / Stride",
+      "gestureType": "lion",
+      "symbolism": "Evokes fearless spiritual strength (Narasimha courage).",
+      "placementInstructions": [
+        "Hold both hands open near the ears/shoulders, palms facing forward.",
+        "Slightly curve all five fingers like dignified lion paws.",
+        "Keep spine upright and gaze steady."
+      ]
+    },
+    {
+      "id": "purva_22_mahakrantam",
+      "number": 22,
+      "group": "purva",
+      "nameDevanagari": "महाक्रान्तम्",
+      "nameIast": "Mahākrāntam",
+      "mantraPhraseDevanagari": "महाक्रान्तम्",
+      "mantraPhraseIast": "Mahākrāntam",
+      "meaning": "Great Cosmic Stride",
+      "gestureType": "great_stride",
+      "symbolism": "Recalls Trivikrama encompassing all three worlds.",
+      "placementInstructions": [
+        "Raise both hands slightly higher near the shoulders with palms open outward.",
+        "Spread the fingers wide and gently press thumbs outward.",
+        "Hold with composed openness."
+      ]
+    },
+    {
+      "id": "purva_23_mudgaram",
+      "number": 23,
+      "group": "purva",
+      "nameDevanagari": "मुद्गरम्",
+      "nameIast": "Mudgaram",
+      "mantraPhraseDevanagari": "मुद्गरम्",
+      "mantraPhraseIast": "Mudgaram",
+      "meaning": "Mace / Mallet",
+      "gestureType": "mace",
+      "symbolism": "Strikes away inner inertia, doubt, and distraction.",
+      "placementInstructions": [
+        "Form a firm right fist with the thumb wrapped over the fingers.",
+        "Wrap the open left palm gently around the wrist/base of the right fist.",
+        "Hold upright in front of the chest like a ceremonial mace."
+      ]
+    },
+    {
+      "id": "purva_24_pallavam",
+      "number": 24,
+      "group": "purva",
+      "nameDevanagari": "पल्लवम्",
+      "nameIast": "Pallavam",
+      "mantraPhraseDevanagari": "पल्लवं तथा",
+      "mantraPhraseIast": "Pallavaṃ tathā",
+      "meaning": "Tender Sprout / Leaf",
+      "gestureType": "sprout",
+      "symbolism": "Marks fresh readiness to begin Gayatri Mahamantra Japa.",
+      "placementInstructions": [
+        "Hold both hands at chest level with palms facing outward or slightly upward.",
+        "Fan the fingers gracefully like tender young leaves.",
+        "Join both thumbs loosely near the center and breathe deeply before beginning Japa."
+      ]
+    },
+    {
+      "id": "uttara_01_surabhi",
+      "number": 1,
+      "group": "uttara",
+      "nameDevanagari": "सुरभिः",
+      "nameIast": "Surabhiḥ",
+      "mantraPhraseDevanagari": "सुरभिः",
+      "mantraPhraseIast": "Surabhiḥ",
+      "meaning": "Kamadhenu (Wish-Fulfilling Cow)",
+      "gestureType": "surabhi",
+      "symbolism": "Nourishes pure wishes and gratitude after completing Japa.",
+      "placementInstructions": [
+        "Hold hands in front of your heart, palms facing each other.",
+        "Touch the right little finger tip to the left ring finger tip, and left little finger tip to the right ring finger tip.",
+        "Touch the right index finger tip to the left middle finger tip, and left index finger tip to the right middle finger tip."
+      ]
+    },
+    {
+      "id": "uttara_02_jnana",
+      "number": 2,
+      "group": "uttara",
+      "nameDevanagari": "ज्ञानमुद्रा",
+      "nameIast": "Jñāna Mudrā",
+      "mantraPhraseDevanagari": "ज्ञान",
+      "mantraPhraseIast": "Jñāna",
+      "meaning": "Seal of Wisdom",
+      "gestureType": "jnana",
+      "symbolism": "Unites the individual self (index) with the Supreme (thumb).",
+      "placementInstructions": [
+        "Lightly join the tip of the index finger and the tip of the thumb on both hands to form circles.",
+        "Keep middle, ring, and little fingers extended straight and relaxed.",
+        "Hold near chest height facing outward or resting on the knees."
+      ]
+    },
+    {
+      "id": "uttara_03_chakra",
+      "number": 3,
+      "group": "uttara",
+      "nameDevanagari": "चक्रमुद्रा",
+      "nameIast": "Cakra Mudrā",
+      "mantraPhraseDevanagari": "चक्रे च",
+      "mantraPhraseIast": "Cakre ca",
+      "meaning": "Sacred Discus (Sudarshana)",
+      "gestureType": "chakra",
+      "symbolism": "Invokes protective clarity and righteous motion.",
+      "placementInstructions": [
+        "Hold the right palm facing forward and left palm facing toward your chest.",
+        "Cross wrists lightly so both palms overlap at right angles.",
+        "Spread all fingers straight outward like spokes of a sacred wheel."
+      ]
+    },
+    {
+      "id": "uttara_04_yoni",
+      "number": 4,
+      "group": "uttara",
+      "nameDevanagari": "योनिमुद्रा",
+      "nameIast": "Yoni Mudrā",
+      "mantraPhraseDevanagari": "योनिः",
+      "mantraPhraseIast": "Yoniḥ",
+      "meaning": "Primordial Source",
+      "gestureType": "yoni",
+      "symbolism": "Honors the sacred origin of creation (Shakti / Gayatri).",
+      "placementInstructions": [
+        "Join both thumb tips pointing upward and both index fingertips pointing downward to form a diamond/triangle.",
+        "Interlock the middle, ring, and little fingers softly inward behind the triangle.",
+        "Hold calmly at the heart center."
+      ]
+    },
+    {
+      "id": "uttara_05_kurma",
+      "number": 5,
+      "group": "uttara",
+      "nameDevanagari": "कूर्ममुद्रा",
+      "nameIast": "Kūrma Mudrā",
+      "mantraPhraseDevanagari": "कूर्मोऽथ",
+      "mantraPhraseIast": "Kūrmo'tha",
+      "meaning": "Sacred Tortoise",
+      "gestureType": "turtle",
+      "symbolism": "Seals the serenity of Japa deep inside the heart.",
+      "placementInstructions": [
+        "Place the palms together facing downward with fingers lightly curved inward.",
+        "Tuck the right thumb beneath the left index edge and fold middle/ring/little fingers softly under.",
+        "Hold horizontally at chest height."
+      ]
+    },
+    {
+      "id": "uttara_06_pankaja",
+      "number": 6,
+      "group": "uttara",
+      "nameDevanagari": "पङ्कजमुद्रा",
+      "nameIast": "Paṅkajam",
+      "meaning": "Blooming Lotus",
+      "mantraPhraseDevanagari": "पङ्कजम्",
+      "mantraPhraseIast": "Paṅkajam",
+      "gestureType": "lotus",
+      "symbolism": "Represents unstained purity blooming from devotion.",
+      "placementInstructions": [
+        "Bring the heels of both palms, both thumbs, and both little fingers together.",
+        "Fan the index, middle, and ring fingers open like petals of a blooming lotus.",
+        "Hold gently upward before the heart."
+      ]
+    },
+    {
+      "id": "uttara_07_linga",
+      "number": 7,
+      "group": "uttara",
+      "nameDevanagari": "लिङ्गमुद्रा",
+      "nameIast": "Liṅgam",
+      "mantraPhraseDevanagari": "लिङ्गम्",
+      "mantraPhraseIast": "Liṅgam",
+      "meaning": "Column of Inner Fire / Shiva",
+      "gestureType": "linga",
+      "symbolism": "Unites stillness and radiant spiritual energy.",
+      "placementInstructions": [
+        "Interlock all fingers of both hands softly inward.",
+        "Keep the left thumb pointing straight upright.",
+        "Encircle the base of the left thumb gently with the right thumb and right index finger."
+      ]
+    },
+    {
+      "id": "uttara_08_niryanam",
+      "number": 8,
+      "group": "uttara",
+      "nameDevanagari": "निर्याणमुद्रा",
+      "nameIast": "Niryāṇa Mudrā",
+      "mantraPhraseDevanagari": "निर्याण मुद्रा",
+      "mantraPhraseIast": "Niryāṇa Mudrā",
+      "meaning": "Concluding Release / Liberation",
+      "gestureType": "niryana",
+      "symbolism": "Concludes the post-Japa Mudras, offering all merit to the Supreme.",
+      "placementInstructions": [
+        "Place the back of both hands together with fingers extended downward toward the heart/navel.",
+        "Slowly turn both palms outward and upward releasing tension gracefully.",
+        "Pause for one quiet breath before proceeding to Shrautachamanam."
+      ]
+    }
+  ]
+}

@@ -57,6 +57,15 @@ class UserProfileStore(private val context: Context) {
             amoledTrueBlack = prefs[KEY_AMOLED_TRUE_BLACK] ?: false,
             swaraColorCodingEnabled = prefs[KEY_SWARA_COLOR_CODING] ?: true,
             scriptMode = ScriptMode.fromKey(prefs[KEY_SCRIPT_MODE]),
+            preferredLanguageCode = prefs[KEY_PREFERRED_LANG] ?: if (ScriptMode.fromKey(prefs[KEY_SCRIPT_MODE]) == ScriptMode.IAST) "en_iast" else "sa",
+            showBilingualSideBySide = prefs[KEY_SHOW_BILINGUAL] ?: true,
+            yagnopavitaThreadMode = prefs[KEY_YAGNOPAVITA_MODE] ?: "grihastha",
+            practicedMudraIds = prefs[KEY_PRACTICED_MUDRAS]
+                ?.split(',')
+                ?.map { it.trim() }
+                ?.filter { it.isNotEmpty() }
+                ?.toSet()
+                ?: emptySet(),
             locationMode = LocationMode.fromKey(prefs[KEY_LOCATION_MODE]),
             selectedCityId = prefs[KEY_CITY_ID] ?: CityKshetraDirectory.DEFAULT_CITY_ID,
             readerFontSizeSp = prefs[KEY_READER_FONT_SIZE] ?: 20f,
@@ -109,6 +118,10 @@ class UserProfileStore(private val context: Context) {
             prefs[KEY_AMOLED_TRUE_BLACK] = profile.amoledTrueBlack
             prefs[KEY_SWARA_COLOR_CODING] = profile.swaraColorCodingEnabled
             prefs[KEY_SCRIPT_MODE] = profile.scriptMode.key
+            prefs[KEY_PREFERRED_LANG] = profile.preferredLanguageCode
+            prefs[KEY_SHOW_BILINGUAL] = profile.showBilingualSideBySide
+            prefs[KEY_YAGNOPAVITA_MODE] = profile.yagnopavitaThreadMode
+            prefs[KEY_PRACTICED_MUDRAS] = profile.practicedMudraIds.joinToString(",")
             prefs[KEY_LOCATION_MODE] = profile.locationMode.key
             prefs[KEY_CITY_ID] = profile.selectedCityId
             prefs[KEY_READER_FONT_SIZE] = profile.readerFontSizeSp
@@ -146,6 +159,25 @@ class UserProfileStore(private val context: Context) {
 
     suspend fun updateSwaraColorCoding(enabled: Boolean) {
         context.userProfileDataStore.edit { it[KEY_SWARA_COLOR_CODING] = enabled }
+    }
+
+    suspend fun updatePreferredLanguage(languageCode: String) {
+        context.userProfileDataStore.edit {
+            it[KEY_PREFERRED_LANG] = languageCode
+            it[KEY_SCRIPT_MODE] = if (languageCode == "en_iast") ScriptMode.IAST.key else ScriptMode.DEVANAGARI.key
+        }
+    }
+
+    suspend fun updateShowBilingualSideBySide(enabled: Boolean) {
+        context.userProfileDataStore.edit { it[KEY_SHOW_BILINGUAL] = enabled }
+    }
+
+    suspend fun updateYagnopavitaThreadMode(mode: String) {
+        context.userProfileDataStore.edit { it[KEY_YAGNOPAVITA_MODE] = mode }
+    }
+
+    suspend fun updatePracticedMudras(ids: Set<String>) {
+        context.userProfileDataStore.edit { it[KEY_PRACTICED_MUDRAS] = ids.joinToString(",") }
     }
 
     suspend fun updateLocationPreference(mode: LocationMode, cityId: String) {
@@ -227,6 +259,10 @@ class UserProfileStore(private val context: Context) {
         private val KEY_AMOLED_TRUE_BLACK = booleanPreferencesKey("amoled_true_black")
         private val KEY_SWARA_COLOR_CODING = booleanPreferencesKey("swara_color_coding")
         private val KEY_SCRIPT_MODE = stringPreferencesKey("script_mode")
+        private val KEY_PREFERRED_LANG = stringPreferencesKey("preferred_language_code")
+        private val KEY_SHOW_BILINGUAL = booleanPreferencesKey("show_bilingual_side_by_side")
+        private val KEY_YAGNOPAVITA_MODE = stringPreferencesKey("yagnopavita_thread_mode")
+        private val KEY_PRACTICED_MUDRAS = stringPreferencesKey("practiced_mudra_ids")
         private val KEY_LOCATION_MODE = stringPreferencesKey("location_mode")
         private val KEY_CITY_ID = stringPreferencesKey("city_id")
         private val KEY_READER_FONT_SIZE = floatPreferencesKey("reader_font_size")

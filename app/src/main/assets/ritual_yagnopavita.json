@@ -1,0 +1,208 @@
+{
+  "id": "yagnopavita",
+  "titleDevanagari": "यज्ञोपवीत धारण विधिः",
+  "titleIast": "Yajñopavīta Dhāraṇa Vidhiḥ",
+  "tradition": "Krishna Yajurveda · Taittirīya (Āpastamba Sūtra)",
+  "subtitle": "Complete 12-step Sacred Thread Ceremony, 16 Upacharas & Significance",
+  "defaultDirection": "East",
+  "steps": [
+    {
+      "number": 1,
+      "id": "yagno_ganapati_dhyanam",
+      "chipLabel": "1. Ganapati",
+      "titleDevanagari": "गणपति ध्यानम्",
+      "titleIast": "Gaṇapati Dhyānam",
+      "actionBadges": ["Sit facing East", "Lightly tap temples 5×"],
+      "mantraDevanagari": "शुक्लाम्बरधरं विष्णुं शशिवर्णं चतुर्भुजम् ।\nप्रसन्नवदनं ध्यायेत् सर्वविघ्नोपशान्तये ॥\nवक्रतुण्ड महाकाय सूर्यकोटिसमप्रभ ।\nनिर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा ॥",
+      "mantraIast": "Śuklāmbaradharaṃ viṣṇuṃ śaśivarṇaṃ caturbhujam |\nPrasannavadanaṃ dhyāyet sarvavighnopaśāntaye ||\nVakratuṇḍa mahākāya sūryakoṭisamaprabha |\nNirvighnaṃ kuru me deva sarvakāryeṣu sarvadā ||",
+      "instruction": "Sit quietly facing East with the new sacred thread(s) placed cleanly on a copper/brass plate smeared lightly with turmeric and kumkum. Invoke Lord Maha Ganapati for an obstacle-free rite."
+    },
+    {
+      "number": 2,
+      "id": "yagno_sharira_shuddhi",
+      "chipLabel": "2. Shuddhi",
+      "titleDevanagari": "शरीर शुद्धिः",
+      "titleIast": "Śarīra Śuddhiḥ",
+      "actionBadges": ["Sprinkle water on head"],
+      "mantraDevanagari": "ॐ अपवित्रः पवित्रो वा सर्वावस्थां गतोऽपि वा ।\nयः स्मरेत् पुण्डरीकाक्षं स बाह्याभ्यन्तरः शुचिः ॥\nपुण्डरीकाक्ष पुण्डरीकाक्ष पुण्डरीकाक्षाय नमः ॥",
+      "mantraIast": "Oṃ apavitraḥ pavitro vā sarvāvasthāṃ gato'pi vā |\nYaḥ smaret puṇḍarīkākṣaṃ sa bāhyābhyantaraḥ śuciḥ ||\nPuṇḍarīkākṣa puṇḍarīkākṣa puṇḍarīkākṣāya namaḥ ||",
+      "instruction": "Sprinkle pure water with the right ring finger onto your head and around the seat, remembering Sri Pundarikaksha for inner and outer purity."
+    },
+    {
+      "number": 3,
+      "id": "yagno_achamanam",
+      "chipLabel": "3. Achamanam",
+      "titleDevanagari": "आचमनम् एवं स्मृत्याचमनम्",
+      "titleIast": "Ācamanam & Smṛtyācamanam",
+      "actionBadges": ["Sip 3×", "Wash hands"],
+      "mantraDevanagari": "ॐ अच्युताय नमः । ॐ अनन्ताय नमः । ॐ गोविन्दाय नमः ॥\nकेशव नारायण माधव गोविन्द विष्णो मधुसूदन त्रिविक्रम वामन श्रीधर हृषीकेश पद्मनाभ दामोदर सङ्कर्षण वासुदेव प्रद्युम्न अनिरुद्ध पुरुषोत्तम अधोक्षज नारसिंह अच्युत जनार्दन उपेन्द्र हरये श्रीकृष्णाय नमः ॥",
+      "mantraIast": "Oṃ Acyutāya namaḥ | Oṃ Anantāya namaḥ | Oṃ Govindāya namaḥ ||\nKeśava Nārāyaṇa Mādhava Govinda Viṣṇo Madhusūdana Trivikrama Vāmana Śrīdhara Hṛṣīkeśa Padmanābha Dāmodara Saṅkarṣaṇa Vāsudeva Pradyumna Aniruddha Puruṣottama Adhokṣaja Nārasiṃha Acyuta Janārdana Upendra Haraye Śrīkṛṣṇāya namaḥ ||",
+      "touchCues": [
+        {"id": "ya_1", "nameDevanagari": "अच्युताय नमः", "nameIast": "Acyutāya namaḥ", "action": "Sip water 1st time from base of thumb"},
+        {"id": "ya_2", "nameDevanagari": "अनन्ताय नमः", "nameIast": "Anantāya namaḥ", "action": "Sip water 2nd time from base of thumb"},
+        {"id": "ya_3", "nameDevanagari": "गोविन्दाय नमः", "nameIast": "Govindāya namaḥ", "action": "Sip water 3rd time & wash palms"},
+        {"id": "ya_4", "nameDevanagari": "केशव · नारायण", "nameIast": "Keśava · Nārāyaṇa", "action": "Touch right & left cheeks with thumb"},
+        {"id": "ya_5", "nameDevanagari": "माधव · गोविन्द", "nameIast": "Mādhava · Govinda", "action": "Touch right & left eyes with ring finger"},
+        {"id": "ya_6", "nameDevanagari": "विष्णो · मधुसूदन", "nameIast": "Viṣṇo · Madhusūdana", "action": "Touch right & left nostrils with index finger"},
+        {"id": "ya_7", "nameDevanagari": "त्रिविक्रम · वामन", "nameIast": "Trivikrama · Vāmana", "action": "Touch right & left ears with little finger"},
+        {"id": "ya_8", "nameDevanagari": "श्रीधर · हृषीकेश", "nameIast": "Śrīdhara · Hṛṣīkeśa", "action": "Touch right & left shoulders with middle finger"},
+        {"id": "ya_9", "nameDevanagari": "पद्मनाभ · दामोदर", "nameIast": "Padmanābha · Dāmodara", "action": "Touch navel & crown of head with palm"}
+      ],
+      "instruction": "Perform standard Achamanam thrice followed by Smrityachamanam touching the prescribed bodily points cleanly."
+    },
+    {
+      "number": 4,
+      "id": "yagno_bhutochatanam",
+      "chipLabel": "4. Bhutochatanam",
+      "titleDevanagari": "भूतोच्चाटनम्",
+      "titleIast": "Bhūtocchāṭanam",
+      "actionBadges": ["Strike left heel 3×", "Clap 3×"],
+      "mantraDevanagari": "उत्तिष्ठन्तु भूतपिशाचा ये ते भूमिभारकाः ।\nएतेषामविरोधेन ब्रह्मकर्म समारभे ॥",
+      "mantraIast": "Uttiṣṭhantu bhūtapiśācā ye te bhūmibhārakāḥ |\nEteṣāmavirodhena brahmakarma samārabhe ||",
+      "instruction": "Tap the left heel firmly on the ground three times and clap gently, clearing the ritual space of disturbing energies."
+    },
+    {
+      "number": 5,
+      "id": "yagno_pranayamam",
+      "chipLabel": "5. Pranayamam",
+      "titleDevanagari": "प्राणायामः",
+      "titleIast": "Prāṇāyāmaḥ",
+      "actionBadges": ["Hold nostrils (Nasika Mudra)", "Repeat 3×"],
+      "mantraDevanagari": "ॐ भूः ॐ भुवः ॐ सुवः ॐ महः ॐ जनः ॐ तपः ॐ सत्यम् ।\nॐ तत्स॑वि॒तुर्वरे᳚ण्यं॒ भर्गो॑ दे॒वस्य॑ धीमहि ।\nधियो॒ यो नः॑ प्रचो॒दया᳚त् ॥\nॐ आपो॒ ज्योति॒ रसो॒ऽमृतं॒ ब्रह्म॒ भूर्भुवः॒ सुव॒रोम् ॥",
+      "mantraIast": "Oṃ bhūḥ oṃ bhuvaḥ oṃ suvaḥ oṃ mahaḥ oṃ janaḥ oṃ tapaḥ oṃ satyam |\nOṃ tatsaviturvareṇyaṃ bhargo devasya dhīmahi | dhiyo yo naḥ pracodayāt ||\nOṃ āpo jyoti raso'mṛtaṃ brahma bhūrbhuvaḥ suvarom ||",
+      "counterTargetOptions": [3],
+      "defaultCounterTarget": 3,
+      "counterLabel": "Prāṇāyāma cycles",
+      "hasSwaraMarks": true,
+      "instruction": "Inhale slowly through the left nostril, hold steadily while mentally chanting the complete Vyahritis, Gayatri, and Shirah mantra, then exhale gently through the right nostril."
+    },
+    {
+      "number": 6,
+      "id": "yagno_sankalpa",
+      "chipLabel": "6. Sankalpa",
+      "titleDevanagari": "यज्ञोपवीत धारण सङ्कल्पः",
+      "titleIast": "Yajñopavīta Dhāraṇa Saṅkalpaḥ",
+      "actionBadges": ["Hold akshata & water", "Right palm on left thigh"],
+      "mantraDevanagari": "{{SANKALPA_YAGNOPAVITA}}",
+      "mantraIast": "{{SANKALPA_YAGNOPAVITA_IAST}}",
+      "instruction": "Hold a pinch of uncooked rice (akshata) and a drop of water in the right palm, rest it over the left palm on the right thigh, and recite your auto-filled Sankalpa. Release the water into the plate at the end."
+    },
+    {
+      "number": 7,
+      "id": "yagno_ganapati_puja",
+      "chipLabel": "7. Ganapati Puja",
+      "titleDevanagari": "हरिद्रा गणपति पूजा",
+      "titleIast": "Haridrā Gaṇapati Pūjā",
+      "actionBadges": ["Offer turmeric & flowers", "Ring bell"],
+      "mantraDevanagari": "ॐ ग॒णानां᳚ त्वा ग॒णप॑तिं हवामहे क॒विं क॑वी॒नामु॑प॒मश्र॑वस्तमम् ।\nज्ये॒ष्ठ॒राजं॒ ब्रह्म॑णां ब्रह्मणस्पत॒ आ नः॑ शृ॒ण्वन्नू॒तिभिः॑ सीद॒ साद॑नम् ॥\nॐ श्री महागणपतये नमः । ध्यायामि, आवाहयामि, गन्धपुष्पाक्षतान् समर्पयामि, धूपं दीपं नैवेद्यं समर्पयामि, कर्पूर नीराजनं दर्शयामि ॥",
+      "mantraIast": "Oṃ gaṇānāṃ tvā gaṇapatiṃ havāmahe kaviṃ kavīnām upamaśravastamam |\nJyeṣṭharājaṃ brahmaṇāṃ brahmaṇaspata ā naḥ śṛṇvannūtibhiḥ sīda sādanam ||\nOṃ Śrī Mahāgaṇapataye namaḥ | Dhyāyāmi, āvāhayāmi, gandhapuṣpākṣatān samarpayāmi, dhūpaṃ dīpaṃ naivedyaṃ samarpayāmi, karpūra nīrājanaṃ darśayāmi ||",
+      "hasSwaraMarks": true,
+      "instruction": "Offer turmeric, kumkum, flowers, and a small piece of jaggery/fruit to a small turmeric cone representing Sri Mahaganapati."
+    },
+    {
+      "number": 8,
+      "id": "yagno_shodashopachara",
+      "chipLabel": "8. 16 Upacharas",
+      "titleDevanagari": "षोडशोपचार यज्ञोपवीत पूजा",
+      "titleIast": "Ṣoḍaśopacāra Yajñopavīta Pūjā",
+      "actionBadges": ["Interactive 16-item checklist"],
+      "mantraDevanagari": "ॐ नूतन यज्ञोपवीताय नमः — सर्वोपचारान् समर्पयामि ॥",
+      "mantraIast": "Oṃ nūtana yajñopavītāya namaḥ — sarvopacārān samarpayāmi ||",
+      "checklist": [
+        {"id": "up_01", "titleDevanagari": "१. ध्यानम्", "titleIast": "1. Dhyānam", "detail": "Meditate on the nine sacred deities (Omkara, Agni, Naga, Soma, Pitri, Prajapati, Vayu, Surya, Vishvedevas) residing in the 9 strands."},
+        {"id": "up_02", "titleDevanagari": "२. आवाहनम्", "titleIast": "2. Āvāhanam", "detail": "Invoke the presiding deities respectfully into the new Yagnopavita."},
+        {"id": "up_03", "titleDevanagari": "३. आसनम्", "titleIast": "3. Āsanam", "detail": "Offer akshata / a clean flower as a sacred seat."},
+        {"id": "up_04", "titleDevanagari": "४. पाद्यम्", "titleIast": "4. Pādyam", "detail": "Sprinkle a drop of pure water toward the base."},
+        {"id": "up_05", "titleDevanagari": "५. अर्घ्यम्", "titleIast": "5. Arghyam", "detail": "Offer a spoonful of pure water with reverence."},
+        {"id": "up_06", "titleDevanagari": "६. आचमनीयम्", "titleIast": "6. Ācamanīyam", "detail": "Offer a drop of water for sipping."},
+        {"id": "up_07", "titleDevanagari": "७. स्नानम्", "titleIast": "7. Snānam", "detail": "Sprinkle pure water lightly across the threads."},
+        {"id": "up_08", "titleDevanagari": "८. वस्त्रम्", "titleIast": "8. Vastram", "detail": "Offer akshata symbolizing sacred attire."},
+        {"id": "up_09", "titleDevanagari": "९. उपवीतम्", "titleIast": "9. Upavītam", "detail": "Offer akshata honoring the sacred knot (Brahmagranthi)."},
+        {"id": "up_10", "titleDevanagari": "१०. गन्धः", "titleIast": "10. Gandhaḥ", "detail": "Apply sandalwood paste and turmeric along the threads and knot."},
+        {"id": "up_11", "titleDevanagari": "११. पुष्पम्", "titleIast": "11. Puṣpam", "detail": "Offer fresh flowers or tulsi leaves upon the plate."},
+        {"id": "up_12", "titleDevanagari": "१२. धूपम्", "titleIast": "12. Dhūpam", "detail": "Wave gentle incense fragrance clockwise 3 times."},
+        {"id": "up_13", "titleDevanagari": "१३. दीपम्", "titleIast": "13. Dīpam", "detail": "Show the lit ghee/oil lamp clockwise 3 times."},
+        {"id": "up_14", "titleDevanagari": "१४. नैवेद्यम्", "titleIast": "14. Naivedyam", "detail": "Offer fruit, jaggery, or clean drinking water."},
+        {"id": "up_15", "titleDevanagari": "१५. ताम्बूलम् एवं कर्पूर नीराजनम्", "titleIast": "15. Tāmbūlam & Karpūra Nīrājanam", "detail": "Wave camphor flame clockwise while offering gratitude."},
+        {"id": "up_16", "titleDevanagari": "१६. मन्त्रपुष्पम् एवं प्रदक्षिण नमस्कारः", "titleIast": "16. Mantrapuṣpam & Namaskāraḥ", "detail": "Offer final flowers with palms joined in reverence."}
+      ],
+      "instruction": "Check off each of the 16 traditional Upacharas as you consecrate the new sacred thread(s) on the puja plate."
+    },
+    {
+      "number": 9,
+      "id": "yagno_surya_darshanam",
+      "chipLabel": "9. Surya Darshan",
+      "titleDevanagari": "सूर्यनारायण दर्शनम्",
+      "titleIast": "Sūryanārāyaṇa Darśanam",
+      "actionBadges": ["Lift thread toward Sun", "Face East"],
+      "mantraDevanagari": "उदु॒ त्यं जा॒तवे॑दसं दे॒वं वह॑न्ति के॒तवः॑ ।\nदृ॒शे विश्वा॑य॒ सूर्य॑म् ॥\nआ कृ॒ष्णेन॒ रज॑सा॒ वर्तमानो निवे॒शय॑न्न॒मृतं॒ मर्त्यं॑ च ।\nहिरण्यये॑न सवि॒ता रथे॒ना दे॒वो या॑ति॒ भुव॑ना वि॒पश्यन् ॥",
+      "mantraIast": "Udu tyaṃ jātavedasaṃ devaṃ vahanti ketavaḥ |\nDṛśe viśvāya sūryam ||\nĀ kṛṣṇena rajasā vartamāno niveśayann amṛtaṃ martyaṃ ca |\nHiraṇyayena savitā rathenā devo yāti bhuvanā vipaśyan ||",
+      "hasSwaraMarks": true,
+      "instruction": "Hold the consecrated new Yagnopavita respectfully between both hands facing the East (or toward the morning light) and invoke Lord Suryanarayana to infuse it with brilliance (Tejas)."
+    },
+    {
+      "number": 10,
+      "id": "yagno_dharana",
+      "chipLabel": "10. Dharana",
+      "titleDevanagari": "यज्ञोपवीत धारणम्",
+      "titleIast": "Yajñopavīta Dhāraṇam",
+      "actionBadges": ["Left shoulder, under right arm", "Brahmachari / Grihastha"],
+      "hasThreadModeToggle": true,
+      "mantraDevanagari": "प्रथम यज्ञोपवीत धारणम् —\nॐ यज्ञो॑पवी॒तं प॑र॒मं पवि॑त्रं प्र॒जाप॑ते॒र्यत्स॑ह॒जं पु॒रस्ता᳚त् ।\nआयु॑ष्यम॒ग्र्यं प्रति॑मुञ्च शु॒भ्रं यज्ञो॑पवी॒तं बल॑मस्तु॒ तेजः॑ ॥ १ ॥\n\nद्वितीय यज्ञोपवीत धारणम् (गृहस्थः) —\nॐ यज्ञो॑पवी॒तं प॑र॒मं पवि॑त्रं प्र॒जाप॑ते॒र्यत्स॑ह॒जं पु॒रस्ता᳚त् ।\nआयु॑ष्यम॒ग्र्यं प्रति॑मुञ्च शु॒भ्रं यज्ञो॑पवी॒तं बल॑मस्तु॒ तेजः॑ ॥ २ ॥\n\nतृतीय यज्ञोपवीत धारणम् (उत्तरीय अर्थम् — गृहस्थः) —\nॐ यज्ञो॑पवी॒तं प॑र॒मं पवि॑त्रं प्र॒जाप॑ते॒र्यत्स॑ह॒जं पु॒रस्ता᳚त् ।\nआयु॑ष्यम॒ग्र्यं प्रति॑मुञ्च शु॒भ्रं यज्ञो॑पवी॒तं बल॑मस्तु॒ तेजः॑ ॥ ३ ॥",
+      "mantraIast": "Prathama Yajñopavīta Dhāraṇam —\nOṃ yajñopavītaṃ paramaṃ pavitraṃ prajāpater yat sahajaṃ purastāt |\nĀyuṣyam agryaṃ pratimuñca śubhraṃ yajñopavītaṃ balam astu tejaḥ || 1 ||\n\nDvitīya Yajñopavīta Dhāraṇam (Gṛhastha) —\nOṃ yajñopavītaṃ paramaṃ pavitraṃ prajāpater yat sahajaṃ purastāt |\nĀyuṣyam agryaṃ pratimuñca śubhraṃ yajñopavītaṃ balam astu tejaḥ || 2 ||\n\nTṛtīya Yajñopavīta Dhāraṇam (Uttariya / Upper Cloth — Gṛhastha) —\nOṃ yajñopavītaṃ paramaṃ pavitraṃ prajāpater yat sahajaṃ purastāt |\nĀyuṣyam agryaṃ pratimuñca śubhraṃ yajñopavītaṃ balam astu tejaḥ || 3 ||",
+      "alternateBrahmachariDevanagari": "ब्रह्मचारी धारणम् (एकं यज्ञोपवीतम्) —\nॐ यज्ञो॑पवी॒तं प॑र॒मं पवि॑त्रं प्र॒जाप॑ते॒र्यत्स॑ह॒जं पु॒रस्ता᳚त् ।\nआयु॑ष्यम॒ग्र्यं प्रति॑मुञ्च शु॒भ्रं यज्ञो॑पवी॒तं बल॑मस्तु॒ तेजः॑ ॥\n(एकं यज्ञोपवीतं धारयित्वा आचमनं कुर्यात् ॥)",
+      "alternateBrahmachariIast": "Brahmacārī Dhāraṇam (Single Sacred Thread) —\nOṃ yajñopavītaṃ paramaṃ pavitraṃ prajāpater yat sahajaṃ purastāt |\nĀyuṣyam agryaṃ pratimuñca śubhraṃ yajñopavītaṃ balam astu tejaḥ ||\n(Wear one sacred thread over the left shoulder and perform Ācamanam.)",
+      "hasSwaraMarks": true,
+      "instruction": "Hold the thread with the Brahmagranthi (knot) facing upward in the right palm near the left shoulder. Put it on over the left shoulder and beneath the right arm (upavita position). Toggle Brahmachari (1 thread) vs Grihastha (2 + 1 threads) above."
+    },
+    {
+      "number": 11,
+      "id": "yagno_japa",
+      "chipLabel": "11. Gayatri Japa",
+      "titleDevanagari": "श्रौताचमनम् एवं गायत्री महामन्त्र जपः",
+      "titleIast": "Śrautācamanam & Gāyatrī Japaḥ",
+      "actionBadges": ["Achamanam", "Repeat 10 / 28 / 108×"],
+      "mantraDevanagari": "ॐ भूर्भुवः॒ सुवः॑ ।\nतत्स॑वि॒तुर्वरे᳚ण्यं॒ भर्गो॑ दे॒वस्य॑ धीमहि ।\nधियो॒ यो नः॑ प्रचो॒दया᳚त् ॥",
+      "mantraIast": "Oṃ bhūrbhuvaḥ suvaḥ |\nTatsaviturvareṇyaṃ bhargo devasya dhīmahi |\nDhiyo yo naḥ pracodayāt ||",
+      "counterTargetOptions": [10, 28, 108],
+      "defaultCounterTarget": 10,
+      "counterLabel": "Gāyatrī Mahāmantra Japa",
+      "hasSwaraMarks": true,
+      "instruction": "Sip water once (Shrautachamanam), then chant Gayatri Mahamantra at least 10 times (or 28 / 108) while holding the new sacred thread near the heart."
+    },
+    {
+      "number": 12,
+      "id": "yagno_visarjana",
+      "chipLabel": "12. Visarjana",
+      "titleDevanagari": "जीर्णोपवीत विसर्जनम् एवं अपराध क्षमापणम्",
+      "titleIast": "Jīrṇopavīta Visarjanam & Aparādha Kṣamāpaṇam",
+      "actionBadges": ["Remove old thread downward", "Sip water"],
+      "mantraDevanagari": "जीर्णोपवीत विसर्जनम् —\nउपवीतं छिन्नतन्तुं जीर्णं कश्मलदूषितम् ।\nविसृजामि पुनश्चापि वर्चो दीर्घायुरस्तु मे ॥\n(आचमनं कुर्यात् ॥)\n\nअपराध क्षमापणम् —\nमन्त्रहीनं क्रियाहीनं भक्तिहीनं सुरेश्वर ।\nयत्पूजितं मया देव परिपूर्णं तदस्तु मे ॥\nकायेन वाचा मनसेन्द्रियैर्वा बुद्ध्यात्मना वा प्रकृतेः स्वभावात् ।\nकरोमि यद्यत् सकलं परस्मै नारायणायेति समर्पयामि ॥\nॐ तत्सत् श्रीकृष्णार्पणमस्तु ॥",
+      "mantraIast": "Jīrṇopavīta Visarjanam —\nUpavītaṃ chinnatantuṃ jīrṇaṃ kaśmaladūṣitam |\nVisṛjāmi punaścāpi varco dīrghāyurastu me ||\n(Perform Ācamanam.)\n\nAparādha Kṣamāpaṇam —\nMantrahīnaṃ kriyāhīnaṃ bhaktihīnaṃ sureśvara |\nYatpūjitaṃ mayā deva paripūrṇaṃ tadastu me ||\nKāyena vācā manasendriyairvā buddhyātmanā vā prakṛteḥ svabhāvāt |\nKaromi yadyat sakalaṃ parasmai Nārāyaṇāyeti samarpayāmi ||\nOṃ tatsat Śrī Kṛṣṇārpaṇamastu ||",
+      "instruction": "Only after putting on the new thread(s) and finishing Japa, slide the old worn thread downward over the feet/waist (never upward over the head). Place it respectfully beneath a sacred tree or in flowing water. Conclude with Aparadha Kshamapana and one final Achamanam."
+    }
+  ],
+  "significance": [
+    {
+      "id": "sig_meaning",
+      "titleDevanagari": "यज्ञोपवीतस्य तत्त्वम्",
+      "titleIast": "Understanding the Sacred Yajñopavīta",
+      "bodyDevanagari": "यज्ञोपवीतं नाम ब्रह्मसूत्रम्। त्रयः तन्तवः सत्व-रजस्-तमो गुणान्, त्रिवेदान्, त्रिकाल सन्ध्यां च सूचयन्ति। ब्रह्मग्रन्थिः परब्रह्मणि ऐक्यस्य प्रतीकः अस्ति।",
+      "bodyIast": "Yajñopavīta (also called Janeu, Jandhyam, or Poonal) literally means 'consecrated for selfless sacrifice and higher duty.' Each sacred thread consists of three strands twisted together and tied into a single sacred knot—the Brahmagranthi. The three strands signify the three Gunas (Sattva, Rajas, Tamas), the three sacred debts (Deva Rina, Rishi Rina, Pitri Rina), the three primary Vedas (Rig, Yajus, Sama), the three syllables of Omkara (A-U-M), and the three daily Sandhya periods (Pratah, Madhyahnika, Sayam).\n\nThe nine fine fibers across three strands invoke nine presiding deities: Omkara, Agni, Naga, Soma, Pitris, Prajapati, Vayu, Surya, and the Vishvedevas. It is worn from the left shoulder under the right arm (Upavita) for all auspicious rites, resting gently over the heart as a continuous reminder of discipline, truthfulness, and compassion."
+    },
+    {
+      "id": "sig_story",
+      "titleDevanagari": "विप्र-राज संवादः",
+      "titleIast": "The Story of the Brahmin & the King",
+      "bodyDevanagari": "यदा राजा अपृच्छत् — 'एकं सूत्रं धारयन् त्वं कथं नित्यं स्मरसि?' तदा विप्रः अवदत् — 'इदं सूत्रं न केवलं वस्त्रम्, किन्तु ऋषीणां ज्ञानस्य, कर्तव्यस्य, आत्मसंयमस्य च नित्यस्मारकम् अस्ति।'",
+      "bodyIast": "Once a curious king observed a humble Vedic scholar carefully replacing his worn cotton thread on Shravana Purnima. The king asked, 'You spend time consecrating these three simple cotton threads with Vedic mantras—why do they carry more honor than a royal silk robe?'\n\nThe scholar smiled softly and replied, 'Your Majesty, a royal robe covers the outer body and signals wealth to the world, yet fades with time. These three quiet strands bind the mind to three lifelong responsibilities: gratitude toward the cosmic forces (Deva Rina), lifelong study and humility toward teachers (Rishi Rina), and devotion toward parents and lineage (Pitri Rina). Whenever I touch the Brahmagranthi upon my chest, I ask myself whether my thoughts, words, and actions remain worthy of those three promises.'\n\nDeeply moved, the king bowed and realized that the strength of the Yagnopavita lies not in the cotton itself, but in the steady inner integrity it reminds the wearer to live by every day."
+    },
+    {
+      "id": "sig_upakarma",
+      "titleDevanagari": "श्रावण पूर्णिमा · उपाकर्म महत्वम्",
+      "titleIast": "Śrāvaṇa Pūrṇimā & Upākarma Significance",
+      "bodyDevanagari": "श्रावण मासस्य पूर्णिमायां (उपाकर्मणि) वेदाध्ययनस्य आरम्भः, जीर्ण यज्ञोपवीतस्य परिवर्तनं, गायत्री जपसङ्कल्पः च क्रियते।",
+      "bodyIast": "Upakarma (commonly observed on Shravana Purnima—Avani Avittam / Jandhyala Purnima) literally means 'beginning'—the auspicious annual renewal of Vedic study (Svadhyaya). On this day, practitioners renew their sacred threads after Sankalpa, offer Rishitarpanam to the ancient seers who preserved the Vedas, and on the following day (Gayatri Japam / Pratipad) dedicate time to collective Gayatri Mahamantra recitation.\n\nOutside of Upakarma, the sacred thread should also be renewed whenever a strand breaks, becomes worn or soiled, after family birth or bereavement periods (Ashaucha), or before major auspicious Samskaras."
+    }
+  ]
+}

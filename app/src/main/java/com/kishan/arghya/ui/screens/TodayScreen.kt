@@ -79,26 +79,35 @@ import com.kishan.arghya.data.model.SankalpaResult
 import com.kishan.arghya.data.model.ScriptMode
 import com.kishan.arghya.data.model.TimeWindow
 import com.kishan.arghya.data.model.WindowStatus
+import com.kishan.arghya.domain.IndicLanguage
 import com.kishan.arghya.ui.components.FamilyProfileSwitcherSheet
+import com.kishan.arghya.ui.components.LanguageChip
 import com.kishan.arghya.ui.components.PaperCard
 import com.kishan.arghya.ui.components.ScriptTogglePill
 import com.kishan.arghya.ui.components.SolarArcCanvas
 import com.kishan.arghya.ui.theme.DevanagariSerifFont
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 
 @Composable
 fun TodayScreen(
     panchang: PanchangInfo,
     sankalpa: SankalpaResult,
     scriptMode: ScriptMode,
+    preferredLanguage: IndicLanguage,
     activeProfileName: String,
     familyProfiles: List<FamilyProfileEntity>,
     activeFamilyProfileId: Long,
     onSwitchFamilyProfile: (FamilyProfileEntity) -> Unit,
     onManageProfiles: () -> Unit,
     onSelectScript: (ScriptMode) -> Unit,
+    onOpenLanguagePicker: () -> Unit,
     onSelectSandhyaPeriod: (SandhyaPeriod) -> Unit,
     onOpenCityPicker: () -> Unit,
     onOpenFullSankalpa: () -> Unit,
+    onOpenPratahSandhya: () -> Unit,
+    onOpenSayamSandhya: () -> Unit,
+    onOpenMudraGuide: () -> Unit,
     onOpenYagnopavita: () -> Unit,
     onShowMessage: (String) -> Unit,
     modifier: Modifier = Modifier
@@ -130,9 +139,11 @@ fun TodayScreen(
             TodayHeader(
                 panchang = panchang,
                 scriptMode = scriptMode,
+                preferredLanguage = preferredLanguage,
                 activeProfileName = activeProfileName,
                 onOpenProfileSwitcher = { showProfileSheet = true },
-                onOpenCityPicker = onOpenCityPicker
+                onOpenCityPicker = onOpenCityPicker,
+                onOpenLanguagePicker = onOpenLanguagePicker
             )
 
             // 2. Trikala Sandhya Hero Card with serene Solar Arc & countdown
@@ -141,7 +152,9 @@ fun TodayScreen(
                 selectedPeriod = sankalpa.period,
                 scriptMode = scriptMode,
                 nowEpochMillis = nowMillis,
-                onSelectPeriod = onSelectSandhyaPeriod
+                onSelectPeriod = onSelectSandhyaPeriod,
+                onOpenPratahSandhya = onOpenPratahSandhya,
+                onOpenSayamSandhya = onOpenSayamSandhya
             )
 
             // 3. 1-Tap Daily Sankalpa Card
@@ -185,7 +198,12 @@ fun TodayScreen(
                 onToggleExpand = { panchangExpanded = !panchangExpanded }
             )
 
-            // 7. Compact Guided Yagnopavita Dharana quick-access card
+            // 7. Compact Guided Yagnopavita Dharana & Mudra Guide quick-access cards
+            MudraGuideQuickCard(
+                scriptMode = scriptMode,
+                onOpenMudraGuide = onOpenMudraGuide
+            )
+
             YagnopavitaQuickCard(
                 isUpakarmaDay = panchang.isShravanaPurnima,
                 scriptMode = scriptMode,
@@ -210,9 +228,11 @@ fun TodayScreen(
 private fun TodayHeader(
     panchang: PanchangInfo,
     scriptMode: ScriptMode,
+    preferredLanguage: IndicLanguage,
     activeProfileName: String,
     onOpenProfileSwitcher: () -> Unit,
-    onOpenCityPicker: () -> Unit
+    onOpenCityPicker: () -> Unit,
+    onOpenLanguagePicker: () -> Unit
 ) {
     val cleanDisplay = activeProfileName.trim().ifBlank { "Devotee" }
     val avatarInitial = cleanDisplay.firstOrNull()?.uppercaseChar()?.toString() ?: "D"
@@ -302,6 +322,11 @@ private fun TodayHeader(
                     )
                 }
             }
+
+            LanguageChip(
+                selectedLanguage = preferredLanguage,
+                onClick = onOpenLanguagePicker
+            )
         }
 
         // Calm Tithi / Nakshatra / Date strip
@@ -334,9 +359,12 @@ private fun TrikalaSandhyaHeroCard(
     selectedPeriod: SandhyaPeriod,
     scriptMode: ScriptMode,
     nowEpochMillis: Long,
-    onSelectPeriod: (SandhyaPeriod) -> Unit
+    onSelectPeriod: (SandhyaPeriod) -> Unit,
+    onOpenPratahSandhya: () -> Unit,
+    onOpenSayamSandhya: () -> Unit
 ) {
     val heroWindow = panchang.highlightedWindow
+    val isEvening = heroWindow.period == SandhyaPeriod.SAYAM || nowEpochMillis >= panchang.solarNoonEpochMillis + 3 * 3_600_000L
 
     Surface(
         modifier = Modifier
@@ -460,6 +488,70 @@ private fun TrikalaSandhyaHeroCard(
                         scriptMode = scriptMode,
                         onClick = { onSelectPeriod(window.period) }
                     )
+                }
+            }
+
+            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+
+            // 1-Tap Launch for Pratah or Sayam Sandhya (auto-highlighted by time of day)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                if (!isEvening) {
+                    Button(
+                        onClick = onOpenPratahSandhya,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        ),
+                        shape = MaterialTheme.shapes.medium,
+                        modifier = Modifier
+                            .weight(1.3f)
+                            .heightIn(min = 48.dp)
+                            .testTag("today_start_pratah_button")
+                    ) {
+                        Text("Start Prātaḥ (20)", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    OutlinedButton(
+                        onClick = onOpenSayamSandhya,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                        shape = MaterialTheme.shapes.medium,
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp)
+                            .testTag("today_start_sayam_button")
+                    ) {
+                        Text("Sāyaṃ", maxLines = 1)
+                    }
+                } else {
+                    OutlinedButton(
+                        onClick = onOpenPratahSandhya,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                        shape = MaterialTheme.shapes.medium,
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp)
+                            .testTag("today_start_pratah_button")
+                    ) {
+                        Text("Prātaḥ", maxLines = 1)
+                    }
+                    Button(
+                        onClick = onOpenSayamSandhya,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        ),
+                        shape = MaterialTheme.shapes.medium,
+                        modifier = Modifier
+                            .weight(1.3f)
+                            .heightIn(min = 48.dp)
+                            .testTag("today_start_sayam_button")
+                    ) {
+                        Text("Start Sāyaṃ (20)", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                 }
             }
         }
@@ -1042,6 +1134,64 @@ private fun ExpandablePanchangCard(
                         HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MudraGuideQuickCard(
+    scriptMode: ScriptMode,
+    onOpenMudraGuide: () -> Unit
+) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+            .clickable(onClick = onOpenMudraGuide)
+            .testTag("today_mudra_guide_card"),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 64.dp)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = if (scriptMode == ScriptMode.DEVANAGARI) {
+                        "गायत्री मुद्राः · 24 + 8 Mudrās"
+                    } else {
+                        "Gāyatrī Mudrās · 24 Pūrva + 8 Uttara"
+                    },
+                    style = MaterialTheme.typography.titleSmall.copy(fontFamily = DevanagariSerifFont),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = "Interactive hand-posture guide, shlokas & practice tracker",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
+            ) {
+                Text(
+                    text = "Open",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                )
             }
         }
     }

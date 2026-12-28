@@ -148,6 +148,10 @@ object BackupManager {
             put("amoledTrueBlack", profile.amoledTrueBlack)
             put("swaraColorCodingEnabled", profile.swaraColorCodingEnabled)
             put("scriptMode", profile.scriptMode.key)
+            put("preferredLanguageCode", profile.preferredLanguageCode)
+            put("showBilingualSideBySide", profile.showBilingualSideBySide)
+            put("yagnopavitaThreadMode", profile.yagnopavitaThreadMode)
+            put("practicedMudraIds", JSONArray(profile.practicedMudraIds.toList()))
             put("locationMode", profile.locationMode.key)
             put("selectedCityId", profile.selectedCityId)
             put("readerFontSizeSp", profile.readerFontSizeSp.toDouble())
@@ -264,6 +268,17 @@ object BackupManager {
             amoledTrueBlack = p.optBoolean("amoledTrueBlack", false),
             swaraColorCodingEnabled = p.optBoolean("swaraColorCodingEnabled", true),
             scriptMode = ScriptMode.fromKey(p.optString("scriptMode", ScriptMode.DEVANAGARI.key)),
+            preferredLanguageCode = p.optString("preferredLanguageCode", if (p.optString("scriptMode") == "iast") "en_iast" else "sa"),
+            showBilingualSideBySide = p.optBoolean("showBilingualSideBySide", true),
+            yagnopavitaThreadMode = p.optString("yagnopavitaThreadMode", "grihastha"),
+            practicedMudraIds = buildSet {
+                val arr = p.optJSONArray("practicedMudraIds")
+                if (arr != null) {
+                    for (i in 0 until arr.length()) {
+                        arr.optString(i).trim().takeIf { it.isNotEmpty() }?.let(::add)
+                    }
+                }
+            },
             locationMode = LocationMode.fromKey(p.optString("locationMode", LocationMode.MANUAL.key)),
             selectedCityId = p.optString("selectedCityId", CityKshetraDirectory.DEFAULT_CITY_ID),
             readerFontSizeSp = p.optDouble("readerFontSizeSp", 20.0).toFloat().coerceIn(14f, 34f),

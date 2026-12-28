@@ -80,6 +80,9 @@ fun SlokasScreen(
     onSelectFilter: (SlokaFilter) -> Unit,
     onToggleFavorite: (String) -> Unit,
     onOpenSloka: (String) -> Unit,
+    onOpenPratahSandhya: () -> Unit,
+    onOpenSayamSandhya: () -> Unit,
+    onOpenMudraGuide: () -> Unit,
     onOpenYagnopavita: () -> Unit,
     onAddCustomSloka: (
         titleDev: String,
@@ -254,6 +257,119 @@ fun SlokasScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     if (searchQuery.isBlank()) {
+                        item(key = "sandhya_featured_banner") {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Surface(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .clip(MaterialTheme.shapes.large)
+                                            .clickable(onClick = onOpenPratahSandhya)
+                                            .testTag("slokas_pratah_card"),
+                                        shape = MaterialTheme.shapes.large,
+                                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.52f),
+                                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f))
+                                    ) {
+                                        Column(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .heightIn(min = 64.dp)
+                                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                                        ) {
+                                            Text(
+                                                text = if (scriptMode == ScriptMode.DEVANAGARI) "प्रातः सन्ध्या" else "Prātaḥ Sandhyā",
+                                                style = MaterialTheme.typography.titleSmall.copy(fontFamily = DevanagariSerifFont),
+                                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                            Text(
+                                                text = "20 steps · East · Swara",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
+                                    Surface(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .clip(MaterialTheme.shapes.large)
+                                            .clickable(onClick = onOpenSayamSandhya)
+                                            .testTag("slokas_sayam_card"),
+                                        shape = MaterialTheme.shapes.large,
+                                        color = MaterialTheme.colorScheme.surface,
+                                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                                    ) {
+                                        Column(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .heightIn(min = 64.dp)
+                                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                                        ) {
+                                            Text(
+                                                text = if (scriptMode == ScriptMode.DEVANAGARI) "सायं सन्ध्या" else "Sāyaṃ Sandhyā",
+                                                style = MaterialTheme.typography.titleSmall.copy(fontFamily = DevanagariSerifFont),
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                            Text(
+                                                text = "20 steps · West · Varuṇa",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
+                                }
+                                Surface(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(MaterialTheme.shapes.large)
+                                        .clickable(onClick = onOpenMudraGuide)
+                                        .testTag("slokas_mudra_guide_card"),
+                                    shape = MaterialTheme.shapes.large,
+                                    color = MaterialTheme.colorScheme.surface,
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .heightIn(min = 58.dp)
+                                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = if (scriptMode == ScriptMode.DEVANAGARI) {
+                                                    "गायत्री मुद्राः · 24 + 8 Mudrās"
+                                                } else {
+                                                    "Gāyatrī Mudrās · 24 Pūrva + 8 Uttara"
+                                                },
+                                                style = MaterialTheme.typography.titleSmall.copy(fontFamily = DevanagariSerifFont),
+                                                color = MaterialTheme.colorScheme.onSurface
+                                            )
+                                            Text(
+                                                text = "Hand-posture illustrations, verbatim ślokas & practice tracker",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        Text(
+                                            text = "Guide",
+                                            style = MaterialTheme.typography.labelLarge,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                }
+                            }
+                        }
                         item(key = "yagnopavita_featured_banner") {
                             Surface(
                                 modifier = Modifier
@@ -276,15 +392,15 @@ fun SlokasScreen(
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
                                             text = if (scriptMode == ScriptMode.DEVANAGARI) {
-                                                "यज्ञोपवीत धारणम् · Guided Ritual"
+                                                "यज्ञोपवीत धारणम् · 12-Step Vidhi"
                                             } else {
-                                                "Yajñopavīta Dhāraṇam · Guided Ritual"
+                                                "Yajñopavīta Dhāraṇam · 12-Step Vidhi"
                                             },
                                             style = MaterialTheme.typography.titleSmall.copy(fontFamily = DevanagariSerifFont),
                                             color = MaterialTheme.colorScheme.onPrimaryContainer
                                         )
                                         Text(
-                                            text = "देवनागरी / తెలుగు / IAST · Sankalpa & Gayatri Japa Counter",
+                                            text = "16 Upachāras · Thread toggle · Story & Significance · 22 languages",
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )

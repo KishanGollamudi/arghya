@@ -58,14 +58,18 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kishan.arghya.alarm.SandhyaAlarmScheduler
 import com.kishan.arghya.data.model.LocationMode
+import com.kishan.arghya.data.model.UserProfile
+import com.kishan.arghya.domain.IndicLanguage
 import com.kishan.arghya.ui.components.CityPickerSheet
+import com.kishan.arghya.ui.components.LanguagePickerSheet
+import com.kishan.arghya.ui.screens.MudraGuideScreen
 import com.kishan.arghya.ui.screens.OnboardingScreen
 import com.kishan.arghya.ui.screens.ProfileScreen
+import com.kishan.arghya.ui.screens.RitualRunnerScreen
 import com.kishan.arghya.ui.screens.SlokaReaderScreen
 import com.kishan.arghya.ui.screens.SlokasScreen
 import com.kishan.arghya.ui.screens.TodayScreen
 import com.kishan.arghya.ui.screens.YagnopavitaScreen
-import com.kishan.arghya.data.model.UserProfile
 import com.kishan.arghya.ui.theme.ArghyaTheme
 import com.kishan.arghya.ui.viewmodel.ArghyaViewModel
 import com.kishan.arghya.ui.viewmodel.MainTab
@@ -100,9 +104,16 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
     val slokaFilter by viewModel.slokaFilter.collectAsStateWithLifecycle()
     val activeSloka by viewModel.activeSloka.collectAsStateWithLifecycle()
     val lineageCatalog by viewModel.lineageCatalog.collectAsStateWithLifecycle()
-    val yagnopavitaMantras by viewModel.yagnopavitaMantras.collectAsStateWithLifecycle()
+    val pratahRitual by viewModel.pratahRitual.collectAsStateWithLifecycle()
+    val sayamRitual by viewModel.sayamRitual.collectAsStateWithLifecycle()
+    val yagnopavitaRitual by viewModel.yagnopavitaRitual.collectAsStateWithLifecycle()
+    val mudraCatalog by viewModel.mudraCatalog.collectAsStateWithLifecycle()
+    val preferredLanguage = remember(profile.preferredLanguageCode) {
+        IndicLanguage.fromCode(profile.preferredLanguageCode)
+    }
 
     var showCityPicker by remember { mutableStateOf(false) }
+    var showLanguagePicker by remember { mutableStateOf(false) }
     var pendingNotificationProfile by remember { mutableStateOf<UserProfile?>(null) }
     var pendingTestNotification by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -307,16 +318,83 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
 
             ReaderTarget.Yagnopavita -> {
                 YagnopavitaScreen(
+                    ritual = yagnopavitaRitual,
                     profile = profile,
                     panchang = panchang,
-                    mantras = yagnopavitaMantras,
-                    initialScriptMode = profile.scriptMode,
-                    initialFontSizeSp = profile.readerFontSizeSp,
+                    preferredLanguage = preferredLanguage,
+                    showBilingualSideBySide = profile.showBilingualSideBySide,
+                    swaraColorCodingEnabled = profile.swaraColorCodingEnabled,
+                    threadMode = profile.yagnopavitaThreadMode,
+                    onThreadModeChange = viewModel::setYagnopavitaThreadMode,
+                    onSelectLanguage = viewModel::setPreferredLanguage,
+                    onToggleBilingual = viewModel::setShowBilingualSideBySide,
+                    onToggleSwara = viewModel::setSwaraColorCoding,
                     onBack = viewModel::closeReader,
                     onComplete = {
                         viewModel.closeReader()
                         showToastMessage("Yagnopavita Dharana completed · Śubham Bhavatu")
                     }
+                )
+            }
+
+            ReaderTarget.PratahSandhya -> {
+                RitualRunnerScreen(
+                    ritual = pratahRitual,
+                    mudraCatalog = mudraCatalog,
+                    profile = profile,
+                    panchang = panchang,
+                    preferredLanguage = preferredLanguage,
+                    showBilingualSideBySide = profile.showBilingualSideBySide,
+                    swaraColorCodingEnabled = profile.swaraColorCodingEnabled,
+                    practicedMudraIds = profile.practicedMudraIds,
+                    onSelectLanguage = viewModel::setPreferredLanguage,
+                    onToggleBilingual = viewModel::setShowBilingualSideBySide,
+                    onToggleSwara = viewModel::setSwaraColorCoding,
+                    onOpenMudraGuide = viewModel::openMudraGuide,
+                    onToggleMudraPracticed = viewModel::toggleMudraPracticed,
+                    onBack = viewModel::closeReader,
+                    onComplete = {
+                        viewModel.closeReader()
+                        showToastMessage("Prātaḥ Sandhyā Vandanam completed · Śubham Bhavatu")
+                    }
+                )
+            }
+
+            ReaderTarget.SayamSandhya -> {
+                RitualRunnerScreen(
+                    ritual = sayamRitual,
+                    mudraCatalog = mudraCatalog,
+                    profile = profile,
+                    panchang = panchang,
+                    preferredLanguage = preferredLanguage,
+                    showBilingualSideBySide = profile.showBilingualSideBySide,
+                    swaraColorCodingEnabled = profile.swaraColorCodingEnabled,
+                    practicedMudraIds = profile.practicedMudraIds,
+                    onSelectLanguage = viewModel::setPreferredLanguage,
+                    onToggleBilingual = viewModel::setShowBilingualSideBySide,
+                    onToggleSwara = viewModel::setSwaraColorCoding,
+                    onOpenMudraGuide = viewModel::openMudraGuide,
+                    onToggleMudraPracticed = viewModel::toggleMudraPracticed,
+                    onBack = viewModel::closeReader,
+                    onComplete = {
+                        viewModel.closeReader()
+                        showToastMessage("Sāyaṃ Sandhyā Vandanam completed · Śubham Bhavatu")
+                    }
+                )
+            }
+
+            is ReaderTarget.MudraGuide -> {
+                MudraGuideScreen(
+                    catalog = mudraCatalog,
+                    initialGroup = target.initialGroup,
+                    practicedIds = profile.practicedMudraIds,
+                    preferredLanguage = preferredLanguage,
+                    showBilingualSideBySide = profile.showBilingualSideBySide,
+                    onSelectLanguage = viewModel::setPreferredLanguage,
+                    onToggleBilingual = viewModel::setShowBilingualSideBySide,
+                    onTogglePracticed = viewModel::toggleMudraPracticed,
+                    onResetGroupProgress = viewModel::resetMudraGroupProgress,
+                    onBack = viewModel::closeReader
                 )
             }
 
@@ -356,6 +434,7 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
                                         panchang = panchang,
                                         sankalpa = sankalpa,
                                         scriptMode = profile.scriptMode,
+                                        preferredLanguage = preferredLanguage,
                                         activeProfileName = profile.fullNameIast.ifBlank { profile.nameDevanagari },
                                         familyProfiles = familyProfiles,
                                         activeFamilyProfileId = profile.activeFamilyProfileId,
@@ -365,9 +444,13 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
                                         },
                                         onManageProfiles = { viewModel.selectTab(MainTab.PROFILE) },
                                         onSelectScript = viewModel::setScriptMode,
+                                        onOpenLanguagePicker = { showLanguagePicker = true },
                                         onSelectSandhyaPeriod = viewModel::selectSandhyaPeriod,
                                         onOpenCityPicker = { showCityPicker = true },
                                         onOpenFullSankalpa = viewModel::openFullSankalpaReader,
+                                        onOpenPratahSandhya = viewModel::openPratahSandhya,
+                                        onOpenSayamSandhya = viewModel::openSayamSandhya,
+                                        onOpenMudraGuide = { viewModel.openMudraGuide() },
                                         onOpenYagnopavita = viewModel::openYagnopavitaGuide,
                                         onShowMessage = showToastMessage
                                     )
@@ -381,6 +464,9 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
                                         onSelectFilter = viewModel::setSlokaFilter,
                                         onToggleFavorite = viewModel::toggleSlokaFavorite,
                                         onOpenSloka = viewModel::openSlokaReader,
+                                        onOpenPratahSandhya = viewModel::openPratahSandhya,
+                                        onOpenSayamSandhya = viewModel::openSayamSandhya,
+                                        onOpenMudraGuide = { viewModel.openMudraGuide() },
                                         onOpenYagnopavita = viewModel::openYagnopavitaGuide,
                                         onAddCustomSloka = { titleDev, titleIast, category, deity, contentDev, contentIast ->
                                             viewModel.addCustomSloka(
@@ -416,6 +502,8 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
                                         onThemeChange = viewModel::setThemeMode,
                                         onAmoledChange = viewModel::setAmoledTrueBlack,
                                         onScriptChange = viewModel::setScriptMode,
+                                        onOpenLanguagePicker = { showLanguagePicker = true },
+                                        onToggleBilingual = viewModel::setShowBilingualSideBySide,
                                         onUpdateNotificationSettings = handleUpdateNotificationSettings,
                                         onSendTestNotification = handleSendTestNotification,
                                         onOpenExactAlarmSettings = openExactAlarmSettings,
@@ -442,6 +530,16 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
                 onSelectCity = { city -> viewModel.selectManualCity(city.id) },
                 onRequestGps = triggerGpsRequest,
                 onDismiss = { showCityPicker = false }
+            )
+        }
+
+        if (showLanguagePicker) {
+            LanguagePickerSheet(
+                selectedLanguage = preferredLanguage,
+                showBilingualSideBySide = profile.showBilingualSideBySide,
+                onSelectLanguage = viewModel::setPreferredLanguage,
+                onToggleBilingual = viewModel::setShowBilingualSideBySide,
+                onDismiss = { showLanguagePicker = false }
             )
         }
     }

@@ -9,7 +9,9 @@ import com.kishan.arghya.data.local.BackupManager
 import com.kishan.arghya.data.local.FamilyProfileRepository
 import com.kishan.arghya.data.local.GotraPravaraRepository
 import com.kishan.arghya.data.local.LineageCatalog
+import com.kishan.arghya.data.local.MudraCatalog
 import com.kishan.arghya.data.local.PanchangRepository
+import com.kishan.arghya.data.local.RitualRepository
 import com.kishan.arghya.data.local.SlokaDatabase
 import com.kishan.arghya.data.local.SlokaRepository
 import com.kishan.arghya.data.local.UserProfileStore
@@ -18,7 +20,10 @@ import com.kishan.arghya.data.model.CityKshetra
 import com.kishan.arghya.data.model.CityKshetraDirectory
 import com.kishan.arghya.data.model.FamilyProfileEntity
 import com.kishan.arghya.data.model.LocationMode
+import com.kishan.arghya.data.model.MudraGroup
 import com.kishan.arghya.data.model.PanchangInfo
+import com.kishan.arghya.data.model.RitualDocument
+import com.kishan.arghya.data.model.RitualKind
 import com.kishan.arghya.data.model.SandhyaPeriod
 import com.kishan.arghya.data.model.SankalpaResult
 import com.kishan.arghya.data.model.ScriptMode
@@ -62,6 +67,9 @@ sealed interface ReaderTarget {
     data class Sloka(val slug: String) : ReaderTarget
     data object FullSankalpa : ReaderTarget
     data object Yagnopavita : ReaderTarget
+    data object PratahSandhya : ReaderTarget
+    data object SayamSandhya : ReaderTarget
+    data class MudraGuide(val initialGroup: MudraGroup = MudraGroup.PURVA) : ReaderTarget
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -73,6 +81,7 @@ class ArghyaViewModel(application: Application) : AndroidViewModel(application) 
     private val familyProfileRepository = FamilyProfileRepository(slokaDatabase.familyProfileDao())
     private val lineageRepository = GotraPravaraRepository(application)
     private val panchangRepository = PanchangRepository(application)
+    private val ritualRepository = RitualRepository(application)
     private val locationHelper = LocationHelper(application)
 
     private val _isProfileLoaded = MutableStateFlow(false)
@@ -172,6 +181,18 @@ class ArghyaViewModel(application: Application) : AndroidViewModel(application) 
     private val _yagnopavitaMantras = MutableStateFlow<Map<String, YagnopavitaMantraItem>>(emptyMap())
     val yagnopavitaMantras: StateFlow<Map<String, YagnopavitaMantraItem>> = _yagnopavitaMantras.asStateFlow()
 
+    private val _pratahRitual = MutableStateFlow(RitualDocument(id = "pratah_sandhya", titleDevanagari = "प्रातः सन्ध्या वन्दनम्", titleIast = "Prātaḥ Sandhyā Vandanam", subtitle = ""))
+    val pratahRitual: StateFlow<RitualDocument> = _pratahRitual.asStateFlow()
+
+    private val _sayamRitual = MutableStateFlow(RitualDocument(id = "sayam_sandhya", titleDevanagari = "सायं सन्ध्या वन्दनम्", titleIast = "Sāyaṃ Sandhyā Vandanam", subtitle = ""))
+    val sayamRitual: StateFlow<RitualDocument> = _sayamRitual.asStateFlow()
+
+    private val _yagnopavitaRitual = MutableStateFlow(RitualDocument(id = "yagnopavita", titleDevanagari = "यज्ञोपवीत धारणम्", titleIast = "Yajñopavīta Dhāraṇam", subtitle = ""))
+    val yagnopavitaRitual: StateFlow<RitualDocument> = _yagnopavitaRitual.asStateFlow()
+
+    private val _mudraCatalog = MutableStateFlow(MudraCatalog())
+    val mudraCatalog: StateFlow<MudraCatalog> = _mudraCatalog.asStateFlow()
+
     private val _isRefreshingLocation = MutableStateFlow(false)
     val isRefreshingLocation: StateFlow<Boolean> = _isRefreshingLocation.asStateFlow()
 
@@ -184,6 +205,12 @@ class ArghyaViewModel(application: Application) : AndroidViewModel(application) 
         }
         viewModelScope.launch {
             _yagnopavitaMantras.value = loadYagnopavitaMantras()
+        }
+        viewModelScope.launch {
+            _pratahRitual.value = runCatching { ritualRepository.loadRitual(RitualKind.PRATAH_SANDHYA) }.getOrDefault(_pratahRitual.value)
+            _sayamRitual.value = runCatching { ritualRepository.loadRitual(RitualKind.SAYAM_SANDHYA) }.getOrDefault(_sayamRitual.value)
+            _yagnopavitaRitual.value = runCatching { ritualRepository.loadRitual(RitualKind.YAGNOPAVITA) }.getOrDefault(_yagnopavitaRitual.value)
+            _mudraCatalog.value = runCatching { ritualRepository.loadMudras() }.getOrDefault(MudraCatalog())
         }
         // Observe location preferences from DataStore
         viewModelScope.launch {
@@ -292,6 +319,18 @@ class ArghyaViewModel(application: Application) : AndroidViewModel(application) 
         _readerTarget.value = ReaderTarget.Yagnopavita
     }
 
+    fun openPratahSandhya() {
+        _readerTarget.value = ReaderTarget.PratahSandhya
+    }
+
+    fun openSayamSandhya() {
+        _readerTarget.value = ReaderTarget.SayamSandhya
+    }
+
+    fun openMudraGuide(group: MudraGroup = MudraGroup.PURVA) {
+        _readerTarget.value = ReaderTarget.MudraGuide(group)
+    }
+
     fun closeReader() {
         _readerTarget.value = null
     }
@@ -331,6 +370,43 @@ class ArghyaViewModel(application: Application) : AndroidViewModel(application) 
     fun setSwaraColorCoding(enabled: Boolean) {
         viewModelScope.launch {
             profileStore.updateSwaraColorCoding(enabled)
+        }
+    }
+
+    fun setPreferredLanguage(code: String) {
+        viewModelScope.launch {
+            profileStore.updatePreferredLanguage(code)
+        }
+    }
+
+    fun setShowBilingualSideBySide(enabled: Boolean) {
+        viewModelScope.launch {
+            profileStore.updateShowBilingualSideBySide(enabled)
+        }
+    }
+
+    fun setYagnopavitaThreadMode(mode: String) {
+        viewModelScope.launch {
+            profileStore.updateYagnopavitaThreadMode(mode)
+        }
+    }
+
+    fun toggleMudraPracticed(id: String) {
+        viewModelScope.launch {
+            val current = userProfile.value.practicedMudraIds
+            val updated = if (id in current) current - id else current + id
+            profileStore.updatePracticedMudras(updated)
+        }
+    }
+
+    fun resetMudraGroupProgress(group: MudraGroup) {
+        viewModelScope.launch {
+            val idsToRemove = if (group == MudraGroup.PURVA) {
+                _mudraCatalog.value.purvaMudras.map { it.id }.toSet()
+            } else {
+                _mudraCatalog.value.uttaraMudras.map { it.id }.toSet()
+            }
+            profileStore.updatePracticedMudras(userProfile.value.practicedMudraIds - idsToRemove)
         }
     }
 

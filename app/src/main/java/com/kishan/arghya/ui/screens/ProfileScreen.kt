@@ -79,11 +79,13 @@ import com.kishan.arghya.data.model.UserProfile
 import com.kishan.arghya.domain.BirthChartCalculator
 import com.kishan.arghya.domain.BirthPlaceCity
 import com.kishan.arghya.domain.DevanagariTransliterator
+import com.kishan.arghya.domain.IndicLanguage
 import com.kishan.arghya.domain.TeluguTransliterator
 import com.kishan.arghya.ui.components.CascadingVedaSelector
 import com.kishan.arghya.ui.components.InlineSankalpaPreviewCard
 import com.kishan.arghya.ui.components.JanmaBirthInputs
 import com.kishan.arghya.ui.components.JanmaInputMode
+import com.kishan.arghya.ui.components.LanguageChip
 import com.kishan.arghya.ui.components.ManuscriptEmptyIllustration
 import com.kishan.arghya.ui.components.PaperCard
 import com.kishan.arghya.ui.components.ProfileTextField
@@ -111,6 +113,8 @@ fun ProfileScreen(
     onThemeChange: (AppThemeMode) -> Unit,
     onAmoledChange: (Boolean) -> Unit,
     onScriptChange: (ScriptMode) -> Unit,
+    onOpenLanguagePicker: () -> Unit,
+    onToggleBilingual: (Boolean) -> Unit,
     onUpdateNotificationSettings: (UserProfile) -> Unit,
     onSendTestNotification: () -> Unit,
     onOpenExactAlarmSettings: () -> Unit,
@@ -465,6 +469,65 @@ fun ProfileScreen(
                     ScriptTogglePill(
                         scriptMode = profile.scriptMode,
                         onSelect = onScriptChange
+                    )
+                }
+
+                HorizontalDivider(
+                    modifier = Modifier.padding(vertical = 12.dp),
+                    color = MaterialTheme.colorScheme.outline
+                )
+                val selectedIndicLanguage = remember(profile.preferredLanguageCode) {
+                    IndicLanguage.fromCode(profile.preferredLanguageCode)
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Ritual Script & Language (22 + IAST)",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "${selectedIndicLanguage.englishName} · ${selectedIndicLanguage.scriptLabel}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    LanguageChip(
+                        selectedLanguage = selectedIndicLanguage,
+                        onClick = onOpenLanguagePicker
+                    )
+                }
+                Spacer(modifier = Modifier.height(10.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Side-by-Side English (IAST)",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "Show IAST diacritics beneath your native script in rituals",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Switch(
+                        checked = profile.showBilingualSideBySide,
+                        onCheckedChange = onToggleBilingual,
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                            checkedTrackColor = MaterialTheme.colorScheme.primary
+                        ),
+                        modifier = Modifier.testTag("profile_bilingual_switch")
                     )
                 }
             }

@@ -1,5 +1,6 @@
 package com.kishan.arghya
 
+import com.kishan.arghya.data.local.RitualRepository
 import com.kishan.arghya.data.model.AppThemeMode
 import com.kishan.arghya.data.model.CityKshetraDirectory
 import com.kishan.arghya.data.model.FamilyProfileEntity
@@ -7,6 +8,8 @@ import com.kishan.arghya.data.model.PanchangDataSource
 import com.kishan.arghya.data.model.UserProfile
 import com.kishan.arghya.domain.BirthChartCalculator
 import com.kishan.arghya.domain.DevanagariTransliterator
+import com.kishan.arghya.domain.IndicLanguage
+import com.kishan.arghya.domain.IndicScriptTransliterator
 import com.kishan.arghya.domain.PanchangEngine
 import com.kishan.arghya.domain.SankalpaGenerator
 import com.kishan.arghya.domain.TeluguTransliterator
@@ -361,6 +364,88 @@ class PanchangEngineAndSankalpaTest {
         val darkAnnotated = buildSwaraAnnotatedString(swaraText, DarkSwaraPalette)
         assertEquals(3, darkAnnotated.spanStyles.size)
         assertTrue(darkAnnotated.spanStyles.any { it.item.color == DarkSwaraPalette.svarita })
+    }
+
+    @Test
+    fun indicScriptTransliteratorSupportsEnglishAndAll22Languages() {
+        assertEquals(23, IndicLanguage.entries.size)
+        assertTrue(IndicLanguage.KASHMIRI.isRtl)
+        assertTrue(IndicLanguage.URDU.isRtl)
+        assertFalse(IndicLanguage.SANSKRIT.isRtl)
+
+        val dev = "ॐ भूर्भुवः सुवः"
+        val iast = "Oṃ bhūrbhuvaḥ suvaḥ"
+        val swaraDev = "अ\u0952ग्निमी\u0951ळे पुरो\u1CDAहितम्"
+
+        assertEquals(iast, IndicScriptTransliterator.render(dev, iast, IndicLanguage.IAST))
+        assertTrue(containsTeluguScript(IndicScriptTransliterator.render(dev, iast, IndicLanguage.TELUGU)))
+        assertTrue(IndicScriptTransliterator.render(dev, iast, IndicLanguage.KANNADA).any { it.code in 0x0C80..0x0CFF })
+        assertTrue(IndicScriptTransliterator.render(dev, iast, IndicLanguage.MALAYALAM).any { it.code in 0x0D00..0x0D7F })
+        assertTrue(IndicScriptTransliterator.render(dev, iast, IndicLanguage.TAMIL).any { it.code in 0x0B80..0x0BFF })
+        assertTrue(IndicScriptTransliterator.render(dev, iast, IndicLanguage.GUJARATI).any { it.code in 0x0A80..0x0AFF })
+        assertTrue(IndicScriptTransliterator.render(dev, iast, IndicLanguage.ODIA).any { it.code in 0x0B00..0x0B7F })
+        assertTrue(IndicScriptTransliterator.render(dev, iast, IndicLanguage.PUNJABI).any { it.code in 0x0A00..0x0A7F })
+        assertTrue(IndicScriptTransliterator.render("वरुण", "varuṇa", IndicLanguage.BENGALI).contains('ব'))
+        val assamese = IndicScriptTransliterator.render("वरुण", "varuṇa", IndicLanguage.ASSAMESE)
+        assertTrue("Expected Assamese ৱ: $assamese", assamese.contains('ৱ'))
+        assertTrue("Expected Assamese ৰ: $assamese", assamese.contains('ৰ'))
+        assertTrue(IndicScriptTransliterator.render(dev, iast, IndicLanguage.MANIPURI).any { it.code in 0xABC0..0xABFF })
+        assertTrue(IndicScriptTransliterator.render(dev, iast, IndicLanguage.SANTALI).any { it.code in 0x1C50..0x1C7F })
+        assertTrue(IndicScriptTransliterator.render(dev, iast, IndicLanguage.URDU).any { it.code in 0x0600..0x06FF })
+        assertTrue(IndicScriptTransliterator.render(dev, iast, IndicLanguage.KASHMIRI).any { it.code in 0x0600..0x06FF })
+
+        val stripped = IndicScriptTransliterator.render(swaraDev, "", IndicLanguage.HINDI, preserveVedicSwaras = false)
+        assertFalse(containsVedicSwara(stripped))
+        assertTrue(containsVedicSwara(IndicScriptTransliterator.render(swaraDev, "", IndicLanguage.SANSKRIT, preserveVedicSwaras = true)))
+    }
+
+    @Test
+    fun ritualAndMudraJsonAssetsAreCompleteWithZeroPlaceholders() {
+        val pratahText = File("src/main/assets/ritual_pratah_sandhya.json").readText(Charsets.UTF_8)
+        val sayamText = File("src/main/assets/ritual_sayam_sandhya.json").readText(Charsets.UTF_8)
+        val yagnoText = File("src/main/assets/ritual_yagnopavita.json").readText(Charsets.UTF_8)
+        val mudrasText = File("src/main/assets/mudras.json").readText(Charsets.UTF_8)
+
+        listOf(
+            "pratah" to pratahText,
+            "sayam" to sayamText,
+            "yagnopavita" to yagnoText,
+            "mudras" to mudrasText
+        ).forEach { (name, raw) ->
+            assertFalse("Placeholder '...' found in $name", raw.contains("..."))
+            assertFalse("Placeholder 'recite mantra here' found in $name", raw.contains("recite mantra here", ignoreCase = true))
+        }
+
+        // Verify structural markers & evening overrides directly
+        assertTrue("Pratah should contain 24 Keshava", pratahText.contains("केशवाय नमः") && pratahText.contains("\"k24\""))
+        assertTrue("Pratah should contain morning Surya mantrachamanam", pratahText.contains("सूर्यश्च मा"))
+        assertTrue("Pratah should contain Purva mudra group", pratahText.contains("\"purva\""))
+        assertTrue("Pratah should contain Uttara mudra group", pratahText.contains("\"uttara\""))
+        assertTrue("Sayam should contain evening Agni mantrachamanam", sayamText.contains("अग्निश्च मा"))
+        assertTrue("Sayam should contain Varunopasthanam", IndicScriptTransliterator.stripVedicSwaras(sayamText).contains("इमं मे वरुण"))
+        assertTrue("Sayam should face West", sayamText.contains("West"))
+        assertTrue("Yagnopavita should have 16 Upacharas", yagnoText.contains("up_16"))
+        assertTrue("Yagnopavita should have thread mode toggle", yagnoText.contains("hasThreadModeToggle"))
+        assertTrue("Yagnopavita should have significance sections", yagnoText.contains("sig_story"))
+        assertTrue("Mudras should have all 24 Purva + 8 Uttara", mudrasText.contains("purva_24_pallavam") && mudrasText.contains("uttara_08_niryanam"))
+
+        // Dynamic placeholder injection test
+        val hyderabad = CityKshetraDirectory.findById("hyderabad")
+        val info = PanchangEngine.compute(hyderabad)
+        val profile = UserProfile(
+            nameDevanagari = "अर्जुन",
+            nameIast = "Arjuna",
+            gotraDevanagari = "कण्वस गोत्रः",
+            gotraIast = "Kaṇvasa Gotraḥ",
+            pravaraDevanagari = "आङ्गिरस, आजमीढ, काण्व त्रयार्षेय प्रवरान्वित",
+            pravaraIast = "Āṅgirasa, Ājamīḍha, Kāṇva Trayārṣeya Pravarānvita"
+        )
+        val resolvedPratah = RitualRepository.resolvePlaceholders("{{SANKALPA_PRATAH}}", info, profile, false)
+        assertFalse(resolvedPratah.contains("{{"))
+        assertTrue(resolvedPratah.contains("अर्जुन"))
+        val resolvedAbhi = RitualRepository.resolvePlaceholders("{{ABHIVADAM_IAST}}", info, profile, true)
+        assertTrue(resolvedAbhi.contains("Abhivādaye"))
+        assertTrue(resolvedAbhi.contains("Arjuna"))
     }
 
     private fun containsTeluguScript(text: String): Boolean =
