@@ -64,9 +64,14 @@ import androidx.compose.ui.unit.dp
 import com.kishan.arghya.R
 import com.kishan.arghya.data.model.ScriptMode
 import com.kishan.arghya.data.model.SlokaEntity
+import com.kishan.arghya.domain.IndicLanguage
+import com.kishan.arghya.domain.IndicScriptFamily
+import com.kishan.arghya.domain.IndicScriptTransliterator
+import com.kishan.arghya.domain.LocalAppLanguage
+import com.kishan.arghya.domain.LocalAppStrings
 import com.kishan.arghya.ui.components.DiyaEmptyIllustration
 import com.kishan.arghya.ui.components.ManuscriptEmptyIllustration
-import com.kishan.arghya.ui.theme.DevanagariSerifFont
+import com.kishan.arghya.ui.components.RitualHubSection
 import com.kishan.arghya.ui.viewmodel.SlokaFilter
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -76,6 +81,7 @@ fun SlokasScreen(
     searchQuery: String,
     filter: SlokaFilter,
     scriptMode: ScriptMode,
+    showBilingualSideBySide: Boolean = false,
     onSearchQueryChange: (String) -> Unit,
     onSelectFilter: (SlokaFilter) -> Unit,
     onToggleFavorite: (String) -> Unit,
@@ -94,6 +100,8 @@ fun SlokasScreen(
     ) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val lang = LocalAppLanguage.current
+    val strings = LocalAppStrings.current
     var showAddSheet by remember { mutableStateOf(false) }
 
     Box(
@@ -121,13 +129,13 @@ fun SlokasScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "स्तोत्राणि · Slokas",
-                            style = MaterialTheme.typography.headlineSmall,
+                            text = strings.slokasTitle,
+                            style = MaterialTheme.typography.headlineSmall.copy(fontFamily = lang.fontFamily),
                             color = MaterialTheme.colorScheme.onBackground
                         )
                         Text(
-                            text = "${slokas.size} texts",
-                            style = MaterialTheme.typography.labelSmall,
+                            text = strings.textsCount(slokas.size),
+                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = lang.fontFamily),
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -142,14 +150,14 @@ fun SlokasScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Filled.Add,
-                            contentDescription = stringResource(R.string.slokas_add_button),
+                            contentDescription = strings.addSloka,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = stringResource(R.string.slokas_add_button),
-                            style = MaterialTheme.typography.labelLarge,
+                            text = strings.addSloka,
+                            style = MaterialTheme.typography.labelLarge.copy(fontFamily = lang.fontFamily),
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
@@ -163,8 +171,8 @@ fun SlokasScreen(
                         .testTag("slokas_search_input"),
                     placeholder = {
                         Text(
-                            text = stringResource(R.string.slokas_search_hint),
-                            style = MaterialTheme.typography.bodyMedium,
+                            text = strings.searchSlokasHint,
+                            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = lang.fontFamily),
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     },
@@ -206,7 +214,7 @@ fun SlokasScreen(
                     FilterChip(
                         selected = filter == SlokaFilter.MY_SLOKAS,
                         onClick = { onSelectFilter(SlokaFilter.MY_SLOKAS) },
-                        label = { Text(stringResource(R.string.slokas_filter_my)) },
+                        label = { Text(strings.mySlokas) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                             selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
@@ -224,7 +232,7 @@ fun SlokasScreen(
                     FilterChip(
                         selected = filter == SlokaFilter.ALL,
                         onClick = { onSelectFilter(SlokaFilter.ALL) },
-                        label = { Text(stringResource(R.string.slokas_filter_all)) },
+                        label = { Text(strings.allSlokas) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                             selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
@@ -244,11 +252,39 @@ fun SlokasScreen(
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 
-            if (slokas.isEmpty()) {
+            if (searchQuery.isBlank() && slokas.isEmpty()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    RitualHubSection(
+                        scriptMode = scriptMode,
+                        onOpenPratahSandhya = onOpenPratahSandhya,
+                        onOpenSayamSandhya = onOpenSayamSandhya,
+                        onOpenYagnopavita = onOpenYagnopavita,
+                        onOpenMudraGuide = onOpenMudraGuide,
+                        testTagPrefix = "slokas"
+                    )
+                    SlokasEmptyState(
+                        isFavoritesFilter = filter == SlokaFilter.MY_SLOKAS,
+                        onBrowseAll = { onSelectFilter(SlokaFilter.ALL) },
+                        onAddCustomSloka = { showAddSheet = true },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 24.dp)
+                    )
+                }
+            } else if (slokas.isEmpty()) {
                 SlokasEmptyState(
                     isFavoritesFilter = filter == SlokaFilter.MY_SLOKAS && searchQuery.isBlank(),
                     onBrowseAll = { onSelectFilter(SlokaFilter.ALL) },
-                    onAddCustomSloka = { showAddSheet = true }
+                    onAddCustomSloka = { showAddSheet = true },
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(32.dp)
                 )
             } else {
                 LazyColumn(
@@ -257,168 +293,22 @@ fun SlokasScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     if (searchQuery.isBlank()) {
-                        item(key = "sandhya_featured_banner") {
-                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Surface(
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .clip(MaterialTheme.shapes.large)
-                                            .clickable(onClick = onOpenPratahSandhya)
-                                            .testTag("slokas_pratah_card"),
-                                        shape = MaterialTheme.shapes.large,
-                                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.52f),
-                                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f))
-                                    ) {
-                                        Column(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .heightIn(min = 64.dp)
-                                                .padding(horizontal = 12.dp, vertical = 10.dp),
-                                            verticalArrangement = Arrangement.spacedBy(2.dp)
-                                        ) {
-                                            Text(
-                                                text = if (scriptMode == ScriptMode.DEVANAGARI) "प्रातः सन्ध्या" else "Prātaḥ Sandhyā",
-                                                style = MaterialTheme.typography.titleSmall.copy(fontFamily = DevanagariSerifFont),
-                                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                            Text(
-                                                text = "20 steps · East · Swara",
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                        }
-                                    }
-                                    Surface(
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .clip(MaterialTheme.shapes.large)
-                                            .clickable(onClick = onOpenSayamSandhya)
-                                            .testTag("slokas_sayam_card"),
-                                        shape = MaterialTheme.shapes.large,
-                                        color = MaterialTheme.colorScheme.surface,
-                                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-                                    ) {
-                                        Column(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .heightIn(min = 64.dp)
-                                                .padding(horizontal = 12.dp, vertical = 10.dp),
-                                            verticalArrangement = Arrangement.spacedBy(2.dp)
-                                        ) {
-                                            Text(
-                                                text = if (scriptMode == ScriptMode.DEVANAGARI) "सायं सन्ध्या" else "Sāyaṃ Sandhyā",
-                                                style = MaterialTheme.typography.titleSmall.copy(fontFamily = DevanagariSerifFont),
-                                                color = MaterialTheme.colorScheme.onSurface,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                            Text(
-                                                text = "20 steps · West · Varuṇa",
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                        }
-                                    }
-                                }
-                                Surface(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(MaterialTheme.shapes.large)
-                                        .clickable(onClick = onOpenMudraGuide)
-                                        .testTag("slokas_mudra_guide_card"),
-                                    shape = MaterialTheme.shapes.large,
-                                    color = MaterialTheme.colorScheme.surface,
-                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-                                ) {
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .heightIn(min = 58.dp)
-                                            .padding(horizontal = 16.dp, vertical = 10.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.SpaceBetween
-                                    ) {
-                                        Column(modifier = Modifier.weight(1f)) {
-                                            Text(
-                                                text = if (scriptMode == ScriptMode.DEVANAGARI) {
-                                                    "गायत्री मुद्राः · 24 + 8 Mudrās"
-                                                } else {
-                                                    "Gāyatrī Mudrās · 24 Pūrva + 8 Uttara"
-                                                },
-                                                style = MaterialTheme.typography.titleSmall.copy(fontFamily = DevanagariSerifFont),
-                                                color = MaterialTheme.colorScheme.onSurface
-                                            )
-                                            Text(
-                                                text = "Hand-posture illustrations, verbatim ślokas & practice tracker",
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                        }
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(
-                                            text = "Guide",
-                                            style = MaterialTheme.typography.labelLarge,
-                                            color = MaterialTheme.colorScheme.primary
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                        item(key = "yagnopavita_featured_banner") {
-                            Surface(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(MaterialTheme.shapes.large)
-                                    .clickable(onClick = onOpenYagnopavita)
-                                    .testTag("slokas_yagnopavita_card"),
-                                shape = MaterialTheme.shapes.large,
-                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.48f),
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f))
-                            ) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .heightIn(min = 60.dp)
-                                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = if (scriptMode == ScriptMode.DEVANAGARI) {
-                                                "यज्ञोपवीत धारणम् · 12-Step Vidhi"
-                                            } else {
-                                                "Yajñopavīta Dhāraṇam · 12-Step Vidhi"
-                                            },
-                                            style = MaterialTheme.typography.titleSmall.copy(fontFamily = DevanagariSerifFont),
-                                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                                        )
-                                        Text(
-                                            text = "16 Upachāras · Thread toggle · Story & Significance · 22 languages",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(
-                                        text = "Start",
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
-                                }
-                            }
+                        item(key = "ritual_hub_section") {
+                            RitualHubSection(
+                                scriptMode = scriptMode,
+                                onOpenPratahSandhya = onOpenPratahSandhya,
+                                onOpenSayamSandhya = onOpenSayamSandhya,
+                                onOpenYagnopavita = onOpenYagnopavita,
+                                onOpenMudraGuide = onOpenMudraGuide,
+                                testTagPrefix = "slokas"
+                            )
                         }
                     }
                     items(slokas, key = { it.slug }) { sloka ->
                         SlokaLibraryCard(
                             sloka = sloka,
-                            scriptMode = scriptMode,
+                            language = lang,
+                            showBilingual = showBilingualSideBySide,
                             onClick = { onOpenSloka(sloka.slug) },
                             onToggleFavorite = { onToggleFavorite(sloka.slug) }
                         )
@@ -442,10 +332,15 @@ fun SlokasScreen(
 @Composable
 private fun SlokaLibraryCard(
     sloka: SlokaEntity,
-    scriptMode: ScriptMode,
+    language: IndicLanguage,
+    showBilingual: Boolean,
     onClick: () -> Unit,
     onToggleFavorite: () -> Unit
 ) {
+    val strings = LocalAppStrings.current
+    val primaryTitle = remember(sloka, language) {
+        IndicScriptTransliterator.render(sloka.titleDevanagari, sloka.titleIast, language)
+    }
     Surface(
         modifier = Modifier
             .fillMaxWidth()
@@ -469,28 +364,22 @@ private fun SlokaLibraryCard(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
-                    text = if (scriptMode == ScriptMode.DEVANAGARI) {
-                        sloka.titleDevanagari
-                    } else {
-                        sloka.titleIast
-                    },
-                    style = MaterialTheme.typography.titleLarge.copy(fontFamily = DevanagariSerifFont),
+                    text = primaryTitle,
+                    style = MaterialTheme.typography.titleLarge.copy(fontFamily = language.fontFamily),
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
 
-                Text(
-                    text = if (scriptMode == ScriptMode.DEVANAGARI) {
-                        sloka.titleIast
-                    } else {
-                        sloka.titleDevanagari
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                if (showBilingual && language.scriptFamily != IndicScriptFamily.LATIN_IAST && sloka.titleIast.isNotBlank()) {
+                    Text(
+                        text = sloka.titleIast,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(4.dp))
 
@@ -503,14 +392,14 @@ private fun SlokaLibraryCard(
                         color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
                     ) {
                         Text(
-                            text = if (sloka.isCustom) "${sloka.category} · Custom" else sloka.category,
+                            text = if (sloka.isCustom) "${sloka.category} · ${strings.customBadge}" else sloka.category,
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                         )
                     }
                     Text(
-                        text = "${sloka.deity} · ${sloka.verseCount} verses",
+                        text = "${sloka.deity} · ${strings.versesCount(sloka.verseCount)}",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -573,8 +462,9 @@ private fun AddCustomSlokaSheet(
                 .padding(bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
+            val sheetStrings = LocalAppStrings.current
             Text(
-                text = stringResource(R.string.slokas_add_sheet_title),
+                text = sheetStrings.addCustomSloka,
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onBackground
             )
@@ -686,7 +576,7 @@ private fun AddCustomSlokaSheet(
                     .testTag("add_sloka_save_button")
             ) {
                 Text(
-                    text = "Save to My Slokas",
+                    text = sheetStrings.saveToMySlokas,
                     style = MaterialTheme.typography.titleSmall
                 )
             }
@@ -706,12 +596,12 @@ private fun customFieldColors() = OutlinedTextFieldDefaults.colors(
 private fun SlokasEmptyState(
     isFavoritesFilter: Boolean,
     onBrowseAll: () -> Unit,
-    onAddCustomSloka: () -> Unit
+    onAddCustomSloka: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
+    val strings = LocalAppStrings.current
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(32.dp),
+        modifier = modifier,
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -722,18 +612,14 @@ private fun SlokasEmptyState(
         }
         Spacer(modifier = Modifier.height(14.dp))
         Text(
-            text = stringResource(
-                if (isFavoritesFilter) R.string.slokas_empty_favorites_title else R.string.slokas_empty_title
-            ),
+            text = if (isFavoritesFilter) strings.emptyFavoritesTitle else strings.noMatchingSlokas,
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(6.dp))
         Text(
-            text = stringResource(
-                if (isFavoritesFilter) R.string.slokas_empty_favorites_subtitle else R.string.slokas_empty_subtitle
-            ),
+            text = if (isFavoritesFilter) strings.emptyFavoritesSubtitle else strings.emptySlokasSubtitle,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
@@ -751,9 +637,7 @@ private fun SlokasEmptyState(
                 .testTag(if (isFavoritesFilter) "slokas_empty_browse_cta" else "slokas_empty_add_cta")
         ) {
             Text(
-                text = stringResource(
-                    if (isFavoritesFilter) R.string.slokas_empty_cta_all else R.string.slokas_empty_cta_add
-                ),
+                text = if (isFavoritesFilter) strings.browseAllSlokas else strings.addCustomSloka,
                 style = MaterialTheme.typography.labelLarge
             )
         }

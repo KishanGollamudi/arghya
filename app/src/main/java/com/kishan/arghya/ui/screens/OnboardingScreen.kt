@@ -72,6 +72,10 @@ import com.kishan.arghya.data.model.UserProfile
 import com.kishan.arghya.domain.BirthChartCalculator
 import com.kishan.arghya.domain.BirthPlaceCity
 import com.kishan.arghya.domain.DevanagariTransliterator
+import com.kishan.arghya.domain.IndicScriptFamily
+import com.kishan.arghya.domain.IndicScriptTransliterator
+import com.kishan.arghya.domain.LocalAppLanguage
+import com.kishan.arghya.domain.LocalAppStrings
 import com.kishan.arghya.domain.SankalpaGenerator
 import com.kishan.arghya.domain.TeluguTransliterator
 import com.kishan.arghya.ui.components.CascadingVedaSelector
@@ -105,6 +109,8 @@ fun OnboardingScreen(
     onGeocodeBirthPlace: suspend (String) -> BirthPlaceCity?,
     modifier: Modifier = Modifier
 ) {
+    val strings = LocalAppStrings.current
+    val appLanguage = LocalAppLanguage.current
     val formKey = if (isAddingFamilyMember) -1L else existingProfile.activeFamilyProfileId
     var step by remember(formKey) { mutableIntStateOf(0) }
 
@@ -226,8 +232,8 @@ fun OnboardingScreen(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = stringResource(R.string.main_header_title),
-                        style = MaterialTheme.typography.titleMedium,
+                        text = strings.appName,
+                        style = MaterialTheme.typography.titleMedium.copy(fontFamily = appLanguage.fontFamily),
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -236,8 +242,8 @@ fun OnboardingScreen(
                         modifier = Modifier.testTag("onboarding_skip_button")
                     ) {
                         Text(
-                            text = if (isFirstLaunch) stringResource(R.string.onboarding_skip) else "Close",
-                            style = MaterialTheme.typography.labelLarge,
+                            text = if (isFirstLaunch) strings.skipForNow else strings.closeLabel,
+                            style = MaterialTheme.typography.labelLarge.copy(fontFamily = appLanguage.fontFamily),
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -279,7 +285,7 @@ fun OnboardingScreen(
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text(stringResource(R.string.onboarding_back))
+                            Text(strings.backLabel)
                         }
                     }
 
@@ -314,9 +320,9 @@ fun OnboardingScreen(
                             .testTag(if (step < 2) "onboarding_next_button" else "onboarding_complete_button")
                     ) {
                         Text(
-                            text = if (step < 2) stringResource(R.string.onboarding_next)
-                            else stringResource(R.string.onboarding_complete),
-                            style = MaterialTheme.typography.titleSmall
+                            text = if (step < 2) strings.continueLabel
+                            else strings.saveAndBegin,
+                            style = MaterialTheme.typography.titleSmall.copy(fontFamily = appLanguage.fontFamily)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Icon(
@@ -348,25 +354,25 @@ fun OnboardingScreen(
                     text = if (isAddingFamilyMember) {
                         stringResource(R.string.onboarding_add_member_title)
                     } else {
-                        stringResource(R.string.onboarding_welcome_title)
+                        strings.onboardingWelcome
                     },
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = MaterialTheme.typography.headlineSmall.copy(fontFamily = appLanguage.fontFamily),
                     color = MaterialTheme.colorScheme.onBackground
                 )
                 Text(
-                    text = stringResource(R.string.onboarding_welcome_subtitle),
-                    style = MaterialTheme.typography.bodyMedium,
+                    text = strings.onboardingSubtitle,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontFamily = appLanguage.fontFamily),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 val stepTitle = when (step) {
-                    0 -> stringResource(R.string.onboarding_step_lineage)
-                    1 -> stringResource(R.string.onboarding_step_janma)
-                    else -> stringResource(R.string.onboarding_step_preview)
+                    0 -> strings.stepIdentityLineage
+                    1 -> strings.stepJanmaDetails
+                    else -> strings.stepLocationPreview
                 }
                 Text(
                     text = stepTitle,
-                    style = MaterialTheme.typography.labelLarge,
+                    style = MaterialTheme.typography.labelLarge.copy(fontFamily = appLanguage.fontFamily),
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -375,8 +381,8 @@ fun OnboardingScreen(
                     0 -> {
                         PaperCard {
                             Text(
-                                text = "Profile Role (सदस्यः)",
-                                style = MaterialTheme.typography.titleSmall,
+                                text = strings.profileRoleLabel,
+                                style = MaterialTheme.typography.titleSmall.copy(fontFamily = appLanguage.fontFamily),
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Spacer(modifier = Modifier.height(8.dp))
@@ -409,7 +415,7 @@ fun OnboardingScreen(
 
                             Spacer(modifier = Modifier.height(14.dp))
                             ProfileTextField(
-                                label = "Full Name (English / IAST)",
+                                label = strings.fullNameLabel,
                                 value = nameIast,
                                 onValueChange = { next ->
                                     nameIast = next
@@ -442,13 +448,13 @@ fun OnboardingScreen(
                             )
                             Spacer(modifier = Modifier.height(10.dp))
                             ProfileTextField(
-                                label = "Name in Devanagari (देवनागरी — editable)",
+                                label = stringResource(R.string.profile_name_dev),
                                 value = nameDev,
                                 onValueChange = {
                                     nameDev = it
                                     hasManualDevEdit = it.isNotBlank()
                                 },
-                                placeholder = "उदा. अर्जुन शर्मा",
+                                placeholder = if (appLanguage.scriptFamily == IndicScriptFamily.DEVANAGARI) "उदा. अर्जुन शर्मा" else "",
                                 testTag = "onboarding_name_dev_input"
                             )
                             Spacer(modifier = Modifier.height(10.dp))
@@ -492,7 +498,7 @@ fun OnboardingScreen(
                                         manualAgeText = raw.filter { it.isDigit() }.take(3)
                                     },
                                     enabled = autoAge == null,
-                                    label = { Text(stringResource(R.string.profile_age_label), style = MaterialTheme.typography.labelMedium) },
+                                    label = { Text(strings.ageLabel, style = MaterialTheme.typography.labelMedium) },
                                     placeholder = { Text(if (autoAge != null) "Auto" else "e.g., 28") },
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                     singleLine = true,
@@ -523,8 +529,8 @@ fun OnboardingScreen(
 
                         PaperCard {
                             Text(
-                                text = stringResource(R.string.profile_section_lineage),
-                                style = MaterialTheme.typography.titleMedium,
+                                text = strings.vedicLineageTitle,
+                                style = MaterialTheme.typography.titleMedium.copy(fontFamily = appLanguage.fontFamily),
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Spacer(modifier = Modifier.height(10.dp))
@@ -544,9 +550,14 @@ fun OnboardingScreen(
                             Spacer(modifier = Modifier.height(10.dp))
 
                             PickerSummaryTile(
-                                label = "Gotra & Pravara (गोत्र प्रवरः)",
-                                primaryValue = gotraDev,
-                                secondaryValue = pravaraDev.ifBlank { gotraIast },
+                                label = if (appLanguage.scriptFamily == IndicScriptFamily.DEVANAGARI) {
+                                    "Gotra & Pravara (गोत्र प्रवरः)"
+                                } else {
+                                    "Gotra & Pravara"
+                                },
+                                primaryValue = IndicScriptTransliterator.render(gotraDev, gotraIast, appLanguage),
+                                secondaryValue = IndicScriptTransliterator.render(pravaraDev, pravaraIast, appLanguage)
+                                    .ifBlank { gotraIast },
                                 onClick = { showGotraSheet = true },
                                 leadingIcon = {
                                     Icon(
@@ -619,8 +630,8 @@ fun OnboardingScreen(
                     1 -> {
                         PaperCard {
                             Text(
-                                text = stringResource(R.string.profile_section_janma),
-                                style = MaterialTheme.typography.titleMedium,
+                                text = strings.janmaDetailsTitle,
+                                style = MaterialTheme.typography.titleMedium.copy(fontFamily = appLanguage.fontFamily),
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Spacer(modifier = Modifier.height(10.dp))
@@ -660,20 +671,42 @@ fun OnboardingScreen(
 
                     else -> {
                         PaperCard {
+                            val localizedCityName = remember(panchang.city, appLanguage) {
+                                if (appLanguage.scriptFamily == IndicScriptFamily.LATIN_IAST) {
+                                    panchang.city.displayName
+                                } else {
+                                    IndicScriptTransliterator.render(
+                                        panchang.city.displayNameDevanagari,
+                                        panchang.city.displayName,
+                                        appLanguage
+                                    )
+                                }
+                            }
+                            val localizedKshetra = remember(panchang.city, appLanguage) {
+                                IndicScriptTransliterator.render(
+                                    panchang.city.kshetraDevanagari,
+                                    panchang.city.displayName,
+                                    appLanguage
+                                )
+                            }
                             Text(
-                                text = stringResource(R.string.profile_section_location),
-                                style = MaterialTheme.typography.titleMedium,
+                                text = strings.locationKshetraTitle,
+                                style = MaterialTheme.typography.titleMedium.copy(fontFamily = appLanguage.fontFamily),
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = "${panchang.city.displayName} (${panchang.city.displayNameDevanagari})",
-                                style = MaterialTheme.typography.titleSmall,
+                                text = if (appLanguage.scriptFamily == IndicScriptFamily.LATIN_IAST) {
+                                    panchang.city.displayName
+                                } else {
+                                    "${panchang.city.displayName} ($localizedCityName)"
+                                },
+                                style = MaterialTheme.typography.titleSmall.copy(fontFamily = appLanguage.fontFamily),
                                 color = MaterialTheme.colorScheme.primary
                             )
                             Text(
-                                text = panchang.city.kshetraDevanagari,
-                                style = MaterialTheme.typography.bodySmall,
+                                text = localizedKshetra,
+                                style = MaterialTheme.typography.bodySmall.copy(fontFamily = appLanguage.fontFamily),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Spacer(modifier = Modifier.height(10.dp))
@@ -689,7 +722,7 @@ fun OnboardingScreen(
                                 ) {
                                     Icon(Icons.Outlined.LocationOn, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text(stringResource(R.string.profile_location_select_city))
+                                    Text(strings.selectCity)
                                 }
                                 OutlinedButton(
                                     onClick = onRequestGps,
@@ -702,7 +735,7 @@ fun OnboardingScreen(
                                 ) {
                                     Icon(Icons.Filled.MyLocation, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text(stringResource(R.string.profile_location_gps))
+                                    Text(strings.useDeviceGps)
                                 }
                             }
                         }
@@ -719,8 +752,8 @@ fun OnboardingScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Text(
-                                    text = "Live Sankalpa Preview",
-                                    style = MaterialTheme.typography.titleMedium,
+                                    text = strings.dailySankalpa,
+                                    style = MaterialTheme.typography.titleMedium.copy(fontFamily = appLanguage.fontFamily),
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 ScriptTogglePill(
@@ -732,9 +765,13 @@ fun OnboardingScreen(
                             HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                             Spacer(modifier = Modifier.height(10.dp))
                             Text(
-                                text = previewSankalpa.fullText(previewScript),
+                                text = IndicScriptTransliterator.render(
+                                    devanagari = previewSankalpa.devanagariFull,
+                                    iast = previewSankalpa.iastFull,
+                                    language = appLanguage
+                                ),
                                 style = MaterialTheme.typography.bodyMedium.copy(
-                                    fontFamily = DevanagariSerifFont,
+                                    fontFamily = appLanguage.fontFamily,
                                     lineHeight = 25.sp
                                 ),
                                 color = MaterialTheme.colorScheme.onSurface

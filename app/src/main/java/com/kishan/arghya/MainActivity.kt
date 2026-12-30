@@ -43,6 +43,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -59,7 +60,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kishan.arghya.alarm.SandhyaAlarmScheduler
 import com.kishan.arghya.data.model.LocationMode
 import com.kishan.arghya.data.model.UserProfile
+import com.kishan.arghya.domain.AppStrings
 import com.kishan.arghya.domain.IndicLanguage
+import com.kishan.arghya.domain.LocalAppLanguage
+import com.kishan.arghya.domain.LocalAppStrings
 import com.kishan.arghya.ui.components.CityPickerSheet
 import com.kishan.arghya.ui.components.LanguagePickerSheet
 import com.kishan.arghya.ui.screens.MudraGuideScreen
@@ -110,6 +114,9 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
     val mudraCatalog by viewModel.mudraCatalog.collectAsStateWithLifecycle()
     val preferredLanguage = remember(profile.preferredLanguageCode) {
         IndicLanguage.fromCode(profile.preferredLanguageCode)
+    }
+    val appStrings = remember(preferredLanguage) {
+        AppStrings.forLanguage(preferredLanguage)
     }
 
     var showCityPicker by remember { mutableStateOf(false) }
@@ -254,6 +261,10 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
         sunriseEpochMillis = panchang.sunriseEpochMillis,
         sunsetEpochMillis = panchang.sunsetEpochMillis
     ) {
+        CompositionLocalProvider(
+            LocalAppLanguage provides preferredLanguage,
+            LocalAppStrings provides appStrings
+        ) {
         if (shouldShowOnboarding) {
             OnboardingScreen(
                 existingProfile = profile,
@@ -283,12 +294,15 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
                         contentDevanagari = sloka.contentDevanagari,
                         contentIast = sloka.contentIast,
                         scriptMode = profile.scriptMode,
+                        preferredLanguage = preferredLanguage,
+                        showBilingualSideBySide = profile.showBilingualSideBySide,
                         fontSizeSp = profile.readerFontSizeSp,
                         swaraColorCodingEnabled = profile.swaraColorCodingEnabled,
                         isFavorite = sloka.isFavorite,
                         onToggleFavorite = { viewModel.toggleSlokaFavorite(sloka.slug) },
                         onToggleSwaraColorCoding = viewModel::setSwaraColorCoding,
                         onSelectScript = viewModel::setScriptMode,
+                        onOpenLanguagePicker = { showLanguagePicker = true },
                         onDecreaseFont = { viewModel.adjustReaderFontSize(-2f) },
                         onIncreaseFont = { viewModel.adjustReaderFontSize(2f) },
                         onBack = viewModel::closeReader
@@ -304,12 +318,15 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
                     contentDevanagari = sankalpa.devanagariFull,
                     contentIast = sankalpa.iastFull,
                     scriptMode = profile.scriptMode,
+                    preferredLanguage = preferredLanguage,
+                    showBilingualSideBySide = profile.showBilingualSideBySide,
                     fontSizeSp = profile.readerFontSizeSp,
                     swaraColorCodingEnabled = profile.swaraColorCodingEnabled,
                     isFavorite = null,
                     onToggleFavorite = null,
                     onToggleSwaraColorCoding = viewModel::setSwaraColorCoding,
                     onSelectScript = viewModel::setScriptMode,
+                    onOpenLanguagePicker = { showLanguagePicker = true },
                     onDecreaseFont = { viewModel.adjustReaderFontSize(-2f) },
                     onIncreaseFont = { viewModel.adjustReaderFontSize(2f) },
                     onBack = viewModel::closeReader
@@ -325,6 +342,8 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
                     showBilingualSideBySide = profile.showBilingualSideBySide,
                     swaraColorCodingEnabled = profile.swaraColorCodingEnabled,
                     threadMode = profile.yagnopavitaThreadMode,
+                    achamanamType = profile.achamanamType,
+                    onAchamanamTypeChange = viewModel::setAchamanamType,
                     onThreadModeChange = viewModel::setYagnopavitaThreadMode,
                     onSelectLanguage = viewModel::setPreferredLanguage,
                     onToggleBilingual = viewModel::setShowBilingualSideBySide,
@@ -332,7 +351,7 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
                     onBack = viewModel::closeReader,
                     onComplete = {
                         viewModel.closeReader()
-                        showToastMessage("Yagnopavita Dharana completed · Śubham Bhavatu")
+                        showToastMessage(appStrings.ritualCompletedYagno)
                     }
                 )
             }
@@ -347,6 +366,8 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
                     showBilingualSideBySide = profile.showBilingualSideBySide,
                     swaraColorCodingEnabled = profile.swaraColorCodingEnabled,
                     practicedMudraIds = profile.practicedMudraIds,
+                    achamanamType = profile.achamanamType,
+                    onAchamanamTypeChange = viewModel::setAchamanamType,
                     onSelectLanguage = viewModel::setPreferredLanguage,
                     onToggleBilingual = viewModel::setShowBilingualSideBySide,
                     onToggleSwara = viewModel::setSwaraColorCoding,
@@ -355,7 +376,7 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
                     onBack = viewModel::closeReader,
                     onComplete = {
                         viewModel.closeReader()
-                        showToastMessage("Prātaḥ Sandhyā Vandanam completed · Śubham Bhavatu")
+                        showToastMessage(appStrings.ritualCompletedPratah)
                     }
                 )
             }
@@ -370,6 +391,8 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
                     showBilingualSideBySide = profile.showBilingualSideBySide,
                     swaraColorCodingEnabled = profile.swaraColorCodingEnabled,
                     practicedMudraIds = profile.practicedMudraIds,
+                    achamanamType = profile.achamanamType,
+                    onAchamanamTypeChange = viewModel::setAchamanamType,
                     onSelectLanguage = viewModel::setPreferredLanguage,
                     onToggleBilingual = viewModel::setShowBilingualSideBySide,
                     onToggleSwara = viewModel::setSwaraColorCoding,
@@ -378,7 +401,7 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
                     onBack = viewModel::closeReader,
                     onComplete = {
                         viewModel.closeReader()
-                        showToastMessage("Sāyaṃ Sandhyā Vandanam completed · Śubham Bhavatu")
+                        showToastMessage(appStrings.ritualCompletedSayam)
                     }
                 )
             }
@@ -460,6 +483,7 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
                                         searchQuery = searchQuery,
                                         filter = slokaFilter,
                                         scriptMode = profile.scriptMode,
+                                        showBilingualSideBySide = profile.showBilingualSideBySide,
                                         onSearchQueryChange = viewModel::updateSearchQuery,
                                         onSelectFilter = viewModel::setSlokaFilter,
                                         onToggleFavorite = viewModel::toggleSlokaFavorite,
@@ -542,6 +566,7 @@ fun ArghyaApp(viewModel: ArghyaViewModel = viewModel()) {
                 onDismiss = { showLanguagePicker = false }
             )
         }
+        }
     }
 }
 
@@ -550,6 +575,8 @@ private fun ArghyaBottomBar(
     selectedTab: MainTab,
     onSelectTab: (MainTab) -> Unit
 ) {
+    val strings = LocalAppStrings.current
+    val lang = LocalAppLanguage.current
     Column {
         HorizontalDivider(color = MaterialTheme.colorScheme.outline)
         NavigationBar(
@@ -558,19 +585,21 @@ private fun ArghyaBottomBar(
         ) {
             NavItemDef.entries.forEach { item ->
                 val selected = selectedTab == item.tab
+                val label = item.localizedLabel(strings)
                 NavigationBarItem(
                     selected = selected,
                     onClick = { onSelectTab(item.tab) },
                     icon = {
                         Icon(
                             imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
-                            contentDescription = stringResource(item.labelRes)
+                            contentDescription = label
                         )
                     },
                     label = {
                         Text(
-                            text = stringResource(item.labelRes),
-                            style = MaterialTheme.typography.labelMedium
+                            text = label,
+                            style = MaterialTheme.typography.labelMedium.copy(fontFamily = lang.fontFamily),
+                            maxLines = 1
                         )
                     },
                     colors = NavigationBarItemDefaults.colors(
@@ -592,25 +621,29 @@ private fun ArghyaNavigationRail(
     selectedTab: MainTab,
     onSelectTab: (MainTab) -> Unit
 ) {
+    val strings = LocalAppStrings.current
+    val lang = LocalAppLanguage.current
     NavigationRail(
         containerColor = MaterialTheme.colorScheme.surface,
         modifier = Modifier.fillMaxHeight()
     ) {
         NavItemDef.entries.forEach { item ->
             val selected = selectedTab == item.tab
+            val label = item.localizedLabel(strings)
             NavigationRailItem(
                 selected = selected,
                 onClick = { onSelectTab(item.tab) },
                 icon = {
                     Icon(
                         imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
-                        contentDescription = stringResource(item.labelRes)
+                        contentDescription = label
                     )
                 },
                 label = {
                     Text(
-                        text = stringResource(item.labelRes),
-                        style = MaterialTheme.typography.labelMedium
+                        text = label,
+                        style = MaterialTheme.typography.labelMedium.copy(fontFamily = lang.fontFamily),
+                        maxLines = 1
                     )
                 },
                 colors = NavigationRailItemDefaults.colors(
@@ -628,11 +661,16 @@ private fun ArghyaNavigationRail(
 
 private enum class NavItemDef(
     val tab: MainTab,
-    val labelRes: Int,
     val selectedIcon: androidx.compose.ui.graphics.vector.ImageVector,
     val unselectedIcon: androidx.compose.ui.graphics.vector.ImageVector
 ) {
-    TODAY(MainTab.TODAY, R.string.nav_today, Icons.Filled.WbTwilight, Icons.Outlined.WbTwilight),
-    SLOKAS(MainTab.SLOKAS, R.string.nav_slokas, Icons.Filled.AutoStories, Icons.Outlined.AutoStories),
-    PROFILE(MainTab.PROFILE, R.string.nav_profile, Icons.Filled.Person, Icons.Outlined.Person)
+    TODAY(MainTab.TODAY, Icons.Filled.WbTwilight, Icons.Outlined.WbTwilight),
+    SLOKAS(MainTab.SLOKAS, Icons.Filled.AutoStories, Icons.Outlined.AutoStories),
+    PROFILE(MainTab.PROFILE, Icons.Filled.Person, Icons.Outlined.Person);
+
+    fun localizedLabel(strings: AppStrings): String = when (this) {
+        TODAY -> strings.navToday
+        SLOKAS -> strings.navSlokas
+        PROFILE -> strings.navProfile
+    }
 }

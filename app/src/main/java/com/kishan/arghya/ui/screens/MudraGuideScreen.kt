@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -81,6 +82,7 @@ import com.kishan.arghya.data.model.MudraItem
 import com.kishan.arghya.domain.IndicLanguage
 import com.kishan.arghya.domain.IndicScriptFamily
 import com.kishan.arghya.domain.IndicScriptTransliterator
+import com.kishan.arghya.domain.LocalAppStrings
 import com.kishan.arghya.ui.components.LanguageChip
 import com.kishan.arghya.ui.components.LanguagePickerSheet
 import com.kishan.arghya.ui.components.MudraArtwork
@@ -107,6 +109,7 @@ fun MudraGuideScreen(
     onBack: () -> Unit
 ) {
     BackHandler(onBack = onBack)
+    val strings = LocalAppStrings.current
 
     var selectedGroup by rememberSaveable { mutableStateOf(initialGroup) }
     var deckMode by rememberSaveable { mutableStateOf(false) }
@@ -138,6 +141,7 @@ fun MudraGuideScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(MaterialTheme.colorScheme.background)
+                    .statusBarsPadding()
             ) {
                 Row(
                     modifier = Modifier
@@ -157,15 +161,15 @@ fun MudraGuideScreen(
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Gayatri Mudrā Guide",
-                            style = MaterialTheme.typography.titleMedium,
+                            text = strings.mudraGuideTitle,
+                            style = MaterialTheme.typography.titleMedium.copy(fontFamily = preferredLanguage.fontFamily),
                             color = MaterialTheme.colorScheme.onBackground,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "24 Pūrva + 8 Uttara Mudrās",
-                            style = MaterialTheme.typography.labelSmall,
+                            text = strings.mudraGuideSubtitle,
+                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = preferredLanguage.fontFamily),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1
                         )
@@ -218,10 +222,10 @@ fun MudraGuideScreen(
                             .testTag("mudra_tab_purva"),
                         text = {
                             Text(
-                                text = "24 Pūrva (Pre-Japa)",
+                                text = strings.purvaTabLabel,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
-                                style = MaterialTheme.typography.labelLarge
+                                style = MaterialTheme.typography.labelLarge.copy(fontFamily = preferredLanguage.fontFamily)
                             )
                         }
                     )
@@ -233,10 +237,10 @@ fun MudraGuideScreen(
                             .testTag("mudra_tab_uttara"),
                         text = {
                             Text(
-                                text = "8 Uttara (Post-Japa)",
+                                text = strings.uttaraTabLabel,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
-                                style = MaterialTheme.typography.labelLarge
+                                style = MaterialTheme.typography.labelLarge.copy(fontFamily = preferredLanguage.fontFamily)
                             )
                         }
                     )
@@ -251,8 +255,8 @@ fun MudraGuideScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        text = "$practicedCount / ${activeMudras.size} practiced",
-                        style = MaterialTheme.typography.labelMedium,
+                        text = strings.practicedCount(practicedCount, activeMudras.size),
+                        style = MaterialTheme.typography.labelMedium.copy(fontFamily = preferredLanguage.fontFamily),
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -274,11 +278,11 @@ fun MudraGuideScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Outlined.Refresh,
-                                contentDescription = "Reset practice progress",
+                                contentDescription = strings.reset,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Reset", style = MaterialTheme.typography.labelMedium)
+                            Text(strings.reset, style = MaterialTheme.typography.labelMedium)
                         }
                     }
                 }
@@ -307,8 +311,8 @@ fun MudraGuideScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        text = "Mudrā ${pagerState.currentPage + 1} of ${activeMudras.size} · Swipe to navigate",
-                        style = MaterialTheme.typography.labelMedium,
+                        text = strings.mudraOf(pagerState.currentPage + 1, activeMudras.size),
+                        style = MaterialTheme.typography.labelMedium.copy(fontFamily = preferredLanguage.fontFamily),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     HorizontalPager(
@@ -348,7 +352,7 @@ fun MudraGuideScreen(
                     if (shlokaDev.isNotBlank()) {
                         item(key = "shloka_${selectedGroup.key}") {
                             MudraShlokaCard(
-                                title = if (selectedGroup == MudraGroup.PURVA) "Pūrva Mudrā Śloka (24)" else "Uttara Mudrā Śloka (8)",
+                                title = if (selectedGroup == MudraGroup.PURVA) strings.purvaShlokaTitle else strings.uttaraShlokaTitle,
                                 shlokaDevanagari = shlokaDev,
                                 shlokaIast = shlokaIast,
                                 language = preferredLanguage,
@@ -443,6 +447,7 @@ fun MudraDetailCard(
     onTogglePracticed: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val strings = LocalAppStrings.current
     val renderedName = remember(mudra, preferredLanguage) {
         IndicScriptTransliterator.render(mudra.nameDevanagari, mudra.nameIast, preferredLanguage)
     }
@@ -468,15 +473,45 @@ fun MudraDetailCard(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
+            if (expandedArtwork) {
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    MudraArtwork(
+                        gestureType = mudra.gestureType,
+                        mudraName = "${mudra.number}. ${mudra.nameIast}",
+                        drawableName = mudra.drawableName,
+                        zoomSubtitle = mudra.meaning,
+                        modifier = Modifier
+                            .widthIn(max = 220.dp)
+                            .fillMaxWidth(0.72f)
+                            .heightIn(min = 200.dp, max = 300.dp)
+                    )
+                }
+            } else if (mudra.drawableName.isNotBlank()) {
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    MudraArtwork(
+                        gestureType = mudra.gestureType,
+                        mudraName = "${mudra.number}. ${mudra.nameIast}",
+                        drawableName = mudra.drawableName,
+                        zoomSubtitle = mudra.meaning,
+                        modifier = Modifier
+                            .widthIn(max = 176.dp)
+                            .fillMaxWidth(0.56f)
+                            .heightIn(min = 180.dp, max = 250.dp)
+                    )
+                }
+            }
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.Top,
                 horizontalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                if (!expandedArtwork) {
+                if (!expandedArtwork && mudra.drawableName.isBlank()) {
                     MudraArtwork(
                         gestureType = mudra.gestureType,
-                        mudraName = mudra.nameIast,
+                        mudraName = "${mudra.number}. ${mudra.nameIast}",
+                        drawableName = mudra.drawableName,
+                        zoomSubtitle = mudra.meaning,
                         modifier = Modifier.size(96.dp)
                     )
                 }
@@ -542,7 +577,7 @@ fun MudraDetailCard(
                             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.38f)
                         ) {
                             Text(
-                                text = "Śloka: $renderedPhrase" + if (showBilingual && preferredLanguage.scriptFamily != IndicScriptFamily.LATIN_IAST) " (${mudra.mantraPhraseIast})" else "",
+                                text = "${strings.shlokaLabel}: $renderedPhrase" + if (showBilingual && preferredLanguage.scriptFamily != IndicScriptFamily.LATIN_IAST) " (${mudra.mantraPhraseIast})" else "",
                                 style = MaterialTheme.typography.labelSmall.copy(fontFamily = preferredLanguage.fontFamily),
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -552,22 +587,12 @@ fun MudraDetailCard(
                 }
             }
 
-            if (expandedArtwork) {
-                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    MudraArtwork(
-                        gestureType = mudra.gestureType,
-                        mudraName = mudra.nameIast,
-                        modifier = Modifier.size(180.dp)
-                    )
-                }
-            }
-
             HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = "Hand & Finger Placement",
-                    style = MaterialTheme.typography.labelMedium,
+                    text = strings.handFingerPlacement,
+                    style = MaterialTheme.typography.labelMedium.copy(fontFamily = preferredLanguage.fontFamily),
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -582,7 +607,7 @@ fun MudraDetailCard(
 
             if (mudra.symbolism.isNotBlank()) {
                 Text(
-                    text = "Symbolism: ${mudra.symbolism}",
+                    text = "${strings.symbolismLabel}: ${mudra.symbolism}",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

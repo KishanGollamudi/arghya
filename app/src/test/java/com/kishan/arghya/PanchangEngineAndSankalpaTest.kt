@@ -1,14 +1,19 @@
 package com.kishan.arghya
 
+import com.kishan.arghya.data.local.AchamanamCatalog
 import com.kishan.arghya.data.local.RitualRepository
+import com.kishan.arghya.data.model.AchamanamType
 import com.kishan.arghya.data.model.AppThemeMode
 import com.kishan.arghya.data.model.CityKshetraDirectory
 import com.kishan.arghya.data.model.FamilyProfileEntity
 import com.kishan.arghya.data.model.PanchangDataSource
 import com.kishan.arghya.data.model.UserProfile
+import com.kishan.arghya.domain.AppStrings
+import com.kishan.arghya.domain.AppStringsRegional
 import com.kishan.arghya.domain.BirthChartCalculator
 import com.kishan.arghya.domain.DevanagariTransliterator
 import com.kishan.arghya.domain.IndicLanguage
+import com.kishan.arghya.domain.IndicScriptFamily
 import com.kishan.arghya.domain.IndicScriptTransliterator
 import com.kishan.arghya.domain.PanchangEngine
 import com.kishan.arghya.domain.SankalpaGenerator
@@ -446,6 +451,140 @@ class PanchangEngineAndSankalpaTest {
         val resolvedAbhi = RitualRepository.resolvePlaceholders("{{ABHIVADAM_IAST}}", info, profile, true)
         assertTrue(resolvedAbhi.contains("Abhivādaye"))
         assertTrue(resolvedAbhi.contains("Arjuna"))
+    }
+
+    @Test
+    fun all36ManuscriptDrawablesExistAndMatchJsonAssets() {
+        val drawableDir = File("src/main/res/drawable")
+        assertTrue("Missing drawable directory", drawableDir.isDirectory)
+
+        val expectedKaranyasa = listOf(
+            "nyasa_karanyasa_1_angushtha",
+            "nyasa_karanyasa_2_tarjani",
+            "nyasa_karanyasa_3_madhyama",
+            "nyasa_karanyasa_4_anamika",
+            "nyasa_karanyasa_5_kanishthika",
+            "nyasa_karanyasa_6_karatala"
+        )
+        val expectedAnganyasa = listOf(
+            "nyasa_anganyasa_1_hridaya",
+            "nyasa_anganyasa_2_shirah",
+            "nyasa_anganyasa_3_shikha",
+            "nyasa_anganyasa_4_kavacham",
+            "nyasa_anganyasa_5_netratrayam",
+            "nyasa_anganyasa_6_astra"
+        )
+        val expectedMudras = listOf(
+            "mudra_01_sumukham", "mudra_02_samputam", "mudra_03_vitatam",
+            "mudra_04_vistritam", "mudra_05_dvimukham", "mudra_06_trimukham",
+            "mudra_07_chaturmukham", "mudra_08_panchamukham", "mudra_09_shanmukham",
+            "mudra_10_adhomukham", "mudra_11_vyapakanjalikam", "mudra_12_shakatam",
+            "mudra_13_yamapasham", "mudra_14_granthitam", "mudra_15_sammukhonmukham",
+            "mudra_16_pralambam", "mudra_17_mushtikam", "mudra_18_matsyam",
+            "mudra_19_kurmam", "mudra_20_varahakam", "mudra_21_simhakrantam",
+            "mudra_22_mahakrantam", "mudra_23_mudgaram", "mudra_24_pallavam"
+        )
+        val all36 = expectedKaranyasa + expectedAnganyasa + expectedMudras
+        assertEquals(36, all36.size)
+        all36.forEach { name ->
+            val f = File(drawableDir, "$name.png")
+            assertTrue("Missing PNG drawable: ${f.path}", f.exists() && f.length() > 10_000L)
+        }
+
+        val mudrasText = File("src/main/assets/mudras.json").readText(Charsets.UTF_8)
+        expectedMudras.forEach { name ->
+            assertTrue("mudras.json missing drawableName $name", mudrasText.contains("\"drawableName\": \"$name\""))
+        }
+        val pratahText = File("src/main/assets/ritual_pratah_sandhya.json").readText(Charsets.UTF_8)
+        val sayamText = File("src/main/assets/ritual_sayam_sandhya.json").readText(Charsets.UTF_8)
+        (expectedKaranyasa + expectedAnganyasa).forEach { name ->
+            assertTrue("pratah missing drawableName $name", pratahText.contains("\"drawableName\": \"$name\""))
+            assertTrue("sayam missing drawableName $name", sayamText.contains("\"drawableName\": \"$name\""))
+        }
+    }
+
+    @Test
+    fun achamanamCatalogSupportsAllThreeTypesWithSwaraAndTeluguRendering() {
+        assertEquals(AchamanamType.PURANA, AchamanamType.fromKey("purana"))
+        assertEquals(AchamanamType.SMRITI, AchamanamType.fromKey("smriti"))
+        assertEquals(AchamanamType.SRAUTA, AchamanamType.fromKey("srauta"))
+        assertEquals(AchamanamType.PURANA, AchamanamType.fromKey("unknown"))
+
+        val purana24 = AchamanamCatalog.sequenceFor(AchamanamType.PURANA, puranaTwelveNameVariant = false)
+        val purana12 = AchamanamCatalog.sequenceFor(AchamanamType.PURANA, puranaTwelveNameVariant = true)
+        val smriti = AchamanamCatalog.sequenceFor(AchamanamType.SMRITI)
+        val srauta = AchamanamCatalog.sequenceFor(AchamanamType.SRAUTA)
+
+        assertEquals(24, purana24.touchCues.size)
+        assertEquals(9, purana12.touchCues.size)
+        assertEquals(10, smriti.touchCues.size)
+        assertEquals(12, srauta.touchCues.size)
+
+        assertTrue(purana12.mantraIast.contains("Acyutāya"))
+        assertTrue(purana12.mantraIast.contains("Anantāya"))
+        assertTrue(smriti.mantraIast.contains("Hastāvavanijya"))
+        assertTrue(srauta.hasSwaraMarks)
+        assertTrue(containsVedicSwara(srauta.mantraDevanagari))
+
+        val teluguSrauta = IndicScriptTransliterator.render(
+            srauta.titleDevanagari,
+            srauta.titleIast,
+            IndicLanguage.TELUGU
+        )
+        assertTrue("Expected Telugu script in Srauta title: $teluguSrauta", containsTeluguScript(teluguSrauta))
+        val iastPurana = IndicScriptTransliterator.render(
+            purana24.titleDevanagari,
+            purana24.titleIast,
+            IndicLanguage.IAST
+        )
+        assertEquals(purana24.titleIast, iastPurana)
+        assertEquals(AchamanamType.PURANA, UserProfile().achamanamType)
+    }
+
+    @Test
+    fun allNonDevanagariLanguagesHaveZeroDevanagariLeaksAndCompleteAppStrings() {
+        assertEquals(IndicLanguage.IAST, IndicLanguage.fromCode("en"))
+        assertEquals(IndicLanguage.IAST, IndicLanguage.fromCode("iast"))
+        assertEquals(IndicLanguage.IAST, IndicLanguage.fromCode("en_iast"))
+
+        assertFalse("Punjabi abhijitMuhurta has Bengali khanda ta", AppStringsRegional.PA.abhijitMuhurta.contains('\u09CE'))
+        assertFalse("Punjabi remindersAbhijit has Bengali khanda ta", AppStringsRegional.PA.remindersAbhijit.contains('\u09CE'))
+
+        val sampleDev = "ॐ तत्स॑वि॒तुर्वरे᳚ण्य॒म् ॥ ओꣳ सुवः॑ । ओꣳ स॒त्यम् ॥"
+        val sampleIast = "Oṃ tat savitur vareṇyam"
+
+        IndicLanguage.entries.forEach { lang ->
+            val s = AppStrings.forLanguage(lang)
+            assertTrue("Blank appName for ${lang.code}", s.appName.isNotBlank())
+            assertTrue("Blank navToday for ${lang.code}", s.navToday.isNotBlank())
+            assertTrue("Blank todaysPanchangam for ${lang.code}", s.todaysPanchangam.isNotBlank())
+            assertTrue("Blank pratahSandhya for ${lang.code}", s.pratahSandhya.isNotBlank())
+            assertTrue("Blank sayamSandhya for ${lang.code}", s.sayamSandhya.isNotBlank())
+            assertTrue("Blank achamanamPurana for ${lang.code}", s.achamanamPurana.isNotBlank())
+            assertTrue("Blank achamanamSmriti for ${lang.code}", s.achamanamSmriti.isNotBlank())
+            assertTrue("Blank achamanamSrauta for ${lang.code}", s.achamanamSrauta.isNotBlank())
+            assertTrue("Blank endsPrefix for ${lang.code}", s.endsPrefix.isNotBlank())
+
+            if (lang.scriptFamily != IndicScriptFamily.DEVANAGARI) {
+                val out = IndicScriptTransliterator.render(sampleDev, sampleIast, lang)
+                assertFalse(
+                    "Devanagari leak in transliterated mantra for ${lang.englishName} (${lang.code}): $out",
+                    IndicScriptTransliterator.containsDevanagari(out)
+                )
+                assertFalse(
+                    "Devanagari leak in appName for ${lang.englishName} (${lang.code}): ${s.appName}",
+                    IndicScriptTransliterator.containsDevanagari(s.appName)
+                )
+                assertFalse(
+                    "Devanagari leak in todaysPanchangam for ${lang.englishName} (${lang.code}): ${s.todaysPanchangam}",
+                    IndicScriptTransliterator.containsDevanagari(s.todaysPanchangam)
+                )
+                assertFalse(
+                    "Devanagari leak in navToday for ${lang.englishName} (${lang.code}): ${s.navToday}",
+                    IndicScriptTransliterator.containsDevanagari(s.navToday)
+                )
+            }
+        }
     }
 
     private fun containsTeluguScript(text: String): Boolean =

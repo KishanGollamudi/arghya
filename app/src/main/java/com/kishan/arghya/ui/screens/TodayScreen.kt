@@ -80,10 +80,13 @@ import com.kishan.arghya.data.model.ScriptMode
 import com.kishan.arghya.data.model.TimeWindow
 import com.kishan.arghya.data.model.WindowStatus
 import com.kishan.arghya.domain.IndicLanguage
+import com.kishan.arghya.domain.IndicScriptFamily
+import com.kishan.arghya.domain.IndicScriptTransliterator
+import com.kishan.arghya.domain.LocalAppStrings
 import com.kishan.arghya.ui.components.FamilyProfileSwitcherSheet
 import com.kishan.arghya.ui.components.LanguageChip
 import com.kishan.arghya.ui.components.PaperCard
-import com.kishan.arghya.ui.components.ScriptTogglePill
+import com.kishan.arghya.ui.components.RitualHubSection
 import com.kishan.arghya.ui.components.SolarArcCanvas
 import com.kishan.arghya.ui.theme.DevanagariSerifFont
 import androidx.compose.material3.Button
@@ -119,8 +122,11 @@ fun TodayScreen(
     var showProfileSheet by remember { mutableStateOf(false) }
 
     val clipboard = LocalClipboardManager.current
-    val copiedMsg = stringResource(R.string.today_sankalpa_copied)
+    val strings = LocalAppStrings.current
+    val copiedMsg = strings.sankalpaCopied
     val nowMillis = System.currentTimeMillis()
+    val isEveningHighlighted = panchang.highlightedWindow.period == SandhyaPeriod.SAYAM ||
+        nowMillis >= panchang.solarNoonEpochMillis + 3 * 3_600_000L
 
     Box(
         modifier = modifier.fillMaxSize(),
@@ -150,22 +156,39 @@ fun TodayScreen(
             TrikalaSandhyaHeroCard(
                 panchang = panchang,
                 selectedPeriod = sankalpa.period,
-                scriptMode = scriptMode,
+                preferredLanguage = preferredLanguage,
                 nowEpochMillis = nowMillis,
                 onSelectPeriod = onSelectSandhyaPeriod,
                 onOpenPratahSandhya = onOpenPratahSandhya,
                 onOpenSayamSandhya = onOpenSayamSandhya
             )
 
+            // 2b. Prominent 2x2 Daily Rituals Hub: Pratah Sandhya, Sayam Sandhya, Yagnopavita & Mudras
+            RitualHubSection(
+                scriptMode = scriptMode,
+                isEveningHighlighted = isEveningHighlighted,
+                isUpakarmaDay = panchang.isShravanaPurnima,
+                onOpenPratahSandhya = onOpenPratahSandhya,
+                onOpenSayamSandhya = onOpenSayamSandhya,
+                onOpenYagnopavita = onOpenYagnopavita,
+                onOpenMudraGuide = onOpenMudraGuide,
+                testTagPrefix = "today"
+            )
+
             // 3. 1-Tap Daily Sankalpa Card
             SankalpaCard(
                 sankalpa = sankalpa,
-                scriptMode = scriptMode,
+                preferredLanguage = preferredLanguage,
                 expanded = sankalpaExpanded,
                 onToggleExpand = { sankalpaExpanded = !sankalpaExpanded },
-                onSelectScript = onSelectScript,
+                onOpenLanguagePicker = onOpenLanguagePicker,
                 onCopy = {
-                    clipboard.setText(AnnotatedString(sankalpa.fullText(scriptMode)))
+                    val localized = IndicScriptTransliterator.render(
+                        sankalpa.devanagariFull,
+                        sankalpa.iastFull,
+                        preferredLanguage
+                    )
+                    clipboard.setText(AnnotatedString(localized))
                     onShowMessage(copiedMsg)
                 },
                 onOpenFullScreen = onOpenFullSankalpa
@@ -175,7 +198,7 @@ fun TodayScreen(
             if (panchang.vrataAlert != null || panchang.isShravanaPurnima) {
                 ExpandableVrataCard(
                     panchang = panchang,
-                    scriptMode = scriptMode,
+                    preferredLanguage = preferredLanguage,
                     expanded = vrataExpanded,
                     onToggleExpand = { vrataExpanded = !vrataExpanded },
                     onOpenYagnopavita = onOpenYagnopavita
@@ -185,7 +208,7 @@ fun TodayScreen(
             // 5. Progressive Disclosure: Expandable Muhurta & Kaala Card
             ExpandableMuhurtaCard(
                 muhurtaKaala = panchang.muhurtaKaala,
-                scriptMode = scriptMode,
+                preferredLanguage = preferredLanguage,
                 expanded = muhurtaExpanded,
                 onToggleExpand = { muhurtaExpanded = !muhurtaExpanded }
             )
@@ -193,21 +216,9 @@ fun TodayScreen(
             // 6. Progressive Disclosure: Expandable Full Panchangam Grid
             ExpandablePanchangCard(
                 panchang = panchang,
-                scriptMode = scriptMode,
+                preferredLanguage = preferredLanguage,
                 expanded = panchangExpanded,
                 onToggleExpand = { panchangExpanded = !panchangExpanded }
-            )
-
-            // 7. Compact Guided Yagnopavita Dharana & Mudra Guide quick-access cards
-            MudraGuideQuickCard(
-                scriptMode = scriptMode,
-                onOpenMudraGuide = onOpenMudraGuide
-            )
-
-            YagnopavitaQuickCard(
-                isUpakarmaDay = panchang.isShravanaPurnima,
-                scriptMode = scriptMode,
-                onOpenYagnopavita = onOpenYagnopavita
             )
         }
     }
@@ -234,13 +245,14 @@ private fun TodayHeader(
     onOpenCityPicker: () -> Unit,
     onOpenLanguagePicker: () -> Unit
 ) {
+    val strings = LocalAppStrings.current
     val cleanDisplay = activeProfileName.trim().ifBlank { "Devotee" }
     val avatarInitial = cleanDisplay.firstOrNull()?.uppercaseChar()?.toString() ?: "D"
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            text = stringResource(R.string.main_header_title),
-            style = MaterialTheme.typography.headlineSmall,
+            text = strings.appName,
+            style = MaterialTheme.typography.headlineSmall.copy(fontFamily = preferredLanguage.fontFamily),
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.testTag("main_header_title")
@@ -330,14 +342,17 @@ private fun TodayHeader(
         }
 
         // Calm Tithi / Nakshatra / Date strip
+        val pakshaText = IndicScriptTransliterator.render(panchang.paksha.devanagari, panchang.paksha.iast, preferredLanguage)
+        val tithiText = IndicScriptTransliterator.render(panchang.tithi.devanagari, panchang.tithi.iast, preferredLanguage)
+        val nakshatraText = IndicScriptTransliterator.render(panchang.nakshatra.devanagari, panchang.nakshatra.iast, preferredLanguage)
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = "${panchang.paksha.forScript(scriptMode)} · ${panchang.tithi.forScript(scriptMode)} · ${panchang.nakshatra.forScript(scriptMode)}",
-                style = MaterialTheme.typography.bodyMedium,
+                text = "$pakshaText · $tithiText · $nakshatraText",
+                style = MaterialTheme.typography.bodyMedium.copy(fontFamily = preferredLanguage.fontFamily),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -357,12 +372,13 @@ private fun TodayHeader(
 private fun TrikalaSandhyaHeroCard(
     panchang: PanchangInfo,
     selectedPeriod: SandhyaPeriod,
-    scriptMode: ScriptMode,
+    preferredLanguage: IndicLanguage,
     nowEpochMillis: Long,
     onSelectPeriod: (SandhyaPeriod) -> Unit,
     onOpenPratahSandhya: () -> Unit,
     onOpenSayamSandhya: () -> Unit
 ) {
+    val strings = LocalAppStrings.current
     val heroWindow = panchang.highlightedWindow
     val isEvening = heroWindow.period == SandhyaPeriod.SAYAM || nowEpochMillis >= panchang.solarNoonEpochMillis + 3 * 3_600_000L
 
@@ -397,12 +413,8 @@ private fun TrikalaSandhyaHeroCard(
                         }
                     ) {
                         Text(
-                            text = if (isActive) {
-                                stringResource(R.string.today_active_now)
-                            } else {
-                                stringResource(R.string.today_upcoming)
-                            },
-                            style = MaterialTheme.typography.labelSmall,
+                            text = if (isActive) strings.activeNow else strings.upcoming,
+                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = preferredLanguage.fontFamily),
                             fontWeight = FontWeight.SemiBold,
                             color = if (isActive) {
                                 MaterialTheme.colorScheme.onPrimary
@@ -422,12 +434,12 @@ private fun TrikalaSandhyaHeroCard(
                 }
 
                 Text(
-                    text = if (scriptMode == ScriptMode.DEVANAGARI) {
-                        heroWindow.period.titleDevanagari
-                    } else {
-                        heroWindow.period.titleIast
-                    },
-                    style = MaterialTheme.typography.headlineMedium,
+                    text = IndicScriptTransliterator.render(
+                        heroWindow.period.titleDevanagari,
+                        heroWindow.period.titleIast,
+                        preferredLanguage
+                    ),
+                    style = MaterialTheme.typography.headlineMedium.copy(fontFamily = preferredLanguage.fontFamily),
                     color = MaterialTheme.colorScheme.onSurface
                 )
 
@@ -453,19 +465,19 @@ private fun TrikalaSandhyaHeroCard(
                 ) {
                     SolarTimeCell(
                         icon = Icons.Outlined.WbTwilight,
-                        label = stringResource(R.string.today_sunrise),
+                        label = strings.sunrise,
                         time = panchang.formattedSunrise,
                         modifier = Modifier.weight(1f)
                     )
                     SolarTimeCell(
                         icon = Icons.Outlined.WbSunny,
-                        label = stringResource(R.string.today_solar_noon),
+                        label = strings.solarNoon,
                         time = panchang.formattedSolarNoon,
                         modifier = Modifier.weight(1f)
                     )
                     SolarTimeCell(
                         icon = Icons.Outlined.NightsStay,
-                        label = stringResource(R.string.today_sunset),
+                        label = strings.sunset,
                         time = panchang.formattedSunset,
                         modifier = Modifier.weight(1f)
                     )
@@ -485,7 +497,7 @@ private fun TrikalaSandhyaHeroCard(
                     SandhyaWindowRow(
                         window = window,
                         isSelectedForSankalpa = window.period == selectedPeriod,
-                        scriptMode = scriptMode,
+                        preferredLanguage = preferredLanguage,
                         onClick = { onSelectPeriod(window.period) }
                     )
                 }
@@ -509,11 +521,11 @@ private fun TrikalaSandhyaHeroCard(
                         ),
                         shape = MaterialTheme.shapes.medium,
                         modifier = Modifier
-                            .weight(1.3f)
+                            .weight(1f)
                             .heightIn(min = 48.dp)
                             .testTag("today_start_pratah_button")
                     ) {
-                        Text("Start Prātaḥ (20)", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(strings.pratahSandhya, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     OutlinedButton(
                         onClick = onOpenSayamSandhya,
@@ -524,7 +536,7 @@ private fun TrikalaSandhyaHeroCard(
                             .heightIn(min = 48.dp)
                             .testTag("today_start_sayam_button")
                     ) {
-                        Text("Sāyaṃ", maxLines = 1)
+                        Text(strings.sayamSandhya, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 } else {
                     OutlinedButton(
@@ -536,7 +548,7 @@ private fun TrikalaSandhyaHeroCard(
                             .heightIn(min = 48.dp)
                             .testTag("today_start_pratah_button")
                     ) {
-                        Text("Prātaḥ", maxLines = 1)
+                        Text(strings.pratahSandhya, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     Button(
                         onClick = onOpenSayamSandhya,
@@ -546,11 +558,11 @@ private fun TrikalaSandhyaHeroCard(
                         ),
                         shape = MaterialTheme.shapes.medium,
                         modifier = Modifier
-                            .weight(1.3f)
+                            .weight(1f)
                             .heightIn(min = 48.dp)
                             .testTag("today_start_sayam_button")
                     ) {
-                        Text("Start Sāyaṃ (20)", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(strings.sayamSandhya, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -593,7 +605,7 @@ private fun SolarTimeCell(
 private fun SandhyaWindowRow(
     window: SandhyaWindow,
     isSelectedForSankalpa: Boolean,
-    scriptMode: ScriptMode,
+    preferredLanguage: IndicLanguage,
     onClick: () -> Unit
 ) {
     val dotColor = when (window.status) {
@@ -624,12 +636,12 @@ private fun SandhyaWindowRow(
         )
         Spacer(modifier = Modifier.width(10.dp))
         Text(
-            text = if (scriptMode == ScriptMode.DEVANAGARI) {
-                window.period.titleDevanagari
-            } else {
-                window.period.titleIast
-            },
-            style = MaterialTheme.typography.titleSmall,
+            text = IndicScriptTransliterator.render(
+                window.period.titleDevanagari,
+                window.period.titleIast,
+                preferredLanguage
+            ),
+            style = MaterialTheme.typography.titleSmall.copy(fontFamily = preferredLanguage.fontFamily),
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -653,13 +665,17 @@ private fun SandhyaWindowRow(
 @Composable
 private fun SankalpaCard(
     sankalpa: SankalpaResult,
-    scriptMode: ScriptMode,
+    preferredLanguage: IndicLanguage,
     expanded: Boolean,
     onToggleExpand: () -> Unit,
-    onSelectScript: (ScriptMode) -> Unit,
+    onOpenLanguagePicker: () -> Unit,
     onCopy: () -> Unit,
     onOpenFullScreen: () -> Unit
 ) {
+    val strings = LocalAppStrings.current
+    val renderedFull = remember(sankalpa, preferredLanguage) {
+        IndicScriptTransliterator.render(sankalpa.devanagariFull, sankalpa.iastFull, preferredLanguage)
+    }
     PaperCard(
         modifier = Modifier.testTag("today_sankalpa_card"),
         contentPadding = PaddingValues(16.dp)
@@ -671,23 +687,24 @@ private fun SankalpaCard(
         ) {
             Column {
                 Text(
-                    text = stringResource(R.string.today_sankalpa_title),
-                    style = MaterialTheme.typography.titleMedium,
+                    text = strings.dailySankalpa,
+                    style = MaterialTheme.typography.titleMedium.copy(fontFamily = preferredLanguage.fontFamily),
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = if (scriptMode == ScriptMode.DEVANAGARI) {
-                        sankalpa.period.titleDevanagari
-                    } else {
-                        sankalpa.period.titleIast
-                    },
-                    style = MaterialTheme.typography.labelSmall,
+                    text = IndicScriptTransliterator.render(
+                        sankalpa.period.titleDevanagari,
+                        sankalpa.period.titleIast,
+                        preferredLanguage
+                    ),
+                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = preferredLanguage.fontFamily),
                     color = MaterialTheme.colorScheme.primary
                 )
             }
-            ScriptTogglePill(
-                scriptMode = scriptMode,
-                onSelect = onSelectScript
+            LanguageChip(
+                selectedLanguage = preferredLanguage,
+                onClick = onOpenLanguagePicker,
+                compact = true
             )
         }
 
@@ -695,9 +712,9 @@ private fun SankalpaCard(
 
         if (!expanded) {
             Text(
-                text = sankalpa.previewText(scriptMode),
+                text = renderedFull,
                 style = MaterialTheme.typography.bodyLarge.copy(
-                    fontFamily = DevanagariSerifFont,
+                    fontFamily = preferredLanguage.fontFamily,
                     lineHeight = 27.sp
                 ),
                 color = MaterialTheme.colorScheme.onSurface,
@@ -715,9 +732,9 @@ private fun SankalpaCard(
             exit = shrinkVertically(animationSpec = tween(200)) + fadeOut()
         ) {
             Text(
-                text = sankalpa.fullText(scriptMode),
+                text = renderedFull,
                 style = MaterialTheme.typography.bodyLarge.copy(
-                    fontFamily = DevanagariSerifFont,
+                    fontFamily = preferredLanguage.fontFamily,
                     fontSize = 17.sp,
                     lineHeight = 28.sp
                 ),
@@ -741,11 +758,7 @@ private fun SankalpaCard(
                     .heightIn(min = 48.dp)
                     .testTag("sankalpa_expand_button")
             ) {
-                Text(
-                    text = stringResource(
-                        if (expanded) R.string.today_sankalpa_collapse else R.string.today_sankalpa_expand
-                    )
-                )
+                Text(text = if (expanded) strings.collapse else strings.expandFullMantra)
             }
 
             OutlinedButton(
@@ -758,12 +771,12 @@ private fun SankalpaCard(
             ) {
                 Icon(
                     imageVector = Icons.Filled.ContentCopy,
-                    contentDescription = stringResource(R.string.today_sankalpa_copy),
+                    contentDescription = strings.copy,
                     modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = stringResource(R.string.today_sankalpa_copy),
+                    text = strings.copy,
                     style = MaterialTheme.typography.labelMedium
                 )
             }
@@ -778,13 +791,13 @@ private fun SankalpaCard(
             ) {
                 Icon(
                     imageVector = Icons.Filled.OpenInFull,
-                    contentDescription = stringResource(R.string.today_sankalpa_fullscreen),
+                    contentDescription = strings.fullScreen,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = stringResource(R.string.today_sankalpa_fullscreen),
+                    text = strings.fullScreen,
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -796,11 +809,12 @@ private fun SankalpaCard(
 @Composable
 private fun ExpandableVrataCard(
     panchang: PanchangInfo,
-    scriptMode: ScriptMode,
+    preferredLanguage: IndicLanguage,
     expanded: Boolean,
     onToggleExpand: () -> Unit,
     onOpenYagnopavita: () -> Unit
 ) {
+    val strings = LocalAppStrings.current
     val rotation by animateFloatAsState(
         targetValue = if (expanded) 180f else 0f,
         animationSpec = tween(220),
@@ -808,13 +822,13 @@ private fun ExpandableVrataCard(
     )
     val vrata = panchang.vrataAlert
     val headline = when {
-        panchang.isShravanaPurnima -> stringResource(R.string.yagnopavita_upakarma_badge)
-        vrata != null -> vrata.nameForScript(scriptMode)
-        else -> "Observance"
+        panchang.isShravanaPurnima -> strings.upakarmaDayBadge
+        vrata != null -> IndicScriptTransliterator.render(vrata.nameDevanagari, vrata.nameIast, preferredLanguage)
+        else -> strings.observance
     }
     val summary = when {
-        panchang.isShravanaPurnima -> "Sacred Upakarma · Tap for ritual guidance"
-        vrata != null -> vrata.detailForScript(scriptMode)
+        panchang.isShravanaPurnima -> strings.upakarmaSummary
+        vrata != null -> if (preferredLanguage.scriptFamily == IndicScriptFamily.LATIN_IAST) vrata.detailIast else IndicScriptTransliterator.render(vrata.detailDevanagari, vrata.detailIast, preferredLanguage)
         else -> ""
     }
 
@@ -840,7 +854,7 @@ private fun ExpandableVrataCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = headline,
-                    style = MaterialTheme.typography.titleSmall.copy(fontFamily = DevanagariSerifFont),
+                    style = MaterialTheme.typography.titleSmall.copy(fontFamily = preferredLanguage.fontFamily),
                     color = MaterialTheme.colorScheme.primary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -848,7 +862,7 @@ private fun ExpandableVrataCard(
                 if (summary.isNotBlank()) {
                     Text(
                         text = summary,
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = preferredLanguage.fontFamily),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -857,7 +871,7 @@ private fun ExpandableVrataCard(
             }
             Icon(
                 imageVector = Icons.Filled.ExpandMore,
-                contentDescription = if (expanded) "Collapse Vrata notes" else "Expand Vrata notes",
+                contentDescription = if (expanded) strings.collapse else strings.expandFullMantra,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.rotate(rotation)
             )
@@ -877,9 +891,11 @@ private fun ExpandableVrataCard(
             ) {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                 vrata?.let {
+                    val vName = IndicScriptTransliterator.render(it.nameDevanagari, it.nameIast, preferredLanguage)
+                    val vDetail = if (preferredLanguage.scriptFamily == IndicScriptFamily.LATIN_IAST) it.detailIast else IndicScriptTransliterator.render(it.detailDevanagari, it.detailIast, preferredLanguage)
                     Text(
-                        text = "${it.nameForScript(scriptMode)} — ${it.detailForScript(scriptMode)}",
-                        style = MaterialTheme.typography.bodySmall,
+                        text = "$vName — $vDetail",
+                        style = MaterialTheme.typography.bodySmall.copy(fontFamily = preferredLanguage.fontFamily),
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
@@ -893,7 +909,7 @@ private fun ExpandableVrataCard(
                             .testTag("today_upakarma_badge")
                     ) {
                         Text(
-                            text = "Open Guided Yagnopavita Dharana",
+                            text = strings.openGuidedYagnopavita,
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
@@ -906,16 +922,17 @@ private fun ExpandableVrataCard(
 @Composable
 private fun ExpandableMuhurtaCard(
     muhurtaKaala: MuhurtaKaala,
-    scriptMode: ScriptMode,
+    preferredLanguage: IndicLanguage,
     expanded: Boolean,
     onToggleExpand: () -> Unit
 ) {
+    val strings = LocalAppStrings.current
     val rotation by animateFloatAsState(
         targetValue = if (expanded) 180f else 0f,
         animationSpec = tween(220),
         label = "muhurta_chevron"
     )
-    val summaryText = "Rāhu Kāla ${muhurtaKaala.rahuKaal.formattedStart} · Abhijit ${muhurtaKaala.abhijitMuhurta.formattedStart}"
+    val summaryText = "${strings.rahuKala} ${muhurtaKaala.rahuKaal.formattedStart} · ${strings.abhijitMuhurta} ${muhurtaKaala.abhijitMuhurta.formattedStart}"
 
     PaperCard(
         modifier = Modifier.testTag("today_muhurta_kaala_card"),
@@ -939,13 +956,13 @@ private fun ExpandableMuhurtaCard(
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = stringResource(R.string.today_muhurta_title),
-                    style = MaterialTheme.typography.titleMedium,
+                    text = strings.muhurtaKaala,
+                    style = MaterialTheme.typography.titleMedium.copy(fontFamily = preferredLanguage.fontFamily),
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = summaryText,
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = preferredLanguage.fontFamily),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -953,7 +970,7 @@ private fun ExpandableMuhurtaCard(
             }
             Icon(
                 imageVector = Icons.Filled.ExpandMore,
-                contentDescription = if (expanded) "Collapse Muhurta windows" else "Expand Muhurta windows",
+                contentDescription = if (expanded) strings.collapse else strings.expandFullMantra,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.rotate(rotation)
             )
@@ -977,19 +994,21 @@ private fun ExpandableMuhurtaCard(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     MuhurtaCell(
-                        label = if (scriptMode == ScriptMode.DEVANAGARI) "राहु काल" else "Rāhu Kāla",
-                        subLabel = if (scriptMode == ScriptMode.DEVANAGARI) "Rahu Kaal" else "Avoid new starts",
+                        label = strings.rahuKala,
+                        subLabel = strings.avoidNewStarts,
                         window = muhurtaKaala.rahuKaal,
                         isAuspicious = false,
+                        language = preferredLanguage,
                         modifier = Modifier
                             .weight(1f)
                             .testTag("muhurta_rahu_kaal")
                     )
                     MuhurtaCell(
-                        label = if (scriptMode == ScriptMode.DEVANAGARI) "यमगण्डम्" else "Yamagaṇḍam",
-                        subLabel = if (scriptMode == ScriptMode.DEVANAGARI) "Yamagandam" else "Inauspicious",
+                        label = strings.yamagandam,
+                        subLabel = strings.inauspicious,
                         window = muhurtaKaala.yamagandam,
                         isAuspicious = false,
+                        language = preferredLanguage,
                         modifier = Modifier
                             .weight(1f)
                             .testTag("muhurta_yamagandam")
@@ -1001,19 +1020,21 @@ private fun ExpandableMuhurtaCard(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     MuhurtaCell(
-                        label = if (scriptMode == ScriptMode.DEVANAGARI) "गुलिक काल" else "Gulika Kāla",
-                        subLabel = if (scriptMode == ScriptMode.DEVANAGARI) "Gulika Kaal" else "Saturn segment",
+                        label = strings.gulikaKala,
+                        subLabel = strings.saturnSegment,
                         window = muhurtaKaala.gulikaKaal,
                         isAuspicious = false,
+                        language = preferredLanguage,
                         modifier = Modifier
                             .weight(1f)
                             .testTag("muhurta_gulika_kaal")
                     )
                     MuhurtaCell(
-                        label = if (scriptMode == ScriptMode.DEVANAGARI) "अभिजित् मुहूर्त" else "Abhijit Muhūrta",
-                        subLabel = if (scriptMode == ScriptMode.DEVANAGARI) "Abhijit · Auspicious" else "Auspicious Noon",
+                        label = strings.abhijitMuhurta,
+                        subLabel = strings.auspiciousNoon,
                         window = muhurtaKaala.abhijitMuhurta,
                         isAuspicious = true,
+                        language = preferredLanguage,
                         modifier = Modifier
                             .weight(1f)
                             .testTag("muhurta_abhijit")
@@ -1021,10 +1042,11 @@ private fun ExpandableMuhurtaCard(
                 }
 
                 MuhurtaCell(
-                    label = if (scriptMode == ScriptMode.DEVANAGARI) "ब्राह्म मुहूर्त" else "Brāhma Muhūrta",
-                    subLabel = if (scriptMode == ScriptMode.DEVANAGARI) "Brahma Muhurta · Pre-dawn Japa" else "Sacred pre-dawn window",
+                    label = strings.brahmaMuhurta,
+                    subLabel = strings.sacredPredawn,
                     window = muhurtaKaala.brahmaMuhurta,
                     isAuspicious = true,
+                    language = preferredLanguage,
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("muhurta_brahma")
@@ -1037,32 +1059,62 @@ private fun ExpandableMuhurtaCard(
 @Composable
 private fun ExpandablePanchangCard(
     panchang: PanchangInfo,
-    scriptMode: ScriptMode,
+    preferredLanguage: IndicLanguage,
     expanded: Boolean,
     onToggleExpand: () -> Unit
 ) {
+    val strings = LocalAppStrings.current
     val rotation by animateFloatAsState(
         targetValue = if (expanded) 180f else 0f,
         animationSpec = tween(220),
         label = "panchang_chevron"
     )
-    val tithiDisplay = buildString {
-        append(panchang.tithi.forScript(scriptMode))
-        panchang.formattedTithiEnd?.let { endStr ->
-            append(" ($endStr)")
-        }
+    val tithiName = remember(panchang.tithi, preferredLanguage) {
+        IndicScriptTransliterator.render(panchang.tithi.devanagari, panchang.tithi.iast, preferredLanguage)
+    }
+    val tithiEndSubtitle = remember(panchang.formattedTithiEnd, strings) {
+        panchang.formattedTithiEnd?.let { strings.localizeEndingTime(it) }
+    }
+    val renderTerm: (com.kishan.arghya.data.model.BilingualTerm) -> String = { term ->
+        IndicScriptTransliterator.render(term.devanagari, term.iast, preferredLanguage)
     }
     val rows = listOf(
-        Pair("संवत्सरः · Samvatsara", panchang.samvatsara.forScript(scriptMode)) to
-            Pair("अयनम् · Ayana", panchang.ayana.forScript(scriptMode)),
-        Pair("ऋतुः · Ritu", panchang.ritu.forScript(scriptMode)) to
-            Pair("मासः · Masa", panchang.masa.forScript(scriptMode)),
-        Pair("पक्षः · Paksha", panchang.paksha.forScript(scriptMode)) to
-            Pair("तिथिः · Tithi", tithiDisplay),
-        Pair("वासरः · Vasara", panchang.vasara.forScript(scriptMode)) to
-            Pair("नक्षत्रम् · Nakshatra", panchang.nakshatra.forScript(scriptMode)),
-        Pair("योगः · Yoga", panchang.yoga.forScript(scriptMode)) to
-            Pair("करणम् · Karana", panchang.karana.forScript(scriptMode))
+        PanchangCellData(
+            label = strings.samvatsara,
+            value = renderTerm(panchang.samvatsara)
+        ) to PanchangCellData(
+            label = strings.ayana,
+            value = renderTerm(panchang.ayana)
+        ),
+        PanchangCellData(
+            label = strings.ritu,
+            value = renderTerm(panchang.ritu)
+        ) to PanchangCellData(
+            label = strings.masa,
+            value = renderTerm(panchang.masa)
+        ),
+        PanchangCellData(
+            label = strings.paksha,
+            value = renderTerm(panchang.paksha)
+        ) to PanchangCellData(
+            label = strings.tithi,
+            value = tithiName,
+            subtitle = tithiEndSubtitle
+        ),
+        PanchangCellData(
+            label = strings.vasara,
+            value = renderTerm(panchang.vasara)
+        ) to PanchangCellData(
+            label = strings.nakshatra,
+            value = renderTerm(panchang.nakshatra)
+        ),
+        PanchangCellData(
+            label = strings.yoga,
+            value = renderTerm(panchang.yoga)
+        ) to PanchangCellData(
+            label = strings.karana,
+            value = renderTerm(panchang.karana)
+        )
     )
 
     PaperCard(
@@ -1087,13 +1139,13 @@ private fun ExpandablePanchangCard(
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = stringResource(R.string.today_panchang_title),
-                    style = MaterialTheme.typography.titleMedium,
+                    text = strings.todaysPanchangam,
+                    style = MaterialTheme.typography.titleMedium.copy(fontFamily = preferredLanguage.fontFamily),
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = "${panchang.samvatsara.forScript(scriptMode)} · ${panchang.masa.forScript(scriptMode)} · ${panchang.dataSource.label}",
-                    style = MaterialTheme.typography.labelSmall,
+                    text = "${renderTerm(panchang.samvatsara)} · ${renderTerm(panchang.masa)}",
+                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = preferredLanguage.fontFamily),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -1101,7 +1153,7 @@ private fun ExpandablePanchangCard(
             }
             Icon(
                 imageVector = Icons.Filled.ExpandMore,
-                contentDescription = if (expanded) "Collapse Panchangam details" else "Expand Panchangam details",
+                contentDescription = if (expanded) strings.collapse else strings.expandFullMantra,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.rotate(rotation)
             )
@@ -1125,10 +1177,19 @@ private fun ExpandablePanchangCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.Top
                     ) {
-                        PanchangCell(label = left.first, value = left.second, modifier = Modifier.weight(1f))
-                        PanchangCell(label = right.first, value = right.second, modifier = Modifier.weight(1f))
+                        PanchangCell(
+                            data = left,
+                            language = preferredLanguage,
+                            modifier = Modifier.weight(1f)
+                        )
+                        PanchangCell(
+                            data = right,
+                            language = preferredLanguage,
+                            modifier = Modifier.weight(1f)
+                        )
                     }
                     if (idx < rows.lastIndex) {
                         HorizontalDivider(color = MaterialTheme.colorScheme.outline)
@@ -1139,129 +1200,12 @@ private fun ExpandablePanchangCard(
     }
 }
 
-@Composable
-private fun MudraGuideQuickCard(
-    scriptMode: ScriptMode,
-    onOpenMudraGuide: () -> Unit
-) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.large)
-            .clickable(onClick = onOpenMudraGuide)
-            .testTag("today_mudra_guide_card"),
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 64.dp)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    text = if (scriptMode == ScriptMode.DEVANAGARI) {
-                        "गायत्री मुद्राः · 24 + 8 Mudrās"
-                    } else {
-                        "Gāyatrī Mudrās · 24 Pūrva + 8 Uttara"
-                    },
-                    style = MaterialTheme.typography.titleSmall.copy(fontFamily = DevanagariSerifFont),
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = "Interactive hand-posture guide, shlokas & practice tracker",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-            Surface(
-                shape = RoundedCornerShape(50),
-                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
-            ) {
-                Text(
-                    text = "Open",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                )
-            }
-        }
-    }
-}
+private data class PanchangCellData(
+    val label: String,
+    val value: String,
+    val subtitle: String? = null
+)
 
-@Composable
-private fun YagnopavitaQuickCard(
-    isUpakarmaDay: Boolean,
-    scriptMode: ScriptMode,
-    onOpenYagnopavita: () -> Unit
-) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.large)
-            .clickable(onClick = onOpenYagnopavita)
-            .testTag("today_yagnopavita_card"),
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp,
-        border = BorderStroke(
-            width = 1.dp,
-            color = if (isUpakarmaDay) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
-        )
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 64.dp)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    text = if (scriptMode == ScriptMode.DEVANAGARI) {
-                        "यज्ञोपवीत धारणम् · Yagnopavita"
-                    } else {
-                        "Yajñopavīta Dhāraṇam"
-                    },
-                    style = MaterialTheme.typography.titleSmall.copy(fontFamily = DevanagariSerifFont),
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = if (isUpakarmaDay) {
-                        "Shravana Purnima · Change sacred thread with guided Sankalpa & Japa"
-                    } else {
-                        "5-step offline guide · Sankalpa, Swara Mantra & Gayatri Japa (10/28/108)"
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-            Surface(
-                shape = RoundedCornerShape(50),
-                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
-            ) {
-                Text(
-                    text = "Open",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                )
-            }
-        }
-    }
-}
 
 @Composable
 private fun MuhurtaCell(
@@ -1269,6 +1213,7 @@ private fun MuhurtaCell(
     subLabel: String,
     window: TimeWindow,
     isAuspicious: Boolean,
+    language: IndicLanguage,
     modifier: Modifier = Modifier
 ) {
     val borderColor = when {
@@ -1301,7 +1246,7 @@ private fun MuhurtaCell(
             ) {
                 Text(
                     text = label,
-                    style = MaterialTheme.typography.labelLarge.copy(fontFamily = DevanagariSerifFont),
+                    style = MaterialTheme.typography.labelLarge.copy(fontFamily = language.fontFamily),
                     color = if (isAuspicious) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -1318,7 +1263,7 @@ private fun MuhurtaCell(
             }
             Text(
                 text = subLabel,
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.labelSmall.copy(fontFamily = language.fontFamily),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -1338,27 +1283,36 @@ private fun MuhurtaCell(
 
 @Composable
 private fun PanchangCell(
-    label: String,
-    value: String,
+    data: PanchangCellData,
+    language: IndicLanguage,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
-            text = label,
+            text = data.label,
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
         Text(
-            text = value,
+            text = data.value,
             style = MaterialTheme.typography.titleSmall.copy(
-                fontFamily = DevanagariSerifFont,
+                fontFamily = language.fontFamily,
                 fontSize = 15.sp
             ),
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
+        data.subtitle?.let { sub ->
+            Text(
+                text = sub,
+                style = MaterialTheme.typography.bodySmall.copy(fontFamily = language.fontFamily),
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }

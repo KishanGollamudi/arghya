@@ -15,6 +15,7 @@ import com.kishan.arghya.data.local.RitualRepository
 import com.kishan.arghya.data.local.SlokaDatabase
 import com.kishan.arghya.data.local.SlokaRepository
 import com.kishan.arghya.data.local.UserProfileStore
+import com.kishan.arghya.data.model.AchamanamType
 import com.kishan.arghya.data.model.AppThemeMode
 import com.kishan.arghya.data.model.CityKshetra
 import com.kishan.arghya.data.model.CityKshetraDirectory
@@ -114,6 +115,7 @@ class ArghyaViewModel(application: Application) : AndroidViewModel(application) 
 
     private val _readerTarget = MutableStateFlow<ReaderTarget?>(null)
     val readerTarget: StateFlow<ReaderTarget?> = _readerTarget.asStateFlow()
+    private var returnToReaderTarget: ReaderTarget? = null
 
     private val _selectedSandhyaPeriod = MutableStateFlow<SandhyaPeriod?>(null)
 
@@ -207,10 +209,18 @@ class ArghyaViewModel(application: Application) : AndroidViewModel(application) 
             _yagnopavitaMantras.value = loadYagnopavitaMantras()
         }
         viewModelScope.launch {
-            _pratahRitual.value = runCatching { ritualRepository.loadRitual(RitualKind.PRATAH_SANDHYA) }.getOrDefault(_pratahRitual.value)
-            _sayamRitual.value = runCatching { ritualRepository.loadRitual(RitualKind.SAYAM_SANDHYA) }.getOrDefault(_sayamRitual.value)
-            _yagnopavitaRitual.value = runCatching { ritualRepository.loadRitual(RitualKind.YAGNOPAVITA) }.getOrDefault(_yagnopavitaRitual.value)
-            _mudraCatalog.value = runCatching { ritualRepository.loadMudras() }.getOrDefault(MudraCatalog())
+            _pratahRitual.value = runCatching { ritualRepository.loadRitual(RitualKind.PRATAH_SANDHYA) }
+                .onFailure { android.util.Log.e("ArghyaViewModel", "Failed to load Pratah Sandhya JSON", it) }
+                .getOrDefault(_pratahRitual.value)
+            _sayamRitual.value = runCatching { ritualRepository.loadRitual(RitualKind.SAYAM_SANDHYA) }
+                .onFailure { android.util.Log.e("ArghyaViewModel", "Failed to load Sayam Sandhya JSON", it) }
+                .getOrDefault(_sayamRitual.value)
+            _yagnopavitaRitual.value = runCatching { ritualRepository.loadRitual(RitualKind.YAGNOPAVITA) }
+                .onFailure { android.util.Log.e("ArghyaViewModel", "Failed to load Yagnopavita JSON", it) }
+                .getOrDefault(_yagnopavitaRitual.value)
+            _mudraCatalog.value = runCatching { ritualRepository.loadMudras() }
+                .onFailure { android.util.Log.e("ArghyaViewModel", "Failed to load Mudras JSON", it) }
+                .getOrDefault(MudraCatalog())
         }
         // Observe location preferences from DataStore
         viewModelScope.launch {
@@ -320,19 +330,34 @@ class ArghyaViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun openPratahSandhya() {
+        returnToReaderTarget = null
         _readerTarget.value = ReaderTarget.PratahSandhya
     }
 
     fun openSayamSandhya() {
+        returnToReaderTarget = null
         _readerTarget.value = ReaderTarget.SayamSandhya
     }
 
     fun openMudraGuide(group: MudraGroup = MudraGroup.PURVA) {
+        val current = _readerTarget.value
+        if (current == ReaderTarget.PratahSandhya || current == ReaderTarget.SayamSandhya) {
+            returnToReaderTarget = current
+        } else {
+            returnToReaderTarget = null
+        }
         _readerTarget.value = ReaderTarget.MudraGuide(group)
     }
 
     fun closeReader() {
-        _readerTarget.value = null
+        val prev = returnToReaderTarget
+        if (_readerTarget.value is ReaderTarget.MudraGuide && prev != null) {
+            returnToReaderTarget = null
+            _readerTarget.value = prev
+        } else {
+            returnToReaderTarget = null
+            _readerTarget.value = null
+        }
     }
 
     fun updateSearchQuery(query: String) {
@@ -388,6 +413,12 @@ class ArghyaViewModel(application: Application) : AndroidViewModel(application) 
     fun setYagnopavitaThreadMode(mode: String) {
         viewModelScope.launch {
             profileStore.updateYagnopavitaThreadMode(mode)
+        }
+    }
+
+    fun setAchamanamType(type: AchamanamType) {
+        viewModelScope.launch {
+            profileStore.updateAchamanamType(type)
         }
     }
 

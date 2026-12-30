@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -104,6 +105,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.kishan.arghya.data.local.MudraCatalog
 import com.kishan.arghya.data.local.RitualRepository
+import com.kishan.arghya.data.model.AchamanamType
 import com.kishan.arghya.data.model.BodyTouchCue
 import com.kishan.arghya.data.model.MudraGroup
 import com.kishan.arghya.data.model.PanchangInfo
@@ -114,6 +116,8 @@ import com.kishan.arghya.data.model.UserProfile
 import com.kishan.arghya.domain.IndicLanguage
 import com.kishan.arghya.domain.IndicScriptFamily
 import com.kishan.arghya.domain.IndicScriptTransliterator
+import com.kishan.arghya.domain.LocalAppStrings
+import com.kishan.arghya.ui.components.AchamanamSelectorCard
 import com.kishan.arghya.ui.components.LanguageChip
 import com.kishan.arghya.ui.components.LanguagePickerSheet
 import com.kishan.arghya.ui.components.MudraArtwork
@@ -139,6 +143,8 @@ fun RitualRunnerScreen(
     showBilingualSideBySide: Boolean,
     swaraColorCodingEnabled: Boolean,
     practicedMudraIds: Set<String>,
+    achamanamType: AchamanamType,
+    onAchamanamTypeChange: (AchamanamType) -> Unit,
     onSelectLanguage: (String) -> Unit,
     onToggleBilingual: (Boolean) -> Unit,
     onToggleSwara: (Boolean) -> Unit,
@@ -148,9 +154,48 @@ fun RitualRunnerScreen(
     onComplete: () -> Unit
 ) {
     BackHandler(onBack = onBack)
+    val strings = LocalAppStrings.current
 
     val steps = ritual.steps
-    if (steps.isEmpty()) return
+    if (steps.isEmpty()) {
+        Scaffold(
+            containerColor = MaterialTheme.colorScheme.background,
+            contentWindowInsets = WindowInsets.safeDrawing,
+            topBar = {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.background)
+                        .statusBarsPadding()
+                        .padding(horizontal = 4.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back",
+                            tint = MaterialTheme.colorScheme.onBackground
+                        )
+                    }
+                    Text(
+                        text = ritual.titleIast.ifBlank { "Loading ritual…" },
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                }
+            }
+        ) { pad ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(pad),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+            }
+        }
+        return
+    }
 
     var stepIndex by rememberSaveable(ritual.id) { mutableIntStateOf(0) }
     var fontScale by rememberSaveable { mutableFloatStateOf(1.05f) }
@@ -188,6 +233,7 @@ fun RitualRunnerScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(MaterialTheme.colorScheme.background)
+                    .statusBarsPadding()
             ) {
                 Row(
                     modifier = Modifier
@@ -218,8 +264,8 @@ fun RitualRunnerScreen(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "Step ${safeIndex + 1} of ${steps.size} · ${currentStep.chipLabel}",
-                            style = MaterialTheme.typography.labelSmall,
+                            text = "${strings.stepOf(safeIndex + 1, steps.size)} · ${currentStep.chipLabel}",
+                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = preferredLanguage.fontFamily),
                             color = MaterialTheme.colorScheme.primary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -264,7 +310,7 @@ fun RitualRunnerScreen(
                     FilterChip(
                         selected = keepScreenOn,
                         onClick = { keepScreenOn = !keepScreenOn },
-                        label = { Text("Screen On", style = MaterialTheme.typography.labelSmall) },
+                        label = { Text(strings.screenOn, style = MaterialTheme.typography.labelSmall) },
                         leadingIcon = {
                             Icon(Icons.Outlined.LightMode, contentDescription = null, modifier = Modifier.size(16.dp))
                         },
@@ -274,7 +320,7 @@ fun RitualRunnerScreen(
                         FilterChip(
                             selected = swaraColorCodingEnabled,
                             onClick = { onToggleSwara(!swaraColorCodingEnabled) },
-                            label = { Text("Swara Colors", style = MaterialTheme.typography.labelSmall) },
+                            label = { Text(strings.swaraColors, style = MaterialTheme.typography.labelSmall) },
                             leadingIcon = {
                                 Icon(Icons.Outlined.Palette, contentDescription = null, modifier = Modifier.size(16.dp))
                             },
@@ -284,7 +330,7 @@ fun RitualRunnerScreen(
                     FilterChip(
                         selected = showBilingualSideBySide,
                         onClick = { onToggleBilingual(!showBilingualSideBySide) },
-                        label = { Text("+ IAST", style = MaterialTheme.typography.labelSmall) },
+                        label = { Text(strings.plusIast, style = MaterialTheme.typography.labelSmall) },
                         modifier = Modifier.heightIn(min = 48.dp)
                     )
                 }
@@ -373,7 +419,7 @@ fun RitualRunnerScreen(
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Previous")
+                            Text(strings.previous)
                         }
                         Button(
                             onClick = {
@@ -390,7 +436,7 @@ fun RitualRunnerScreen(
                                 .heightIn(min = 48.dp)
                                 .testTag("ritual_next_button")
                         ) {
-                            Text(if (safeIndex < steps.lastIndex) "Next Step" else "Complete Ritual")
+                            Text(if (safeIndex < steps.lastIndex) strings.nextStep else strings.completeRitual)
                             Spacer(modifier = Modifier.width(6.dp))
                             Icon(
                                 imageVector = if (safeIndex < steps.lastIndex) Icons.AutoMirrored.Filled.ArrowForward else Icons.Filled.CheckCircle,
@@ -473,56 +519,79 @@ fun RitualRunnerScreen(
                         )
                     }
 
-                    // Main Mantra Block
-                    if (step.mantraDevanagari.isNotBlank() || step.mantraIast.isNotBlank()) {
-                        val resolvedDev = remember(step.mantraDevanagari, panchang, profile) {
-                            RitualRepository.resolvePlaceholders(step.mantraDevanagari, panchang, profile, isIast = false)
-                        }
-                        val resolvedIast = remember(step.mantraIast, panchang, profile) {
-                            RitualRepository.resolvePlaceholders(step.mantraIast, panchang, profile, isIast = true)
-                        }
-                        RitualMantraBlock(
-                            label = "Mantra",
-                            devanagari = resolvedDev,
-                            iast = resolvedIast,
-                            language = preferredLanguage,
-                            showBilingual = showBilingualSideBySide,
-                            fontScale = fontScale,
-                            swaraColorCodingEnabled = swaraColorCodingEnabled
-                        )
-                    }
+                    val isAchamanamStep = step.id.endsWith("_achamanam") && !step.id.contains("mantrachamanam")
 
-                    // Optional Shloka Block (e.g. 24 Purva Mudras / 8 Uttara Mudras verbatim verses)
-                    if (step.shlokaDevanagari.isNotBlank() || step.shlokaIast.isNotBlank()) {
-                        RitualMantraBlock(
-                            label = "Traditional Śloka",
-                            devanagari = step.shlokaDevanagari,
-                            iast = step.shlokaIast,
-                            language = preferredLanguage,
-                            showBilingual = showBilingualSideBySide,
-                            fontScale = fontScale,
-                            swaraColorCodingEnabled = false
-                        )
-                    }
-
-                    // Interactive Body-Touch Cues (24 Keshava names, Karanyasa, Anganyasa)
-                    if (step.touchCues.isNotEmpty()) {
-                        RitualTouchCuesCard(
-                            touchCues = step.touchCues,
+                    if (isAchamanamStep) {
+                        AchamanamSelectorCard(
+                            selectedType = achamanamType,
+                            onSelectType = { type ->
+                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                onAchamanamTypeChange(type)
+                            },
                             checkedIds = checkedIds,
-                            language = preferredLanguage,
-                            showBilingual = showBilingualSideBySide,
-                            onToggle = { id ->
+                            onToggleCue = { id ->
                                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 checkedIds[id] = !(checkedIds[id] ?: false)
-                            }
+                            },
+                            language = preferredLanguage,
+                            showBilingual = showBilingualSideBySide,
+                            fontScale = fontScale,
+                            swaraColorCodingEnabled = swaraColorCodingEnabled,
+                            onOpenLanguageSheet = { showLanguageSheet = true }
                         )
+                    } else {
+                        // Main Mantra Block
+                        if (step.mantraDevanagari.isNotBlank() || step.mantraIast.isNotBlank()) {
+                            val resolvedDev = remember(step.mantraDevanagari, panchang, profile) {
+                                RitualRepository.resolvePlaceholders(step.mantraDevanagari, panchang, profile, isIast = false)
+                            }
+                            val resolvedIast = remember(step.mantraIast, panchang, profile) {
+                                RitualRepository.resolvePlaceholders(step.mantraIast, panchang, profile, isIast = true)
+                            }
+                            RitualMantraBlock(
+                                label = strings.mantraLabel,
+                                devanagari = resolvedDev,
+                                iast = resolvedIast,
+                                language = preferredLanguage,
+                                showBilingual = showBilingualSideBySide,
+                                fontScale = fontScale,
+                                swaraColorCodingEnabled = swaraColorCodingEnabled
+                            )
+                        }
+
+                        // Optional Shloka Block (e.g. 24 Purva Mudras / 8 Uttara Mudras verbatim verses)
+                        if (step.shlokaDevanagari.isNotBlank() || step.shlokaIast.isNotBlank()) {
+                            RitualMantraBlock(
+                                label = strings.shlokaLabel,
+                                devanagari = step.shlokaDevanagari,
+                                iast = step.shlokaIast,
+                                language = preferredLanguage,
+                                showBilingual = showBilingualSideBySide,
+                                fontScale = fontScale,
+                                swaraColorCodingEnabled = false
+                            )
+                        }
+
+                        // Interactive Body-Touch Cues (24 Keshava names, Karanyasa, Anganyasa)
+                        if (step.touchCues.isNotEmpty()) {
+                            RitualTouchCuesCard(
+                                touchCues = step.touchCues,
+                                checkedIds = checkedIds,
+                                language = preferredLanguage,
+                                showBilingual = showBilingualSideBySide,
+                                onOpenLanguageSheet = { showLanguageSheet = true },
+                                onToggle = { id ->
+                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    checkedIds[id] = !(checkedIds[id] ?: false)
+                                }
+                            )
+                        }
                     }
 
                     // Interactive Checklist (9 Marjana, 4 Tarpanam, 7 Digdevata, 16 Upacharas)
                     if (step.checklist.isNotEmpty()) {
                         RitualChecklistCard(
-                            title = "Interactive Checklist",
+                            title = strings.interactiveChecklist,
                             items = step.checklist,
                             checkedIds = checkedIds,
                             language = preferredLanguage,
@@ -543,6 +612,7 @@ fun RitualRunnerScreen(
                             mudras = groupMudras,
                             practicedIds = practicedMudraIds,
                             language = preferredLanguage,
+                            onOpenLanguageSheet = { showLanguageSheet = true },
                             onTogglePracticed = { id ->
                                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 onToggleMudraPracticed(id)
@@ -683,11 +753,12 @@ fun RitualMantraBlock(
             }
         }
         if (showBilingual && language.scriptFamily != IndicScriptFamily.LATIN_IAST && iast.isNotBlank()) {
+            val strings = LocalAppStrings.current
             Spacer(modifier = Modifier.height(14.dp))
             HorizontalDivider(color = MaterialTheme.colorScheme.outline)
             Spacer(modifier = Modifier.height(12.dp))
             Text(
-                text = "English (IAST)",
+                text = strings.englishIastLabel,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -713,8 +784,10 @@ fun RitualTouchCuesCard(
     checkedIds: Map<String, Boolean>,
     language: IndicLanguage,
     showBilingual: Boolean,
+    onOpenLanguageSheet: (() -> Unit)? = null,
     onToggle: (String) -> Unit
 ) {
+    val strings = LocalAppStrings.current
     val doneCount = touchCues.count { checkedIds[it.id] == true }
     PaperCard(contentPadding = PaddingValues(14.dp)) {
         Row(
@@ -723,8 +796,8 @@ fun RitualTouchCuesCard(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = "Body-Touch & Gesture Cues",
-                style = MaterialTheme.typography.titleSmall,
+                text = strings.bodyTouchCuesTitle,
+                style = MaterialTheme.typography.titleSmall.copy(fontFamily = language.fontFamily),
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
@@ -751,44 +824,88 @@ fun RitualTouchCuesCard(
                         if (done) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
                     )
                 ) {
-                    Row(
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(min = 48.dp)
-                            .padding(horizontal = 10.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            .padding(horizontal = 10.dp, vertical = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(
-                            imageVector = if (done) Icons.Filled.CheckCircle else Icons.Outlined.CheckCircle,
-                            contentDescription = if (done) "Done" else "Mark done",
-                            tint = if (done) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = renderedName,
-                                style = MaterialTheme.typography.bodyMedium.copy(
-                                    fontFamily = language.fontFamily,
-                                    fontWeight = FontWeight.SemiBold
-                                ),
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            if (showBilingual && language.scriptFamily != IndicScriptFamily.LATIN_IAST && cue.nameIast.isNotBlank()) {
-                                Text(
-                                    text = cue.nameIast,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                        if (cue.drawableName.isNotBlank()) {
+                            Box(
+                                modifier = Modifier.fillMaxWidth(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                MudraArtwork(
+                                    gestureType = "anjali",
+                                    mudraName = cue.nameIast,
+                                    drawableName = cue.drawableName,
+                                    zoomSubtitle = cue.action,
+                                    modifier = Modifier
+                                        .widthIn(max = 176.dp)
+                                        .fillMaxWidth(0.56f)
+                                        .heightIn(min = 170.dp, max = 235.dp)
                                 )
                             }
-                            Text(
-                                text = cue.action,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary
+                        }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Icon(
+                                imageVector = if (done) Icons.Filled.CheckCircle else Icons.Outlined.CheckCircle,
+                                contentDescription = if (done) "Done" else "Mark done",
+                                tint = if (done) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(20.dp)
                             )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = renderedName,
+                                    style = MaterialTheme.typography.bodyMedium.copy(
+                                        fontFamily = language.fontFamily,
+                                        fontWeight = FontWeight.SemiBold
+                                    ),
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                if (showBilingual && language.scriptFamily != IndicScriptFamily.LATIN_IAST && cue.nameIast.isNotBlank()) {
+                                    Text(
+                                        text = cue.nameIast,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                Text(
+                                    text = cue.action,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
                         }
                     }
                 }
+            }
+        }
+        if (onOpenLanguageSheet != null) {
+            Spacer(modifier = Modifier.height(10.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = strings.switchScriptHint,
+                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = language.fontFamily),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                LanguageChip(
+                    selectedLanguage = language,
+                    onClick = onOpenLanguageSheet,
+                    compact = true
+                )
             }
         }
     }
@@ -900,9 +1017,11 @@ private fun InlineMudraCarouselCard(
     mudras: List<com.kishan.arghya.data.model.MudraItem>,
     practicedIds: Set<String>,
     language: IndicLanguage,
+    onOpenLanguageSheet: () -> Unit,
     onTogglePracticed: (String) -> Unit,
     onOpenFullGuide: () -> Unit
 ) {
+    val strings = LocalAppStrings.current
     PaperCard(contentPadding = PaddingValues(14.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -911,13 +1030,13 @@ private fun InlineMudraCarouselCard(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = if (group == MudraGroup.PURVA) "Interactive 24 Pūrva Mudrās" else "Interactive 8 Uttara Mudrās",
-                    style = MaterialTheme.typography.titleSmall,
+                    text = if (group == MudraGroup.PURVA) strings.purvaTabLabel else strings.uttaraTabLabel,
+                    style = MaterialTheme.typography.titleSmall.copy(fontFamily = language.fontFamily),
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = "Swipe & tap checkmarks as you perform each posture",
-                    style = MaterialTheme.typography.labelSmall,
+                    text = strings.mudraGuideSubtitle,
+                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = language.fontFamily),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -927,7 +1046,7 @@ private fun InlineMudraCarouselCard(
                     .heightIn(min = 48.dp)
                     .testTag("ritual_open_full_mudra_guide")
             ) {
-                Text("Full Guide", style = MaterialTheme.typography.labelLarge)
+                Text(strings.fullGuide, style = MaterialTheme.typography.labelLarge)
             }
         }
         Spacer(modifier = Modifier.height(8.dp))
@@ -953,8 +1072,12 @@ private fun InlineMudraCarouselCard(
                     ) {
                         MudraArtwork(
                             gestureType = mudra.gestureType,
-                            mudraName = mudra.nameIast,
-                            modifier = Modifier.size(84.dp)
+                            mudraName = "${mudra.number}. ${mudra.nameIast}",
+                            drawableName = mudra.drawableName,
+                            zoomSubtitle = mudra.meaning,
+                            modifier = Modifier
+                                .width(110.dp)
+                                .heightIn(min = 110.dp, max = 148.dp)
                         )
                         Text(
                             text = "${mudra.number}. ${IndicScriptTransliterator.render(mudra.nameDevanagari, mudra.nameIast, language)}",
@@ -976,6 +1099,25 @@ private fun InlineMudraCarouselCard(
                 }
             }
         }
+        Spacer(modifier = Modifier.height(8.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = strings.tapPlateToZoom,
+                style = MaterialTheme.typography.labelSmall.copy(fontFamily = language.fontFamily),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            LanguageChip(
+                selectedLanguage = language,
+                onClick = onOpenLanguageSheet,
+                compact = true
+            )
+        }
     }
 }
 
@@ -990,6 +1132,7 @@ fun RitualCounterCard(
     onIncrement: () -> Unit,
     onReset: () -> Unit
 ) {
+    val strings = LocalAppStrings.current
     val progress = if (target <= 0) 0f else (count.toFloat() / target.toFloat()).coerceIn(0f, 1f)
     PaperCard(contentPadding = PaddingValues(18.dp)) {
         Column(
@@ -1059,7 +1202,7 @@ fun RitualCounterCard(
                         color = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = "of $target · Tap",
+                        text = strings.ofTargetTap(target),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1067,7 +1210,7 @@ fun RitualCounterCard(
             }
             if (count >= target && target > 0) {
                 Text(
-                    text = "Completed · Śubham Bhavatu",
+                    text = strings.completedShubham,
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -1085,6 +1228,7 @@ fun RitualJumpSheet(
     onSelectStep: (Int) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val strings = LocalAppStrings.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -1100,7 +1244,7 @@ fun RitualJumpSheet(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
-                text = "Jump to Step · $title",
+                text = "${strings.jumpToStep} · $title",
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onBackground
             )

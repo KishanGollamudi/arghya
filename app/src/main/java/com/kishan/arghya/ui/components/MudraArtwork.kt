@@ -2,15 +2,39 @@ package com.kishan.arghya.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.outlined.ZoomIn
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -20,22 +44,190 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.kishan.arghya.domain.LocalAppStrings
 import kotlin.math.cos
 import kotlin.math.sin
 
+private val WarmPaperPlateBg = Color(0xFFFBF8F1)
+
+@Composable
+fun rememberDrawableResId(drawableName: String): Int {
+    val context = LocalContext.current
+    return remember(context, drawableName) {
+        if (drawableName.isBlank()) 0
+        else context.resources.getIdentifier(drawableName, "drawable", context.packageName)
+    }
+}
+
+@Composable
+fun ManuscriptZoomDialog(
+    resId: Int,
+    title: String,
+    subtitle: String,
+    onDismiss: () -> Unit
+) {
+    val strings = LocalAppStrings.current
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.78f))
+                .clickable(onClick = onDismiss)
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .padding(20.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = 460.dp)
+                    .clickable(enabled = false) {},
+                shape = RoundedCornerShape(20.dp),
+                color = WarmPaperPlateBg,
+                border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = title,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color(0xFF2B2118),
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            if (subtitle.isNotBlank()) {
+                                Text(
+                                    text = subtitle,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Color(0xFF6B5846),
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                        IconButton(onClick = onDismiss) {
+                            Icon(
+                                imageVector = Icons.Filled.Close,
+                                contentDescription = strings.closePreview,
+                                tint = Color(0xFF2B2118)
+                            )
+                        }
+                    }
+
+                    Image(
+                        painter = painterResource(id = resId),
+                        contentDescription = "$title manuscript plate",
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = 540.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(WarmPaperPlateBg)
+                    )
+                }
+            }
+        }
+    }
+}
+
 /**
- * Pure Compose Canvas monoline hand-posture artwork in Warm Paper & Saffron
- * representing each of the 24 Purva and 8 Uttara Gayatri Mudras offline.
+ * Displays a cropped Warm Paper manuscript illustration drawable when available
+ * (via getIdentifier), with tap-to-zoom preview and automatic fallback to our
+ * monoline Compose Canvas artwork for items without a PNG yet (e.g. 8 Uttara Mudras).
  */
 @Composable
 fun MudraArtwork(
     gestureType: String,
     mudraName: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    drawableName: String = "",
+    zoomSubtitle: String = "",
+    enableZoom: Boolean = true
 ) {
+    val resId = rememberDrawableResId(drawableName)
+    var showZoom by remember { mutableStateOf(false) }
+
+    if (resId != 0) {
+        Surface(
+            modifier = modifier
+                .clip(RoundedCornerShape(14.dp))
+                .then(if (enableZoom) Modifier.clickable { showZoom = true } else Modifier)
+                .semantics { contentDescription = "$mudraName manuscript illustration" },
+            shape = RoundedCornerShape(14.dp),
+            color = WarmPaperPlateBg,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(4.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Image(
+                    painter = painterResource(id = resId),
+                    contentDescription = "$mudraName illustration",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(RoundedCornerShape(10.dp))
+                )
+                if (enableZoom) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .padding(3.dp)
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(WarmPaperPlateBg.copy(alpha = 0.85f))
+                            .padding(2.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.ZoomIn,
+                            contentDescription = "Tap to zoom illustration",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(13.dp)
+                        )
+                    }
+                }
+            }
+        }
+        if (showZoom) {
+            ManuscriptZoomDialog(
+                resId = resId,
+                title = mudraName,
+                subtitle = zoomSubtitle,
+                onDismiss = { showZoom = false }
+            )
+        }
+        return
+    }
+
     val strokeColor = MaterialTheme.colorScheme.primary
     val accentFill = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.42f)
     val guideColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)

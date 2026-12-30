@@ -48,6 +48,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.kishan.arghya.domain.IndicLanguage
+import com.kishan.arghya.domain.LocalAppStrings
 
 /**
  * Compact 48dp touch-target chip placed in top bars across Today, Ritual Runner,
@@ -111,6 +112,7 @@ fun LanguagePickerSheet(
     onToggleBilingual: (Boolean) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val strings = LocalAppStrings.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var query by remember { mutableStateOf("") }
 
@@ -150,13 +152,13 @@ fun LanguagePickerSheet(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Language & Script",
-                        style = MaterialTheme.typography.titleLarge,
+                        text = strings.languageAndScriptTitle,
+                        style = MaterialTheme.typography.titleLarge.copy(fontFamily = selectedLanguage.fontFamily),
                         color = MaterialTheme.colorScheme.onBackground
                     )
                     Text(
-                        text = "English (IAST) + 22 Indian languages · 100% offline",
-                        style = MaterialTheme.typography.labelSmall,
+                        text = strings.languagePickerSubtitle,
+                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = selectedLanguage.fontFamily),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -166,7 +168,7 @@ fun LanguagePickerSheet(
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Close,
-                        contentDescription = "Close language picker",
+                        contentDescription = strings.closeLabel,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -188,13 +190,13 @@ fun LanguagePickerSheet(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Native Script + English (IAST)",
-                            style = MaterialTheme.typography.titleSmall,
+                            text = strings.sideBySideIastTitle,
+                            style = MaterialTheme.typography.titleSmall.copy(fontFamily = selectedLanguage.fontFamily),
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "Show diacritic English alongside your selected script",
-                            style = MaterialTheme.typography.labelSmall,
+                            text = strings.sideBySideIastSubtitle,
+                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = selectedLanguage.fontFamily),
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -219,8 +221,8 @@ fun LanguagePickerSheet(
                     .testTag("language_search_input"),
                 placeholder = {
                     Text(
-                        text = "Search Telugu, Hindi, Tamil, Bengali, Urdu…",
-                        style = MaterialTheme.typography.bodyMedium,
+                        text = strings.searchLanguagesHint,
+                        style = MaterialTheme.typography.bodyMedium.copy(fontFamily = selectedLanguage.fontFamily),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 },
@@ -330,7 +332,7 @@ fun LanguagePickerSheet(
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Icon(
                                     imageVector = Icons.Filled.Check,
-                                    contentDescription = "Selected",
+                                    contentDescription = strings.selectedLabel,
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(20.dp)
                                 )

@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -46,12 +47,14 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -61,15 +64,20 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.kishan.arghya.R
 import com.kishan.arghya.data.model.ScriptMode
-import com.kishan.arghya.ui.components.ScriptTogglePill
+import com.kishan.arghya.domain.IndicLanguage
+import com.kishan.arghya.domain.IndicScriptFamily
+import com.kishan.arghya.domain.IndicScriptTransliterator
+import com.kishan.arghya.domain.LocalAppLanguage
+import com.kishan.arghya.domain.LocalAppStrings
+import com.kishan.arghya.ui.components.LanguageChip
 import com.kishan.arghya.ui.components.buildSwaraAnnotatedString
 import com.kishan.arghya.ui.components.containsVedicSwara
-import com.kishan.arghya.ui.theme.DevanagariSerifFont
 import com.kishan.arghya.ui.theme.LocalSwaraPalette
 import kotlin.math.roundToInt
 
@@ -98,9 +106,14 @@ fun SlokaReaderScreen(
     onSelectScript: (ScriptMode) -> Unit,
     onDecreaseFont: () -> Unit,
     onIncreaseFont: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    preferredLanguage: IndicLanguage = LocalAppLanguage.current,
+    showBilingualSideBySide: Boolean = false,
+    onOpenLanguagePicker: (() -> Unit)? = null
 ) {
     BackHandler(onBack = onBack)
+    val strings = LocalAppStrings.current
+    val dir = if (preferredLanguage.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
 
     // Keep screen awake during chanting / reading
     val view = LocalView.current
@@ -120,14 +133,18 @@ fun SlokaReaderScreen(
         }
     }
 
-    val activeTitle = if (scriptMode == ScriptMode.DEVANAGARI) titleDevanagari else titleIast
-    val activeContent = if (scriptMode == ScriptMode.DEVANAGARI) contentDevanagari else contentIast
-    val hasSwaraMarks = remember(contentDevanagari) { containsVedicSwara(contentDevanagari) }
-    val showSwaraControls = scriptMode == ScriptMode.DEVANAGARI && hasSwaraMarks
+    val activeTitle = remember(titleDevanagari, titleIast, preferredLanguage) {
+        IndicScriptTransliterator.render(titleDevanagari, titleIast, preferredLanguage)
+    }
+    val activeContent = remember(contentDevanagari, contentIast, preferredLanguage) {
+        IndicScriptTransliterator.render(contentDevanagari, contentIast, preferredLanguage)
+    }
+    val hasSwaraMarks = remember(activeContent) { containsVedicSwara(activeContent) }
+    val showSwaraControls = IndicScriptTransliterator.supportsVedicSwaras(preferredLanguage) && hasSwaraMarks
     val swaraPalette = LocalSwaraPalette.current
 
-    val renderedContent = remember(activeContent, scriptMode, swaraColorCodingEnabled, swaraPalette) {
-        if (scriptMode == ScriptMode.DEVANAGARI && swaraColorCodingEnabled && hasSwaraMarks) {
+    val renderedContent = remember(activeContent, showSwaraControls, swaraColorCodingEnabled, swaraPalette) {
+        if (showSwaraControls && swaraColorCodingEnabled) {
             buildSwaraAnnotatedString(activeContent, swaraPalette)
         } else {
             AnnotatedString(activeContent)
@@ -142,6 +159,7 @@ fun SlokaReaderScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(MaterialTheme.colorScheme.background)
+                    .statusBarsPadding()
             ) {
                 Row(
                     modifier = Modifier
@@ -165,7 +183,7 @@ fun SlokaReaderScreen(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = activeTitle,
-                            style = MaterialTheme.typography.titleMedium.copy(fontFamily = DevanagariSerifFont),
+                            style = MaterialTheme.typography.titleMedium.copy(fontFamily = preferredLanguage.fontFamily),
                             color = MaterialTheme.colorScheme.onBackground,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -258,14 +276,14 @@ fun SlokaReaderScreen(
                             onClick = { onToggleSwaraColorCoding(!swaraColorCodingEnabled) },
                             label = {
                                 Text(
-                                    text = stringResource(R.string.reader_swara_colors),
-                                    style = MaterialTheme.typography.labelMedium
+                                    text = strings.swaraColors,
+                                    style = MaterialTheme.typography.labelMedium.copy(fontFamily = preferredLanguage.fontFamily)
                                 )
                             },
                             leadingIcon = {
                                 Icon(
                                     imageVector = Icons.Outlined.Palette,
-                                    contentDescription = "Toggle Vedic Swara color coding",
+                                    contentDescription = strings.swaraColors,
                                     modifier = Modifier.size(16.dp)
                                 )
                             },
@@ -286,31 +304,34 @@ fun SlokaReaderScreen(
                         )
                     }
 
-                    ScriptTogglePill(
-                        scriptMode = scriptMode,
-                        onSelect = onSelectScript
-                    )
+                    if (onOpenLanguagePicker != null) {
+                        LanguageChip(
+                            selectedLanguage = preferredLanguage,
+                            onClick = onOpenLanguagePicker,
+                            compact = false
+                        )
+                    }
                 }
 
                 AnimatedVisibility(visible = showSwaraControls && swaraColorCodingEnabled) {
-                    val legend = remember(swaraPalette) {
+                    val legend = remember(swaraPalette, strings) {
                         buildAnnotatedString {
                             pushStyle(SpanStyle(color = swaraPalette.anudatta, fontWeight = FontWeight.SemiBold))
-                            append("अ॒ Anudātta")
+                            append(strings.swaraAnudatta)
                             pop()
                             append("  ·  ")
                             pushStyle(SpanStyle(color = swaraPalette.svarita, fontWeight = FontWeight.SemiBold))
-                            append("अ॑ Svarita")
+                            append(strings.swaraSvarita)
                             pop()
                             append("  ·  ")
                             pushStyle(SpanStyle(color = swaraPalette.dirghaSvarita, fontWeight = FontWeight.SemiBold))
-                            append("अ᳚ Dīrgha")
+                            append(strings.swaraDirgha)
                             pop()
                         }
                     }
                     Text(
                         text = legend,
-                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = DevanagariSerifFont),
+                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = preferredLanguage.fontFamily),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -349,33 +370,57 @@ fun SlokaReaderScreen(
                 ) {
                     Text(
                         text = activeTitle,
-                        style = MaterialTheme.typography.headlineMedium.copy(fontFamily = DevanagariSerifFont),
+                        style = MaterialTheme.typography.headlineMedium.copy(fontFamily = preferredLanguage.fontFamily),
                         color = MaterialTheme.colorScheme.primary
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = if (scriptMode == ScriptMode.DEVANAGARI) titleIast else titleDevanagari,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    if (showBilingualSideBySide && preferredLanguage.scriptFamily != IndicScriptFamily.LATIN_IAST && titleIast.isNotBlank()) {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = titleIast,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                     Spacer(modifier = Modifier.height(20.dp))
                     HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                     Spacer(modifier = Modifier.height(22.dp))
 
-                    // Generous 1.75em line-height Devanagari serif typography so Vedic Swara marks (॒ ॑ ᳚) never clip
-                    Text(
-                        text = renderedContent,
-                        style = MaterialTheme.typography.bodyLarge.copy(
-                            fontFamily = DevanagariSerifFont,
-                            fontSize = fontSizeSp.sp,
-                            lineHeight = 1.75.em,
-                            platformStyle = PlatformTextStyle(includeFontPadding = true)
-                        ),
-                        color = MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("reader_content_text")
-                    )
+                    // Generous 1.75em line-height serif typography so Vedic Swara marks (॒ ॑ ᳚) never clip
+                    CompositionLocalProvider(LocalLayoutDirection provides dir) {
+                        Text(
+                            text = renderedContent,
+                            style = MaterialTheme.typography.bodyLarge.copy(
+                                fontFamily = preferredLanguage.fontFamily,
+                                fontSize = fontSizeSp.sp,
+                                lineHeight = 1.75.em,
+                                platformStyle = PlatformTextStyle(includeFontPadding = true)
+                            ),
+                            color = MaterialTheme.colorScheme.onBackground,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("reader_content_text")
+                        )
+                    }
+
+                    if (showBilingualSideBySide && preferredLanguage.scriptFamily != IndicScriptFamily.LATIN_IAST && contentIast.isNotBlank()) {
+                        Spacer(modifier = Modifier.height(22.dp))
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                        Spacer(modifier = Modifier.height(14.dp))
+                        Text(
+                            text = strings.englishIastLabel,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = contentIast,
+                            style = MaterialTheme.typography.bodyMedium.copy(
+                                fontSize = (fontSizeSp * 0.85f).sp,
+                                lineHeight = 1.65.em
+                            ),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
 
                     Spacer(modifier = Modifier.height(48.dp))
                 }

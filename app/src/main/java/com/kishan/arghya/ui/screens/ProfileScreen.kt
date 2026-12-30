@@ -80,6 +80,10 @@ import com.kishan.arghya.domain.BirthChartCalculator
 import com.kishan.arghya.domain.BirthPlaceCity
 import com.kishan.arghya.domain.DevanagariTransliterator
 import com.kishan.arghya.domain.IndicLanguage
+import com.kishan.arghya.domain.IndicScriptFamily
+import com.kishan.arghya.domain.IndicScriptTransliterator
+import com.kishan.arghya.domain.LocalAppLanguage
+import com.kishan.arghya.domain.LocalAppStrings
 import com.kishan.arghya.domain.TeluguTransliterator
 import com.kishan.arghya.ui.components.CascadingVedaSelector
 import com.kishan.arghya.ui.components.InlineSankalpaPreviewCard
@@ -175,7 +179,9 @@ fun ProfileScreen(
     }
 
     var showGotraSheet by remember { mutableStateOf(false) }
-    val savedMsg = stringResource(R.string.profile_saved)
+    val strings = LocalAppStrings.current
+    val appLanguage = LocalAppLanguage.current
+    val savedMsg = strings.profileSaved
     val autoAge = remember(birthInputs.birthDateIso) {
         UserProfile.computeAgeFromDob(birthInputs.birthDateIso)
     }
@@ -196,8 +202,8 @@ fun ProfileScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
-                text = stringResource(R.string.profile_title),
-                style = MaterialTheme.typography.headlineSmall,
+                text = strings.profileTitle,
+                style = MaterialTheme.typography.headlineSmall.copy(fontFamily = appLanguage.fontFamily),
                 color = MaterialTheme.colorScheme.onBackground
             )
 
@@ -215,16 +221,16 @@ fun ProfileScreen(
                         modifier = Modifier.size(18.dp)
                     )
                     Text(
-                        text = stringResource(R.string.profile_section_family),
-                        style = MaterialTheme.typography.titleMedium,
+                        text = strings.familyProfilesTitle,
+                        style = MaterialTheme.typography.titleMedium.copy(fontFamily = appLanguage.fontFamily),
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f)
                     )
                 }
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = "Switch Sankalpa lineage across Self, Spouse, or Parents anytime.",
-                    style = MaterialTheme.typography.bodySmall,
+                    text = strings.familySubtitle,
+                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = appLanguage.fontFamily),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
@@ -327,7 +333,7 @@ fun ProfileScreen(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = stringResource(R.string.profile_add_family_member),
+                            text = strings.addMember,
                             color = MaterialTheme.colorScheme.primary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -349,7 +355,7 @@ fun ProfileScreen(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = stringResource(R.string.profile_setup_wizard),
+                            text = strings.setupWizard,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -360,8 +366,8 @@ fun ProfileScreen(
             // Appearance & Script Card
             PaperCard {
                 Text(
-                    text = stringResource(R.string.profile_section_appearance),
-                    style = MaterialTheme.typography.titleMedium,
+                    text = strings.appearanceTitle,
+                    style = MaterialTheme.typography.titleMedium.copy(fontFamily = appLanguage.fontFamily),
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(12.dp))
@@ -371,28 +377,28 @@ fun ProfileScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     ThemeOptionChip(
-                        label = stringResource(R.string.profile_theme_light),
+                        label = strings.themeWarmPaper,
                         icon = Icons.Outlined.LightMode,
                         selected = profile.themeMode == AppThemeMode.LIGHT,
                         onClick = { onThemeChange(AppThemeMode.LIGHT) },
                         modifier = Modifier.testTag("theme_mode_light")
                     )
                     ThemeOptionChip(
-                        label = stringResource(R.string.profile_theme_dark),
+                        label = strings.themeSandalwood,
                         icon = Icons.Outlined.DarkMode,
                         selected = profile.themeMode == AppThemeMode.DARK,
                         onClick = { onThemeChange(AppThemeMode.DARK) },
                         modifier = Modifier.testTag("theme_mode_dark")
                     )
                     ThemeOptionChip(
-                        label = stringResource(R.string.profile_theme_auto_twilight),
+                        label = strings.themeAutoTwilight,
                         icon = Icons.Outlined.WbTwilight,
                         selected = profile.themeMode == AppThemeMode.AUTO_TWILIGHT,
                         onClick = { onThemeChange(AppThemeMode.AUTO_TWILIGHT) },
                         modifier = Modifier.testTag("theme_mode_auto_twilight")
                     )
                     ThemeOptionChip(
-                        label = stringResource(R.string.profile_theme_system),
+                        label = strings.themeSystem,
                         icon = Icons.Outlined.PhoneAndroid,
                         selected = profile.themeMode == AppThemeMode.SYSTEM,
                         onClick = { onThemeChange(AppThemeMode.SYSTEM) },
@@ -430,13 +436,13 @@ fun ProfileScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = stringResource(R.string.profile_amoled_title),
-                            style = MaterialTheme.typography.titleSmall,
+                            text = strings.amoledTitle,
+                            style = MaterialTheme.typography.titleSmall.copy(fontFamily = appLanguage.fontFamily),
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = stringResource(R.string.profile_amoled_subtitle),
-                            style = MaterialTheme.typography.bodySmall,
+                            text = strings.amoledSubtitle,
+                            style = MaterialTheme.typography.bodySmall.copy(fontFamily = appLanguage.fontFamily),
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -461,8 +467,8 @@ fun ProfileScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = "Primary Mantra Script",
-                        style = MaterialTheme.typography.bodyMedium,
+                        text = strings.primaryScriptLabel,
+                        style = MaterialTheme.typography.bodyMedium.copy(fontFamily = appLanguage.fontFamily),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.align(Alignment.CenterVertically)
                     )
@@ -486,8 +492,8 @@ fun ProfileScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Ritual Script & Language (22 + IAST)",
-                            style = MaterialTheme.typography.bodyMedium,
+                            text = strings.languageAndScriptTitle,
+                            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = appLanguage.fontFamily),
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
@@ -510,13 +516,13 @@ fun ProfileScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Side-by-Side English (IAST)",
-                            style = MaterialTheme.typography.bodyMedium,
+                            text = strings.sideBySideIastTitle,
+                            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = appLanguage.fontFamily),
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "Show IAST diacritics beneath your native script in rituals",
-                            style = MaterialTheme.typography.labelSmall,
+                            text = strings.sideBySideIastSubtitle,
+                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = appLanguage.fontFamily),
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -546,8 +552,8 @@ fun ProfileScreen(
                         modifier = Modifier.size(18.dp)
                     )
                     Text(
-                        text = stringResource(R.string.notif_section_title),
-                        style = MaterialTheme.typography.titleMedium,
+                        text = strings.notificationsTitle,
+                        style = MaterialTheme.typography.titleMedium.copy(fontFamily = appLanguage.fontFamily),
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
@@ -555,7 +561,7 @@ fun ProfileScreen(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 NotificationToggleBlock(
-                    title = stringResource(R.string.notif_sandhya_title),
+                    title = strings.remindersSandhya,
                     subtitle = stringResource(R.string.notif_sandhya_subtitle),
                     checked = profile.sandhyaRemindersEnabled,
                     leadMinutes = profile.sandhyaLeadMinutes,
@@ -572,7 +578,7 @@ fun ProfileScreen(
                 HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outline)
 
                 NotificationToggleBlock(
-                    title = stringResource(R.string.notif_brahma_title),
+                    title = strings.remindersBrahma,
                     subtitle = stringResource(R.string.notif_brahma_subtitle),
                     checked = profile.brahmaMuhurtaEnabled,
                     leadMinutes = profile.brahmaMuhurtaLeadMinutes,
@@ -589,7 +595,7 @@ fun ProfileScreen(
                 HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outline)
 
                 NotificationToggleBlock(
-                    title = stringResource(R.string.notif_abhijit_title),
+                    title = strings.remindersAbhijit,
                     subtitle = stringResource(R.string.notif_abhijit_subtitle),
                     checked = profile.abhijitMuhurtaEnabled,
                     leadMinutes = profile.abhijitLeadMinutes,
@@ -606,7 +612,7 @@ fun ProfileScreen(
                 HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outline)
 
                 NotificationToggleBlock(
-                    title = stringResource(R.string.notif_rahu_title),
+                    title = strings.remindersRahu,
                     subtitle = stringResource(R.string.notif_rahu_subtitle),
                     checked = profile.rahuKaalEnabled,
                     leadMinutes = profile.rahuKaalLeadMinutes,
@@ -630,8 +636,8 @@ fun ProfileScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = stringResource(R.string.notif_vrata_title),
-                            style = MaterialTheme.typography.titleSmall,
+                            text = strings.remindersVrata,
+                            style = MaterialTheme.typography.titleSmall.copy(fontFamily = appLanguage.fontFamily),
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
@@ -740,7 +746,7 @@ fun ProfileScreen(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = stringResource(R.string.notif_test_button),
+                        text = strings.sendTestNotification,
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
@@ -748,22 +754,36 @@ fun ProfileScreen(
 
             // Location & Kshetra Card
             PaperCard {
+                val localizedCityName = remember(currentCity, appLanguage) {
+                    if (appLanguage.scriptFamily == IndicScriptFamily.LATIN_IAST) {
+                        currentCity.displayName
+                    } else {
+                        IndicScriptTransliterator.render(currentCity.displayNameDevanagari, currentCity.displayName, appLanguage)
+                    }
+                }
+                val localizedKshetra = remember(currentCity, appLanguage) {
+                    IndicScriptTransliterator.render(currentCity.kshetraDevanagari, currentCity.displayName, appLanguage)
+                }
                 Text(
-                    text = stringResource(R.string.profile_section_location),
-                    style = MaterialTheme.typography.titleMedium,
+                    text = strings.locationKshetraTitle,
+                    style = MaterialTheme.typography.titleMedium.copy(fontFamily = appLanguage.fontFamily),
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(10.dp))
 
                 Text(
-                    text = "${currentCity.displayName} (${currentCity.displayNameDevanagari})",
-                    style = MaterialTheme.typography.titleSmall,
+                    text = if (appLanguage.scriptFamily == IndicScriptFamily.LATIN_IAST) {
+                        currentCity.displayName
+                    } else {
+                        "${currentCity.displayName} ($localizedCityName)"
+                    },
+                    style = MaterialTheme.typography.titleSmall.copy(fontFamily = appLanguage.fontFamily),
                     color = MaterialTheme.colorScheme.primary
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = currentCity.kshetraDevanagari,
-                    style = MaterialTheme.typography.bodySmall,
+                    text = localizedKshetra,
+                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = appLanguage.fontFamily),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
@@ -783,7 +803,7 @@ fun ProfileScreen(
                     ) {
                         Icon(Icons.Outlined.LocationOn, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text(stringResource(R.string.profile_location_select_city))
+                        Text(strings.selectCity, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
 
                     OutlinedButton(
@@ -800,7 +820,7 @@ fun ProfileScreen(
                     ) {
                         Icon(Icons.Filled.MyLocation, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text(stringResource(R.string.profile_location_gps))
+                        Text(strings.useDeviceGps, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -808,8 +828,8 @@ fun ProfileScreen(
             // Personal Identity Card (Live English -> Devanagari & Telugu + Age)
             PaperCard {
                 Text(
-                    text = stringResource(R.string.profile_section_identity),
-                    style = MaterialTheme.typography.titleMedium,
+                    text = strings.personalIdentityTitle,
+                    style = MaterialTheme.typography.titleMedium.copy(fontFamily = appLanguage.fontFamily),
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(12.dp))
@@ -910,8 +930,8 @@ fun ProfileScreen(
             // Vedic Lineage Card (Cascading Veda -> Shakha/Sutra + 4-field synced Gotra/Pravara)
             PaperCard {
                 Text(
-                    text = stringResource(R.string.profile_section_lineage),
-                    style = MaterialTheme.typography.titleMedium,
+                    text = strings.vedicLineageTitle,
+                    style = MaterialTheme.typography.titleMedium.copy(fontFamily = appLanguage.fontFamily),
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(10.dp))
@@ -1009,8 +1029,8 @@ fun ProfileScreen(
             // Two-Way Janma Details Card (Persisted, Auto-saves on Calculate)
             PaperCard {
                 Text(
-                    text = stringResource(R.string.profile_section_janma),
-                    style = MaterialTheme.typography.titleMedium,
+                    text = strings.janmaDetailsTitle,
+                    style = MaterialTheme.typography.titleMedium.copy(fontFamily = appLanguage.fontFamily),
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(12.dp))
@@ -1177,14 +1197,14 @@ fun ProfileScreen(
             ) {
                 Icon(Icons.Filled.Save, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(text = "Save Sankalpa Profile", style = MaterialTheme.typography.titleSmall)
+                Text(text = strings.saveProfileButton, style = MaterialTheme.typography.titleSmall.copy(fontFamily = appLanguage.fontFamily))
             }
 
             // Backup & Restore (JSON via SAF) Card
             PaperCard(modifier = Modifier.testTag("profile_backup_card")) {
                 Text(
-                    text = stringResource(R.string.profile_section_backup),
-                    style = MaterialTheme.typography.titleMedium,
+                    text = strings.backupRestoreTitle,
+                    style = MaterialTheme.typography.titleMedium.copy(fontFamily = appLanguage.fontFamily),
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(4.dp))
@@ -1211,8 +1231,10 @@ fun ProfileScreen(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = stringResource(R.string.profile_backup_export),
-                            color = MaterialTheme.colorScheme.primary
+                            text = strings.exportJson,
+                            color = MaterialTheme.colorScheme.primary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                     OutlinedButton(
@@ -1225,7 +1247,11 @@ fun ProfileScreen(
                     ) {
                         Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text(text = stringResource(R.string.profile_backup_restore))
+                        Text(
+                            text = strings.restoreJson,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
                 }
             }
@@ -1293,12 +1319,13 @@ private fun NotificationToggleBlock(
             )
         }
         if (checked) {
+            val strings = LocalAppStrings.current
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 UserProfile.LEAD_MINUTE_OPTIONS.forEach { mins ->
-                    val label = if (mins == 0) "At start" else "$mins min before"
+                    val label = strings.minBefore(mins)
                     FilterChip(
                         selected = leadMinutes == mins,
                         onClick = { onLeadChange(mins) },

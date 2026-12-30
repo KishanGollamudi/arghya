@@ -51,10 +51,10 @@ enum class IndicLanguage(
     NEPALI("ne", "Nepali", "नेपाली", "Devanagari", IndicScriptFamily.DEVANAGARI, "North"),
     DOGRI("doi", "Dogri", "डोगरी", "Devanagari", IndicScriptFamily.DEVANAGARI, "North"),
     BODO("brx", "Bodo", "बड़ो", "Devanagari", IndicScriptFamily.DEVANAGARI, "East & North-East"),
-    MANIPURI("mni", "Manipuri", "মৈতৈলোন্", "Meitei Mayek", IndicScriptFamily.MEITEI_MAYEK, "East & North-East"),
+    MANIPURI("mni", "Manipuri", "ꯃꯩꯇꯩꯂꯣꯟ", "Meitei Mayek", IndicScriptFamily.MEITEI_MAYEK, "East & North-East"),
     SANTALI("sat", "Santali", "ᱥᱟᱱᱛᱟᱲᱤ", "Ol Chiki", IndicScriptFamily.OL_CHIKI, "East & North-East"),
     SINDHI("sd", "Sindhi", "سنڌي / सिन्धी", "Devanagari / Arabic", IndicScriptFamily.DEVANAGARI, "West & Central"),
-    KASHMIRI("ks", "Kashmiri", "کٲشُر / कॉशुर", "Perso-Arabic", IndicScriptFamily.PERSO_ARABIC, "North", isRtl = true),
+    KASHMIRI("ks", "Kashmiri", "کٲشُر", "Perso-Arabic", IndicScriptFamily.PERSO_ARABIC, "North", isRtl = true),
     URDU("ur", "Urdu", "اردو", "Perso-Arabic", IndicScriptFamily.PERSO_ARABIC, "North", isRtl = true);
 
     val fontFamily: FontFamily
@@ -67,14 +67,30 @@ enum class IndicLanguage(
     companion object {
         val DEFAULT: IndicLanguage = SANSKRIT
 
-        fun fromCode(code: String?): IndicLanguage =
-            entries.firstOrNull { it.code.equals(code?.trim(), ignoreCase = true) } ?: DEFAULT
+        fun fromCode(code: String?): IndicLanguage {
+            val normalized = code?.trim()?.lowercase() ?: return DEFAULT
+            if (normalized == "en" || normalized == "iast" || normalized == "en_iast") return IAST
+            return entries.firstOrNull { it.code.equals(normalized, ignoreCase = true) } ?: DEFAULT
+        }
     }
+}
+
+/**
+ * Convenience alias matching the unified offline ScriptTransliterator API.
+ */
+object ScriptTransliterator {
+    fun transliterate(devanagariText: String, targetLang: IndicLanguage): String =
+        IndicScriptTransliterator.render(devanagariText, "", targetLang)
+
+    fun transliterate(devanagariText: String, targetLangCode: String): String =
+        IndicScriptTransliterator.render(devanagariText, "", IndicLanguage.fromCode(targetLangCode))
 }
 
 /**
  * 100% offline Unicode script transliteration engine supporting English (IAST) and all
  * 22 Eighth Schedule Indian languages without any cloud dependencies or large dictionaries.
+ * Guarantees zero stray Devanagari codepoints (U+0900..U+097F) or Vedic extensions (ꣳ)
+ * leak into any non-Devanagari target script.
  */
 object IndicScriptTransliterator {
 
@@ -87,6 +103,10 @@ object IndicScriptTransliterator {
     private const val DEV_OM = '\u0950'
     private const val DEV_DANDA = '\u0964'
     private const val DEV_DOUBLE_DANDA = '\u0965'
+    private const val VEDIC_ANUSVARA = '\uA8F3' // ꣳ (e.g. ओꣳ सुवः)
+
+    fun containsDevanagari(text: String): Boolean =
+        text.any { it.code in 0x0900..0x097F || it == VEDIC_ANUSVARA }
 
     fun render(
         devanagari: String,
@@ -94,31 +114,76 @@ object IndicScriptTransliterator {
         language: IndicLanguage,
         preserveVedicSwaras: Boolean = true
     ): String {
-        if (devanagari.isBlank()) return iast
-        return when (language.scriptFamily) {
+        if (devanagari.isBlank()) {
+            return if (language.scriptFamily == IndicScriptFamily.DEVANAGARI) iast else iast
+        }
+        val mapped = when (language.scriptFamily) {
             IndicScriptFamily.LATIN_IAST -> iast.ifBlank { transliterateDevanagariToIast(devanagari) }
             IndicScriptFamily.DEVANAGARI -> {
-                if (preserveVedicSwaras && language == IndicLanguage.SANSKRIT) devanagari
-                else if (preserveVedicSwaras) devanagari
-                else stripVedicSwaras(devanagari)
+                if (preserveVedicSwaras) devanagari else stripVedicSwaras(devanagari)
             }
-            IndicScriptFamily.TELUGU -> TeluguTransliterator.devanagariToTelugu(devanagari)
-            IndicScriptFamily.KANNADA -> mapParallelBrahmic(devanagari, 0x0380, om = "ಓಂ")
-            IndicScriptFamily.MALAYALAM -> mapParallelBrahmic(devanagari, 0x0400, om = "ഓം")
-            IndicScriptFamily.GUJARATI -> mapParallelBrahmic(devanagari, 0x0180, om = "ૐ")
-            IndicScriptFamily.BENGALI -> mapBengaliOrAssamese(devanagari, isAssamese = false)
-            IndicScriptFamily.ASSAMESE -> mapBengaliOrAssamese(devanagari, isAssamese = true)
-            IndicScriptFamily.ODIA -> mapOdia(devanagari)
-            IndicScriptFamily.GURMUKHI -> mapGurmukhi(devanagari)
-            IndicScriptFamily.TAMIL -> mapTamil(devanagari)
-            IndicScriptFamily.MEITEI_MAYEK -> mapMeiteiMayek(devanagari)
-            IndicScriptFamily.OL_CHIKI -> mapOlChiki(devanagari)
-            IndicScriptFamily.PERSO_ARABIC -> mapPersoArabic(devanagari)
+            IndicScriptFamily.TELUGU -> sanitizeNonDevanagari(
+                TeluguTransliterator.devanagariToTelugu(normalizeVedicAnusvara(devanagari, "ं")),
+                "|"
+            )
+            IndicScriptFamily.KANNADA -> sanitizeNonDevanagari(
+                mapParallelBrahmic(devanagari, 0x0380, om = "ಓಂ", vedicAnusvara = "ಂ"),
+                "|"
+            )
+            IndicScriptFamily.MALAYALAM -> sanitizeNonDevanagari(
+                mapParallelBrahmic(devanagari, 0x0400, om = "ഓം", vedicAnusvara = "ം"),
+                "|"
+            )
+            IndicScriptFamily.GUJARATI -> sanitizeNonDevanagari(
+                mapParallelBrahmic(devanagari, 0x0180, om = "ૐ", vedicAnusvara = "ં"),
+                "|"
+            )
+            IndicScriptFamily.BENGALI -> sanitizeNonDevanagari(
+                mapBengaliOrAssamese(devanagari, isAssamese = false),
+                "|"
+            )
+            IndicScriptFamily.ASSAMESE -> sanitizeNonDevanagari(
+                mapBengaliOrAssamese(devanagari, isAssamese = true),
+                "|"
+            )
+            IndicScriptFamily.ODIA -> sanitizeNonDevanagari(mapOdia(devanagari), "|")
+            IndicScriptFamily.GURMUKHI -> sanitizeNonDevanagari(mapGurmukhi(devanagari), "|")
+            IndicScriptFamily.TAMIL -> sanitizeNonDevanagari(mapTamil(devanagari), "|")
+            IndicScriptFamily.MEITEI_MAYEK -> sanitizeNonDevanagari(mapMeiteiMayek(devanagari), "|")
+            IndicScriptFamily.OL_CHIKI -> sanitizeNonDevanagari(mapOlChiki(devanagari), "|")
+            IndicScriptFamily.PERSO_ARABIC -> sanitizeNonDevanagari(mapPersoArabic(devanagari), "۔")
         }
+        return mapped
+    }
+
+    private fun normalizeVedicAnusvara(input: String, replacement: String): String =
+        input.replace(VEDIC_ANUSVARA.toString(), replacement)
+
+    private fun sanitizeNonDevanagari(input: String, dandaReplacement: String): String {
+        if (!containsDevanagari(input)) return input
+        val sb = StringBuilder(input.length)
+        for (ch in input) {
+            val code = ch.code
+            when {
+                isSwaraMark(code) || code == DEV_NUKTA.code -> Unit
+                ch == DEV_DANDA -> sb.append(dandaReplacement)
+                ch == DEV_DOUBLE_DANDA -> sb.append(dandaReplacement).append(dandaReplacement)
+                ch == VEDIC_ANUSVARA -> sb.append("ṃ")
+                ch == DEV_AVAGRAHA -> sb.append('\'')
+                code in 0x0900..0x097F -> {
+                    // Phonetic fallback prevents raw Devanagari glyph leaks in rare extended symbols
+                    devToIastVowel[ch]?.let(sb::append)
+                        ?: devToIastConsonant[ch]?.let(sb::append)
+                        ?: devToIastMatra[ch]?.let(sb::append)
+                }
+                else -> sb.append(ch)
+            }
+        }
+        return sb.toString()
     }
 
     fun stripVedicSwaras(input: String): String =
-        input.filterNot { it == '\u0951' || it == '\u0952' || it == '\u1CDA' || it == '\u0953' || it == '\u0954' }
+        input.filterNot { isSwaraMark(it.code) }
 
     fun supportsVedicSwaras(language: IndicLanguage): Boolean =
         language.scriptFamily == IndicScriptFamily.DEVANAGARI
@@ -140,7 +205,7 @@ object IndicScriptTransliterator {
                 ch == DEV_DANDA -> { sb.append(" | "); i++ }
                 ch == DEV_DOUBLE_DANDA -> { sb.append(" || "); i++ }
                 ch == DEV_AVAGRAHA -> { sb.append('\''); i++ }
-                ch == DEV_ANUSVARA -> { sb.append('ṃ'); i++ }
+                ch == DEV_ANUSVARA || ch == VEDIC_ANUSVARA -> { sb.append('ṃ'); i++ }
                 ch == DEV_CHANDRABINDU -> { sb.append('m'); i++ }
                 ch == DEV_VISARGA -> { sb.append('ḥ'); i++ }
                 code in 0x0966..0x096F -> { sb.append(('0'.code + (code - 0x0966)).toChar()); i++ }
@@ -169,15 +234,17 @@ object IndicScriptTransliterator {
     }
 
     private fun isSwaraMark(code: Int): Boolean =
-        code == 0x0951 || code == 0x0952 || code == 0x1CDA || code == 0x0953 || code == 0x0954
+        code == 0x0951 || code == 0x0952 || code == 0x1CDA ||
+            code == 0x0953 || code == 0x0954 || code in 0x1CD0..0x1CFF
 
-    private fun mapParallelBrahmic(input: String, offset: Int, om: String): String {
+    private fun mapParallelBrahmic(input: String, offset: Int, om: String, vedicAnusvara: String): String {
         val sb = StringBuilder(input.length + 8)
         for (ch in input) {
             val code = ch.code
             when {
-                isSwaraMark(code) -> Unit
+                isSwaraMark(code) || code == DEV_NUKTA.code -> Unit
                 ch == DEV_OM -> sb.append(om)
+                ch == VEDIC_ANUSVARA -> sb.append(vedicAnusvara)
                 ch == DEV_DANDA -> sb.append('|')
                 ch == DEV_DOUBLE_DANDA -> sb.append("||")
                 code in 0x0966..0x096F -> sb.append(('0'.code + (code - 0x0966)).toChar())
@@ -218,10 +285,11 @@ object IndicScriptTransliterator {
         for (ch in input) {
             val code = ch.code
             when {
-                isSwaraMark(code) -> Unit
+                isSwaraMark(code) || code == DEV_NUKTA.code -> Unit
                 ch == DEV_OM -> sb.append("ওঁ")
-                ch == DEV_DANDA -> sb.append('।')
-                ch == DEV_DOUBLE_DANDA -> sb.append('॥')
+                ch == VEDIC_ANUSVARA -> sb.append('ং')
+                ch == DEV_DANDA -> sb.append('|')
+                ch == DEV_DOUBLE_DANDA -> sb.append("||")
                 ch == 'व' -> sb.append(if (isAssamese) 'ৱ' else 'ব')
                 ch == 'र' -> sb.append(if (isAssamese) 'ৰ' else 'র')
                 ch == 'ळ' -> sb.append('ল')
@@ -253,10 +321,11 @@ object IndicScriptTransliterator {
         for (ch in input) {
             val code = ch.code
             when {
-                isSwaraMark(code) -> Unit
+                isSwaraMark(code) || code == DEV_NUKTA.code -> Unit
                 ch == DEV_OM -> sb.append("ଓଁ")
-                ch == DEV_DANDA -> sb.append('।')
-                ch == DEV_DOUBLE_DANDA -> sb.append('॥')
+                ch == VEDIC_ANUSVARA -> sb.append('ଂ')
+                ch == DEV_DANDA -> sb.append('|')
+                ch == DEV_DOUBLE_DANDA -> sb.append("||")
                 ch == 'ऎ' -> sb.append('ଏ')
                 ch == 'ऒ' -> sb.append('ଓ')
                 ch == 'ॆ' -> sb.append('େ')
@@ -285,10 +354,11 @@ object IndicScriptTransliterator {
         for (ch in input) {
             val code = ch.code
             when {
-                isSwaraMark(code) -> Unit
+                isSwaraMark(code) || code == DEV_NUKTA.code -> Unit
                 ch == DEV_OM -> sb.append("ਓਂ")
-                ch == DEV_DANDA -> sb.append('।')
-                ch == DEV_DOUBLE_DANDA -> sb.append('॥')
+                ch == VEDIC_ANUSVARA -> sb.append('ਂ')
+                ch == DEV_DANDA -> sb.append('|')
+                ch == DEV_DOUBLE_DANDA -> sb.append("||")
                 ch == 'ऋ' || ch == 'ॠ' -> sb.append("ਰਿ")
                 ch == 'ृ' || ch == 'ॄ' -> sb.append("੍ਰਿ")
                 ch == 'ष' -> sb.append("ਸ਼")
@@ -327,7 +397,7 @@ object IndicScriptTransliterator {
                 ch == DEV_DANDA -> sb.append('|')
                 ch == DEV_DOUBLE_DANDA -> sb.append("||")
                 ch == DEV_AVAGRAHA -> sb.append('\'')
-                ch == DEV_ANUSVARA || ch == DEV_CHANDRABINDU -> sb.append("ம்")
+                ch == DEV_ANUSVARA || ch == DEV_CHANDRABINDU || ch == VEDIC_ANUSVARA -> sb.append("ம்")
                 ch == DEV_VISARGA -> sb.append("ஹ்")
                 code in 0x0966..0x096F -> sb.append(('0'.code + (code - 0x0966)).toChar())
                 tamilCharMap.containsKey(ch) -> sb.append(tamilCharMap[ch])
@@ -347,9 +417,9 @@ object IndicScriptTransliterator {
             when {
                 isSwaraMark(code) || code == DEV_NUKTA.code -> i++
                 ch == DEV_OM -> { sb.append("ꯑꯣꯝ"); i++ }
-                ch == DEV_DANDA -> { sb.append('।'); i++ }
-                ch == DEV_DOUBLE_DANDA -> { sb.append('॥'); i++ }
-                ch == DEV_ANUSVARA || ch == DEV_CHANDRABINDU -> { sb.append('ꯪ'); i++ }
+                ch == DEV_DANDA -> { sb.append('|'); i++ }
+                ch == DEV_DOUBLE_DANDA -> { sb.append("||"); i++ }
+                ch == DEV_ANUSVARA || ch == DEV_CHANDRABINDU || ch == VEDIC_ANUSVARA -> { sb.append('ꯪ'); i++ }
                 ch == DEV_VISARGA -> { sb.append('ꯍ'); i++ }
                 ch == DEV_AVAGRAHA -> { sb.append('\''); i++ }
                 code in 0x0966..0x096F -> { sb.append((0xABF0 + (code - 0x0966)).toChar()); i++ }
@@ -379,11 +449,9 @@ object IndicScriptTransliterator {
     private fun mapOlChiki(input: String): String {
         val iast = transliterateDevanagariToIast(input)
         val sb = StringBuilder(iast.length)
-        var i = 0
-        while (i < iast.length) {
-            val ch = iast[i].lowercaseChar()
-            olChikiCharMap[ch]?.let { sb.append(it) } ?: sb.append(iast[i])
-            i++
+        for (raw in iast) {
+            val ch = raw.lowercaseChar()
+            olChikiCharMap[ch]?.let { sb.append(it) } ?: sb.append(raw)
         }
         return sb.toString()
     }
@@ -400,7 +468,7 @@ object IndicScriptTransliterator {
                 ch == DEV_OM -> { sb.append("اوم"); i++ }
                 ch == DEV_DANDA -> { sb.append("۔"); i++ }
                 ch == DEV_DOUBLE_DANDA -> { sb.append("۔۔"); i++ }
-                ch == DEV_ANUSVARA || ch == DEV_CHANDRABINDU -> { sb.append('ں'); i++ }
+                ch == DEV_ANUSVARA || ch == DEV_CHANDRABINDU || ch == VEDIC_ANUSVARA -> { sb.append('ں'); i++ }
                 ch == DEV_VISARGA -> { sb.append('ہ'); i++ }
                 ch == DEV_AVAGRAHA -> { i++ }
                 code in 0x0966..0x096F -> { sb.append(('0'.code + (code - 0x0966)).toChar()); i++ }
@@ -445,7 +513,7 @@ object IndicScriptTransliterator {
         'त' to "t", 'थ' to "th", 'द' to "d", 'ध' to "dh", 'न' to "n",
         'प' to "p", 'फ' to "ph", 'ब' to "b", 'भ' to "bh", 'म' to "m",
         'य' to "y", 'र' to "r", 'ल' to "l", 'ळ' to "ḷ", 'व' to "v",
-        'श' to "ś", 'ष' to "ṣ", 'स' to "s", 'ह' to "h"
+        'श' to "ś", 'ष' to "ṣ", 'स' to "s", 'ह' to "h", '\u095C' to "ṛ"
     )
 
     private val tamilCharMap = mapOf(

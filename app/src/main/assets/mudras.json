@@ -19,7 +19,8 @@
         "Hold both hands in front of your chest with palms facing upward.",
         "Keep fingers of each hand gently joined and slightly curved inward.",
         "Bring the inner edges of the palms together so they form an open pleasant lotus-cup facing upward."
-      ]
+      ],
+      "drawableName": "mudra_01_sumukham"
     },
     {
       "id": "purva_02_samputam",
@@ -36,7 +37,8 @@
         "Start from Sumukham with palms gently curved.",
         "Turn the right palm downward over the left palm to form a hollow enclosed sphere.",
         "Let the fingertips rest lightly over the opposite wrist edge without pressing hard."
-      ]
+      ],
+      "drawableName": "mudra_02_samputam"
     },
     {
       "id": "purva_03_vitatam",
@@ -53,7 +55,8 @@
         "Open both hands outward horizontally at chest level, palms facing each other.",
         "Keep all fingers straight and joined softly.",
         "Maintain about one palm-width of space between both palms."
-      ]
+      ],
+      "drawableName": "mudra_03_vitatam"
     },
     {
       "id": "purva_04_vistritam",
@@ -70,7 +73,8 @@
         "Extend both arms slightly farther apart than in Vitatam.",
         "Turn both open palms forward/outward facing away from the chest.",
         "Fan all fingers gently outward with relaxed wrists."
-      ]
+      ],
+      "drawableName": "mudra_04_vistritam"
     },
     {
       "id": "purva_05_dvimukham",
@@ -87,7 +91,8 @@
         "Bring both hands close together facing upward.",
         "Touch the tips of both little fingers and both ring fingers together.",
         "Keep thumbs, index, and middle fingers slightly separated so two paired faces show."
-      ]
+      ],
+      "drawableName": "mudra_05_dvimukham"
     },
     {
       "id": "purva_06_trimukham",
@@ -104,7 +109,8 @@
         "Hold both hands horizontally with palms facing upward.",
         "Join the tips of the middle, ring, and little fingers of both hands.",
         "Keep the thumbs and index fingers gracefully extended to show three active points."
-      ]
+      ],
+      "drawableName": "mudra_06_trimukham"
     },
     {
       "id": "purva_07_chaturmukham",
@@ -121,7 +127,8 @@
         "Keep palms facing each other vertically at heart level.",
         "Join the tips of all four fingers (index, middle, ring, little) of each hand against the other.",
         "Fold both thumbs gently inward toward the palms."
-      ]
+      ],
+      "drawableName": "mudra_07_chaturmukham"
     },
     {
       "id": "purva_08_panchamukham",
@@ -138,7 +145,8 @@
         "Bring all five fingertips (thumb through little finger) of the right hand to touch the matching fingertips of the left.",
         "Keep a hollow dome inside between both palms.",
         "Hold softly upright facing your chest."
-      ]
+      ],
+      "drawableName": "mudra_08_panchamukham"
     },
     {
       "id": "purva_09_shanmukham",
@@ -155,7 +163,8 @@
         "Maintain the five-finger arch from Panchamukham.",
         "Slightly release both little fingers so they point lightly downward while thumbs, index, middle, and ring tips remain joined.",
         "Lift elbows gently outward."
-      ]
+      ],
+      "drawableName": "mudra_09_shanmukham"
     },
     {
       "id": "purva_10_adhomukham",
@@ -172,7 +181,8 @@
         "Turn both palms downward facing the floor with wrists touching or nearly touching.",
         "Curl fingers downward in parallel so the fingertips point toward the earth.",
         "Keep shoulders relaxed and breath steady."
-      ]
+      ],
+      "drawableName": "mudra_10_adhomukham"
     },
     {
       "id": "purva_11_vyapakanjalikam",
@@ -189,7 +199,8 @@
         "Join both hands side-by-side in a wide open Anjali facing upward.",
         "Sweep both palms outward and upward in a graceful arc around the face and chest.",
         "Finish gently near the heart center."
-      ]
+      ],
+      "drawableName": "mudra_11_vyapakanjalikam"
     },
     {
       "id": "purva_12_shakatam",
@@ -206,7 +217,8 @@
         "Make loose fists with both hands with palms facing upward.",
         "Extend both thumbs and both index fingers straight outward.",
         "Touch the knuckles of the middle, ring, and little fingers of both hands side by side."
-      ]
+      ],
+      "drawableName": "mudra_12_shakatam"
     },
     {
       "id": "purva_13_yamapasham",
@@ -223,7 +235,8 @@
         "Bend both index fingers into hooks and interlock them tightly together.",
         "Curl middle, ring, and little fingers softly inward into each palm.",
         "Touch the thumb tips onto the middle-finger nails of each hand."
-      ]
+      ],
+      "drawableName": "mudra_13_yamapasham"
     },
     {
       "id": "purva_14_grathitam",
@@ -240,7 +253,8 @@
         "Interlace all fingers of both hands inward (or outward facing the chest).",
         "Cross both thumbs gently over each other.",
         "Hold loosely at heart height without straining."
-      ]
+      ],
+      "drawableName": "mudra_14_granthitam"
     },
     {
       "id": "purva_15_sammukhonmukham",
@@ -257,7 +271,8 @@
         "Raise both hands to eye/chest level with palms facing directly toward each other.",
         "Keep fingers extended, straight, and close together.",
         "Hold symmetrically parallel like two mirrors facing each other."
-      ]
+      ],
+      "drawableName": "mudra_15_sammukhonmukham"
     },
     {
       "id": "purva_16_pralambam",
@@ -274,7 +289,8 @@
         "Hold both forearms loosely downward in front of the waist.",
         "Let the palms hang parallel facing inward with fingers extended straight down.",
         "Keep wrists soft and shoulders dropped."
-      ]
+      ],
+      "drawableName": "mudra_16_pralambam"
     },
     {
       "id": "purva_17_mushtikam",
@@ -291,7 +307,8 @@
         "Close all four fingers of each hand into gentle fists.",
         "Rest both thumbs vertically upward beside the index fingers.",
         "Bring the inner edges of both fists lightly together near the solar plexus."
-      ]
+      ],
+      "drawableName": "mudra_17_mushtikam"
     },
     {
       "id": "purva_18_matsyam",
@@ -308,7 +325,8 @@
         "Place the right palm flat over the back of the left hand, both palms facing downward.",
         "Extend both thumbs outward to the sides like fins.",
         "Gently wave the thumbs back and forth like a swimming fish."
-      ]
+      ],
+      "drawableName": "mudra_18_matsyam"
     },
     {
       "id": "purva_19_kurmam",
@@ -325,7 +343,8 @@
         "Cross the right thumb under the left palm and hold palms facing downward.",
         "Interlock the little, ring, and middle fingers gently beneath the palms.",
         "Rest the palms like a calm rounded tortoise shell."
-      ]
+      ],
+      "drawableName": "mudra_19_kurmam"
     },
     {
       "id": "purva_20_varahakam",
@@ -342,7 +361,8 @@
         "Turn the left palm upward and right palm downward.",
         "Interlock the fingers of both hands loosely.",
         "Touch the tip of the right thumb to the left index knuckle and point the left thumb slightly upward."
-      ]
+      ],
+      "drawableName": "mudra_20_varahakam"
     },
     {
       "id": "purva_21_simhakrantam",
@@ -359,7 +379,8 @@
         "Hold both hands open near the ears/shoulders, palms facing forward.",
         "Slightly curve all five fingers like dignified lion paws.",
         "Keep spine upright and gaze steady."
-      ]
+      ],
+      "drawableName": "mudra_21_simhakrantam"
     },
     {
       "id": "purva_22_mahakrantam",
@@ -376,7 +397,8 @@
         "Raise both hands slightly higher near the shoulders with palms open outward.",
         "Spread the fingers wide and gently press thumbs outward.",
         "Hold with composed openness."
-      ]
+      ],
+      "drawableName": "mudra_22_mahakrantam"
     },
     {
       "id": "purva_23_mudgaram",
@@ -393,7 +415,8 @@
         "Form a firm right fist with the thumb wrapped over the fingers.",
         "Wrap the open left palm gently around the wrist/base of the right fist.",
         "Hold upright in front of the chest like a ceremonial mace."
-      ]
+      ],
+      "drawableName": "mudra_23_mudgaram"
     },
     {
       "id": "purva_24_pallavam",
@@ -410,7 +433,8 @@
         "Hold both hands at chest level with palms facing outward or slightly upward.",
         "Fan the fingers gracefully like tender young leaves.",
         "Join both thumbs loosely near the center and breathe deeply before beginning Japa."
-      ]
+      ],
+      "drawableName": "mudra_24_pallavam"
     },
     {
       "id": "uttara_01_surabhi",

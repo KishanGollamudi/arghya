@@ -6,6 +6,41 @@ enum class RitualKind(val key: String, val assetFileName: String) {
     YAGNOPAVITA("yagnopavita", "ritual_yagnopavita.json")
 }
 
+enum class AchamanamType(
+    val key: String,
+    val shortLabelDevanagari: String,
+    val shortLabelIast: String,
+    val titleDevanagari: String,
+    val titleIast: String
+) {
+    PURANA(
+        key = "purana",
+        shortLabelDevanagari = "पुराण",
+        shortLabelIast = "Purāṇa",
+        titleDevanagari = "पुराणाचमनम्",
+        titleIast = "Purāṇācamanam"
+    ),
+    SMRITI(
+        key = "smriti",
+        shortLabelDevanagari = "स्मृति",
+        shortLabelIast = "Smṛti",
+        titleDevanagari = "स्मृत्याचमनम्",
+        titleIast = "Smṛtyācamanam"
+    ),
+    SRAUTA(
+        key = "srauta",
+        shortLabelDevanagari = "श्रौत",
+        shortLabelIast = "Śrauta",
+        titleDevanagari = "श्रौताचमनम्",
+        titleIast = "Śrautācamanam"
+    );
+
+    companion object {
+        fun fromKey(key: String?): AchamanamType =
+            entries.firstOrNull { it.key.equals(key, ignoreCase = true) } ?: PURANA
+    }
+}
+
 data class RitualDocument(
     val id: String,
     val titleDevanagari: String,
@@ -45,7 +80,8 @@ data class BodyTouchCue(
     val id: String,
     val nameDevanagari: String,
     val nameIast: String,
-    val action: String
+    val action: String,
+    val drawableName: String = ""
 )
 
 data class RitualChecklistItem(
@@ -84,5 +120,6 @@ data class MudraItem(
     val meaning: String,
     val placementInstructions: List<String>,
     val gestureType: String,
-    val symbolism: String = ""
+    val symbolism: String = "",
+    val drawableName: String = ""
 )

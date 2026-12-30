@@ -129,7 +129,8 @@ class RitualRepository(private val context: Context) {
                             meaning = m.optString("meaning", ""),
                             placementInstructions = m.optJSONArray("placementInstructions").toStringList(),
                             gestureType = m.optString("gestureType", "cup_open"),
-                            symbolism = m.optString("symbolism", "")
+                            symbolism = m.optString("symbolism", ""),
+                            drawableName = m.optString("drawableName", "")
                         )
                     )
                 }
@@ -227,7 +228,8 @@ class RitualRepository(private val context: Context) {
                             id = o.optString("id", "tc_$i"),
                             nameDevanagari = o.optString("nameDevanagari", ""),
                             nameIast = o.optString("nameIast", ""),
-                            action = o.optString("action", "")
+                            action = o.optString("action", ""),
+                            drawableName = o.optString("drawableName", "")
                         )
                     )
                 }

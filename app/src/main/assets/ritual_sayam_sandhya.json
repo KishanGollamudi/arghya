@@ -12,7 +12,10 @@
       "chipLabel": "1. Dhyanam",
       "titleDevanagari": "गायत्री (सरस्वती), गणेश एवं गुरु ध्यानम्",
       "titleIast": "Gāyatrī (Sarasvatī), Gaṇeśa & Guru Dhyānam",
-      "actionBadges": ["Face West", "Sit calmly"],
+      "actionBadges": [
+        "Face West",
+        "Sit calmly"
+      ],
       "mantraDevanagari": "सायम् ध्यानम् —\nशङ्खचक्रगदापद्म हस्तां कृष्णाञ्जनाभाम् ।\nध्यायेत् सायं स्वरूपां तां सरस्वतीं विष्णुरूपिणीम् ॥\n\nगणेश ध्यानम् —\nशुक्लाम्बरधरं विष्णुं शशिवर्णं चतुर्भुजम् ।\nप्रसन्नवदनं ध्यायेत् सर्वविघ्नोपशान्तये ॥\n\nगुरु प्रार्थना —\nगुरुर्ब्रह्मा गुरुर्विष्णुः गुरुर्देवो महेश्वरः ।\nगुरुः साक्षात् परब्रह्म तस्मै श्रीगुरवे नमः ॥",
       "mantraIast": "Sāyaṃ Dhyānam —\nŚaṅkhacakragadāpadma hastāṃ kṛṣṇāñjanābhām |\nDhyāyet sāyaṃ svarūpāṃ tāṃ sarasvatīṃ viṣṇurūpiṇīm ||\n\nGaṇeśa Dhyānam —\nŚuklāmbaradharaṃ viṣṇuṃ śaśivarṇaṃ caturbhujam |\nPrasannavadanaṃ dhyāyet sarvavighnopaśāntaye ||\n\nGuru Prārthanā —\nGururbrahmā gururviṣṇuḥ gururdevo maheśvaraḥ |\nGuruḥ sākṣāt parabrahma tasmai śrīgurave namaḥ ||",
       "instruction": "Sit facing West as the evening light softens. Begin Sayam Sandhya by invoking Saraswati, Maha Ganapati, and your Guru."
@@ -23,7 +26,10 @@
       "chipLabel": "2. Shuddhi",
       "titleDevanagari": "शरीर शुद्धिः",
       "titleIast": "Śarīra Śuddhiḥ",
-      "actionBadges": ["Sprinkle water on head", "Ring finger"],
+      "actionBadges": [
+        "Sprinkle water on head",
+        "Ring finger"
+      ],
       "mantraDevanagari": "ॐ अपवित्रः पवित्रो वा सर्वावस्थां गतोऽपि वा ।\nयः स्मरेत् पुण्डरीकाक्षं स बाह्याभ्यन्तरः शुचिः ॥\nपुण्डरीकाक्ष पुण्डरीकाक्ष पुण्डरीकाक्षाय नमः ॥",
       "mantraIast": "Oṃ apavitraḥ pavitro vā sarvāvasthāṃ gato'pi vā |\nYaḥ smaret puṇḍarīkākṣaṃ sa bāhyābhyantaraḥ śuciḥ ||\nPuṇḍarīkākṣa puṇḍarīkākṣa puṇḍarīkākṣāya namaḥ ||",
       "instruction": "Sprinkle pure water lightly on your head and seat using the right ring finger."
@@ -34,34 +40,158 @@
       "chipLabel": "3. Achamanam",
       "titleDevanagari": "पुराण आचमनम् (२४ नामानि) एवं स्मृत्याचमनम्",
       "titleIast": "Purāṇa Ācamanam (24 Keśava Names) & Smṛtyācamanam",
-      "actionBadges": ["Right palm shaped like cow's ear", "Sip 3×", "Touch 24 points"],
+      "actionBadges": [
+        "Right palm shaped like cow's ear",
+        "Sip 3×",
+        "Touch 24 points"
+      ],
       "mantraDevanagari": "आचमनम् —\nॐ अच्युताय नमः । ॐ अनन्ताय नमः । ॐ गोविन्दाय नमः ॥\n\nचतुर्विंशति केशव नामानि —\nकेशव · नारायण · माधव · गोविन्द · विष्णो · मधुसूदन · त्रिविक्रम · वामन · श्रीधर · हृषीकेश · पद्मनाभ · दामोदर · सङ्कर्षण · वासुदेव · प्रद्युम्न · अनिरुद्ध · पुरुषोत्तम · अधोक्षज · नारसिंह · अच्युत · जनार्दन · उपेन्द्र · हरये · श्रीकृष्णाय नमः ॥",
       "mantraIast": "Ācamanam —\nOṃ Acyutāya namaḥ | Oṃ Anantāya namaḥ | Oṃ Govindāya namaḥ ||\n\n24 Keśava Names (Purāṇa Ācamanam) —\nKeśava · Nārāyaṇa · Mādhava · Govinda · Viṣṇo · Madhusūdana · Trivikrama · Vāmana · Śrīdhara · Hṛṣīkeśa · Padmanābha · Dāmodara · Saṅkarṣaṇa · Vāsudeva · Pradyumna · Aniruddha · Puruṣottama · Adhokṣaja · Nārasiṃha · Acyuta · Janārdana · Upendra · Haraye · Śrīkṛṣṇāya namaḥ ||",
       "touchCues": [
-        {"id": "sk01", "nameDevanagari": "१. केशवाय नमः", "nameIast": "1. Keśavāya namaḥ", "action": "Sip water from base of thumb (1st)"},
-        {"id": "sk02", "nameDevanagari": "२. नारायणाय नमः", "nameIast": "2. Nārāyaṇāya namaḥ", "action": "Sip water from base of thumb (2nd)"},
-        {"id": "sk03", "nameDevanagari": "३. माधवाय नमः", "nameIast": "3. Mādhavāya namaḥ", "action": "Sip water from base of thumb (3rd)"},
-        {"id": "sk04", "nameDevanagari": "४. गोविन्दाय नमः", "nameIast": "4. Govindāya namaḥ", "action": "Wipe right palm horizontally across lips"},
-        {"id": "sk05", "nameDevanagari": "५. विष्णवे नमः", "nameIast": "5. Viṣṇave namaḥ", "action": "Wipe lips toward left with thumb base"},
-        {"id": "sk06", "nameDevanagari": "६. मधुसूदनाय नमः", "nameIast": "6. Madhusūdanāya namaḥ", "action": "Touch right cheek with thumb"},
-        {"id": "sk07", "nameDevanagari": "७. त्रिविक्रमाय नमः", "nameIast": "7. Trivikramāya namaḥ", "action": "Touch left cheek with thumb"},
-        {"id": "sk08", "nameDevanagari": "८. वामनाय नमः", "nameIast": "8. Vāmanāya namaḥ", "action": "Touch right eye with thumb & ring finger"},
-        {"id": "sk09", "nameDevanagari": "९. श्रीधराय नमः", "nameIast": "9. Śrīdharāya namaḥ", "action": "Touch left eye with thumb & ring finger"},
-        {"id": "sk10", "nameDevanagari": "१०. हृषीकेशाय नमः", "nameIast": "10. Hṛṣīkeśāya namaḥ", "action": "Touch right nostril with thumb & index finger"},
-        {"id": "sk11", "nameDevanagari": "११. पद्मनाभाय नमः", "nameIast": "11. Padmanābhāya namaḥ", "action": "Touch left nostril with thumb & index finger"},
-        {"id": "sk12", "nameDevanagari": "१२. दामोदराय नमः", "nameIast": "12. Dāmodarāya namaḥ", "action": "Touch right ear with thumb & little finger"},
-        {"id": "sk13", "nameDevanagari": "१३. सङ्कर्षणाय नमः", "nameIast": "13. Saṅkarṣaṇāya namaḥ", "action": "Touch left ear with thumb & little finger"},
-        {"id": "sk14", "nameDevanagari": "१४. वासुदेवाय नमः", "nameIast": "14. Vāsudevāya namaḥ", "action": "Touch right shoulder with thumb & middle finger"},
-        {"id": "sk15", "nameDevanagari": "१५. प्रद्युम्नाय नमः", "nameIast": "15. Pradyumnāya namaḥ", "action": "Touch left shoulder with thumb & middle finger"},
-        {"id": "sk16", "nameDevanagari": "१६. अनिरुद्धाय नमः", "nameIast": "16. Aniruddhāya namaḥ", "action": "Touch navel with joined fingertips"},
-        {"id": "sk17", "nameDevanagari": "१७. पुरुषोत्तमाय नमः", "nameIast": "17. Puruṣottamāya namaḥ", "action": "Touch chest / heart with open palm"},
-        {"id": "sk18", "nameDevanagari": "१८. अधोक्षजाय नमः", "nameIast": "18. Adhokṣajāya namaḥ", "action": "Touch crown of head with palm"},
-        {"id": "sk19", "nameDevanagari": "१९. नारसिंहाय नमः", "nameIast": "19. Nārasiṃhāya namaḥ", "action": "Touch back of neck / right palm over left"},
-        {"id": "sk20", "nameDevanagari": "२०. अच्युताय नमः", "nameIast": "20. Acyutāya namaḥ", "action": "Touch right upper arm"},
-        {"id": "sk21", "nameDevanagari": "२१. जनार्दनाय नमः", "nameIast": "21. Janārdanāya namaḥ", "action": "Touch left upper arm"},
-        {"id": "sk22", "nameDevanagari": "२२. उपेन्द्राय नमः", "nameIast": "22. Upendrāya namaḥ", "action": "Touch both palms together"},
-        {"id": "sk23", "nameDevanagari": "२३. हरये नमः", "nameIast": "23. Haraye namaḥ", "action": "Touch back of right hand with left"},
-        {"id": "sk24", "nameDevanagari": "२४. श्रीकृष्णाय नमः", "nameIast": "24. Śrīkṛṣṇāya namaḥ", "action": "Wash hands lightly & bow"}
+        {
+          "id": "sk01",
+          "nameDevanagari": "१. केशवाय नमः",
+          "nameIast": "1. Keśavāya namaḥ",
+          "action": "Sip water from base of thumb (1st)"
+        },
+        {
+          "id": "sk02",
+          "nameDevanagari": "२. नारायणाय नमः",
+          "nameIast": "2. Nārāyaṇāya namaḥ",
+          "action": "Sip water from base of thumb (2nd)"
+        },
+        {
+          "id": "sk03",
+          "nameDevanagari": "३. माधवाय नमः",
+          "nameIast": "3. Mādhavāya namaḥ",
+          "action": "Sip water from base of thumb (3rd)"
+        },
+        {
+          "id": "sk04",
+          "nameDevanagari": "४. गोविन्दाय नमः",
+          "nameIast": "4. Govindāya namaḥ",
+          "action": "Wipe right palm horizontally across lips"
+        },
+        {
+          "id": "sk05",
+          "nameDevanagari": "५. विष्णवे नमः",
+          "nameIast": "5. Viṣṇave namaḥ",
+          "action": "Wipe lips toward left with thumb base"
+        },
+        {
+          "id": "sk06",
+          "nameDevanagari": "६. मधुसूदनाय नमः",
+          "nameIast": "6. Madhusūdanāya namaḥ",
+          "action": "Touch right cheek with thumb"
+        },
+        {
+          "id": "sk07",
+          "nameDevanagari": "७. त्रिविक्रमाय नमः",
+          "nameIast": "7. Trivikramāya namaḥ",
+          "action": "Touch left cheek with thumb"
+        },
+        {
+          "id": "sk08",
+          "nameDevanagari": "८. वामनाय नमः",
+          "nameIast": "8. Vāmanāya namaḥ",
+          "action": "Touch right eye with thumb & ring finger"
+        },
+        {
+          "id": "sk09",
+          "nameDevanagari": "९. श्रीधराय नमः",
+          "nameIast": "9. Śrīdharāya namaḥ",
+          "action": "Touch left eye with thumb & ring finger"
+        },
+        {
+          "id": "sk10",
+          "nameDevanagari": "१०. हृषीकेशाय नमः",
+          "nameIast": "10. Hṛṣīkeśāya namaḥ",
+          "action": "Touch right nostril with thumb & index finger"
+        },
+        {
+          "id": "sk11",
+          "nameDevanagari": "११. पद्मनाभाय नमः",
+          "nameIast": "11. Padmanābhāya namaḥ",
+          "action": "Touch left nostril with thumb & index finger"
+        },
+        {
+          "id": "sk12",
+          "nameDevanagari": "१२. दामोदराय नमः",
+          "nameIast": "12. Dāmodarāya namaḥ",
+          "action": "Touch right ear with thumb & little finger"
+        },
+        {
+          "id": "sk13",
+          "nameDevanagari": "१३. सङ्कर्षणाय नमः",
+          "nameIast": "13. Saṅkarṣaṇāya namaḥ",
+          "action": "Touch left ear with thumb & little finger"
+        },
+        {
+          "id": "sk14",
+          "nameDevanagari": "१४. वासुदेवाय नमः",
+          "nameIast": "14. Vāsudevāya namaḥ",
+          "action": "Touch right shoulder with thumb & middle finger"
+        },
+        {
+          "id": "sk15",
+          "nameDevanagari": "१५. प्रद्युम्नाय नमः",
+          "nameIast": "15. Pradyumnāya namaḥ",
+          "action": "Touch left shoulder with thumb & middle finger"
+        },
+        {
+          "id": "sk16",
+          "nameDevanagari": "१६. अनिरुद्धाय नमः",
+          "nameIast": "16. Aniruddhāya namaḥ",
+          "action": "Touch navel with joined fingertips"
+        },
+        {
+          "id": "sk17",
+          "nameDevanagari": "१७. पुरुषोत्तमाय नमः",
+          "nameIast": "17. Puruṣottamāya namaḥ",
+          "action": "Touch chest / heart with open palm"
+        },
+        {
+          "id": "sk18",
+          "nameDevanagari": "१८. अधोक्षजाय नमः",
+          "nameIast": "18. Adhokṣajāya namaḥ",
+          "action": "Touch crown of head with palm"
+        },
+        {
+          "id": "sk19",
+          "nameDevanagari": "१९. नारसिंहाय नमः",
+          "nameIast": "19. Nārasiṃhāya namaḥ",
+          "action": "Touch back of neck / right palm over left"
+        },
+        {
+          "id": "sk20",
+          "nameDevanagari": "२०. अच्युताय नमः",
+          "nameIast": "20. Acyutāya namaḥ",
+          "action": "Touch right upper arm"
+        },
+        {
+          "id": "sk21",
+          "nameDevanagari": "२१. जनार्दनाय नमः",
+          "nameIast": "21. Janārdanāya namaḥ",
+          "action": "Touch left upper arm"
+        },
+        {
+          "id": "sk22",
+          "nameDevanagari": "२२. उपेन्द्राय नमः",
+          "nameIast": "22. Upendrāya namaḥ",
+          "action": "Touch both palms together"
+        },
+        {
+          "id": "sk23",
+          "nameDevanagari": "२३. हरये नमः",
+          "nameIast": "23. Haraye namaḥ",
+          "action": "Touch back of right hand with left"
+        },
+        {
+          "id": "sk24",
+          "nameDevanagari": "२४. श्रीकृष्णाय नमः",
+          "nameIast": "24. Śrīkṛṣṇāya namaḥ",
+          "action": "Wash hands lightly & bow"
+        }
       ],
       "instruction": "Cup your right palm like a cow's ear, sip silently for the first three names, and tap each of the 24 Keshava cues as you touch its physical location."
     },
@@ -71,7 +201,10 @@
       "chipLabel": "4. Bhutochatanam",
       "titleDevanagari": "भूतोच्चाटनम् एवं प्राणायामः",
       "titleIast": "Bhūtocchāṭanam & Prāṇāyāmaḥ",
-      "actionBadges": ["Tap left heel 3×", "Clap 3×"],
+      "actionBadges": [
+        "Tap left heel 3×",
+        "Clap 3×"
+      ],
       "mantraDevanagari": "उत्तिष्ठन्तु भूतपिशाचा ये ते भूमिभारकाः ।\nएतेषामविरोधेन ब्रह्मकर्म समारभे ॥\nप्राणायामः —\nॐ भूः ॐ भुवः ॐ सुवः ॐ महः ॐ जनः ॐ तपः ॐ सत्यम् ।\nॐ तत्स॑वि॒तुर्वरे᳚ण्यं॒ भर्गो॑ दे॒वस्य॑ धीमहि ।\nधियो॒ यो नः॑ प्रचो॒दया᳚त् ॥\nॐ आपो॒ ज्योति॒ रसो॒ऽमृतं॒ ब्रह्म॒ भूर्भुवः॒ सुव॒रोम् ॥",
       "mantraIast": "Uttiṣṭhantu bhūtapiśācā ye te bhūmibhārakāḥ |\nEteṣāmavirodhena brahmakarma samārabhe ||\nPrāṇāyāmaḥ —\nOṃ bhūḥ oṃ bhuvaḥ oṃ suvaḥ oṃ mahaḥ oṃ janaḥ oṃ tapaḥ oṃ satyam |\nOṃ tatsaviturvareṇyaṃ bhargo devasya dhīmahi | dhiyo yo naḥ pracodayāt ||\nOṃ āpo jyoti raso'mṛtaṃ brahma bhūrbhuvaḥ suvarom ||",
       "hasSwaraMarks": true,
@@ -83,7 +216,10 @@
       "chipLabel": "5. Sankalpam",
       "titleDevanagari": "देश-काल सङ्कल्पः (सायं सन्ध्या)",
       "titleIast": "Deśa-Kāla Saṅkalpaḥ (Sāyaṃ Sandhyā)",
-      "actionBadges": ["Right palm over left", "Face West"],
+      "actionBadges": [
+        "Right palm over left",
+        "Face West"
+      ],
       "mantraDevanagari": "{{SANKALPA_SAYAM}}",
       "mantraIast": "{{SANKALPA_SAYAM_IAST}}",
       "instruction": "Auto-populated for Sayam Sandhyam Upasishye with live evening Panchangam, Kshetra, Veda/Shakha, Gotra, Pravara, Janma details, and Name."
@@ -94,19 +230,67 @@
       "chipLabel": "6. Marjanam",
       "titleDevanagari": "मार्जन मन्त्राः (९ मन्त्राः)",
       "titleIast": "Mārjana Mantrāḥ (9 Sprinkling Mantras)",
-      "actionBadges": ["Sprinkle water on head", "9× mantras"],
+      "actionBadges": [
+        "Sprinkle water on head",
+        "9× mantras"
+      ],
       "mantraDevanagari": "ॐ आपो॒ हि ष्ठा म॑यो॒भुव॒स्ता न॑ ऊ॒र्जे द॑धातन ।\nम॒हे रणा॑य॒ चक्ष॑से ॥ १ ॥\nयो वः॑ शि॒वत॑मो॒ रस॒स्तस्य॑ भाजयते॒ह नः॑ ।\nउ॒श॒तीरि॑व मा॒तरः॑ ॥ २ ॥\nतस्मा॒ अरं॑ गमाम वो॒ यस्य॒ क्षया॑य॒ जिन्व॑थ ।\nआपो॑ ज॒नय॑था च नः ॥ ३ ॥\nॐ भूः । ॐ भुवः । ॐ सुवः । ॐ भूर्भुवः सुवः ॥",
       "mantraIast": "Oṃ āpo hi ṣṭhā mayobhuvastā na ūrje dadhātana |\nMahe raṇāya cakṣase || 1 ||\nYo vaḥ śivatamo rasastasya bhājayateha naḥ |\nUśatīriva mātaraḥ || 2 ||\nTasmā araṃ gamāma vo yasya kṣayāya jinvatha |\nĀpo janayathā ca naḥ || 3 ||\nOṃ bhūḥ | Oṃ bhuvaḥ | Oṃ suvaḥ | Oṃ bhūrbhuvaḥ suvaḥ ||",
       "checklist": [
-        {"id": "sm1", "titleDevanagari": "१. आपो हि ष्ठा मयोभुवः", "titleIast": "1. Āpo hi ṣṭhā mayobhuvaḥ", "detail": "Sprinkle on crown of head"},
-        {"id": "sm2", "titleDevanagari": "२. ता न ऊर्जे दधातन", "titleIast": "2. Tā na ūrje dadhātana", "detail": "Sprinkle on crown of head"},
-        {"id": "sm3", "titleDevanagari": "३. महे रणाय चक्षसे", "titleIast": "3. Mahe raṇāya cakṣase", "detail": "Sprinkle on crown of head"},
-        {"id": "sm4", "titleDevanagari": "४. यो वः शिवतमो रसः", "titleIast": "4. Yo vaḥ śivatamo rasaḥ", "detail": "Sprinkle on crown of head"},
-        {"id": "sm5", "titleDevanagari": "५. तस्य भाजयतेह नः", "titleIast": "5. Tasya bhājayateha naḥ", "detail": "Sprinkle on crown of head"},
-        {"id": "sm6", "titleDevanagari": "६. उशतीरिव मातरः", "titleIast": "6. Uśatīriva mātaraḥ", "detail": "Sprinkle on crown of head"},
-        {"id": "sm7", "titleDevanagari": "७. तस्मा अरं गमाम वः", "titleIast": "7. Tasmā araṃ gamāma vaḥ", "detail": "Sprinkle on crown of head"},
-        {"id": "sm8", "titleDevanagari": "८. यस्य क्षयाय जिन्वथ", "titleIast": "8. Yasya kṣayāya jinvatha", "detail": "Sprinkle on both feet"},
-        {"id": "sm9", "titleDevanagari": "९. आपो जनयथा च नः", "titleIast": "9. Āpo janayathā ca naḥ", "detail": "Sprinkle back on crown of head"}
+        {
+          "id": "sm1",
+          "titleDevanagari": "१. आपो हि ष्ठा मयोभुवः",
+          "titleIast": "1. Āpo hi ṣṭhā mayobhuvaḥ",
+          "detail": "Sprinkle on crown of head"
+        },
+        {
+          "id": "sm2",
+          "titleDevanagari": "२. ता न ऊर्जे दधातन",
+          "titleIast": "2. Tā na ūrje dadhātana",
+          "detail": "Sprinkle on crown of head"
+        },
+        {
+          "id": "sm3",
+          "titleDevanagari": "३. महे रणाय चक्षसे",
+          "titleIast": "3. Mahe raṇāya cakṣase",
+          "detail": "Sprinkle on crown of head"
+        },
+        {
+          "id": "sm4",
+          "titleDevanagari": "४. यो वः शिवतमो रसः",
+          "titleIast": "4. Yo vaḥ śivatamo rasaḥ",
+          "detail": "Sprinkle on crown of head"
+        },
+        {
+          "id": "sm5",
+          "titleDevanagari": "५. तस्य भाजयतेह नः",
+          "titleIast": "5. Tasya bhājayateha naḥ",
+          "detail": "Sprinkle on crown of head"
+        },
+        {
+          "id": "sm6",
+          "titleDevanagari": "६. उशतीरिव मातरः",
+          "titleIast": "6. Uśatīriva mātaraḥ",
+          "detail": "Sprinkle on crown of head"
+        },
+        {
+          "id": "sm7",
+          "titleDevanagari": "७. तस्मा अरं गमाम वः",
+          "titleIast": "7. Tasmā araṃ gamāma vaḥ",
+          "detail": "Sprinkle on crown of head"
+        },
+        {
+          "id": "sm8",
+          "titleDevanagari": "८. यस्य क्षयाय जिन्वथ",
+          "titleIast": "8. Yasya kṣayāya jinvatha",
+          "detail": "Sprinkle on both feet"
+        },
+        {
+          "id": "sm9",
+          "titleDevanagari": "९. आपो जनयथा च नः",
+          "titleIast": "9. Āpo janayathā ca naḥ",
+          "detail": "Sprinkle back on crown of head"
+        }
       ],
       "hasSwaraMarks": true,
       "instruction": "Sprinkle water using the right ring finger at each of the nine pauses (1–7 on head, 8 on feet, 9 on head)."
@@ -117,7 +301,10 @@
       "chipLabel": "7. Mantrachaman",
       "titleDevanagari": "मन्त्राचमनम् (सायं — अग्निः)",
       "titleIast": "Mantrācamanam (Evening — Agni)",
-      "actionBadges": ["Hold spoonful of water", "Sip at end"],
+      "actionBadges": [
+        "Hold spoonful of water",
+        "Sip at end"
+      ],
       "mantraDevanagari": "अग्निश्च मा मन्युश्च मन्युपतयश्च मन्युकृतेभ्यः ।\nपापेभ्यो रक्षन्ताम् ।\nयदह्ना पापमकार्षं मनसा वाचा हस्ताभ्याम् ।\nपद्भ्यामुदरेण शिश्ना ।\nअहस्तदवलुम्पतु ।\nयत्किञ्च दुरितं मयि ।\nइदमहं माममृतयोनौ सत्ये ज्योतिषि जुहोमि स्वाहा ॥",
       "mantraIast": "Agniśca mā manyuśca manyupatayaśca manyukṛtebhyaḥ |\nPāpebhyo rakṣantām |\nYadahnā pāpam akārṣaṃ manasā vācā hastābhyām |\nPadbhyām udareṇa śiśnā |\nAhastad avalumpatu |\nYatkiñca duritaṃ mayi |\nIdam ahaṃ mām amṛtayonau satye jyotiṣi juhomi svāhā ||",
       "instruction": "Evening override: invokes Agni to absolve errors committed during the daytime ('yadahnā pāpam akārṣam'). Sip the spoonful of water at svāhā and perform Achamanam."
@@ -128,7 +315,9 @@
       "chipLabel": "8. Punar Marjan",
       "titleDevanagari": "पुनर्मार्जनम् (दधिक्राव्णो एवं हिरण्यवर्णाः)",
       "titleIast": "Punar Mārjanam (Dadhikrāvṇo & Hiraṇyavarṇāḥ)",
-      "actionBadges": ["Sprinkle at | and || cues"],
+      "actionBadges": [
+        "Sprinkle at | and || cues"
+      ],
       "mantraDevanagari": "दधिक्राव्णो अकारिषं जिष्णोरश्वस्य वाजिनः ।\nसुरभि नो मुखा करत् प्र ण आयूंषि तारिषत् ॥\n\nहिरण्यवर्णाः शुचयः पावका यासु जातः कश्यपो यास्विन्द्रः ।\nअग्निं या गर्भं दधिरे विरूपास्ता न आपः शं स्योना भवन्तु ॥ १ ॥\nयासां राजा वरुणो याति मध्ये सत्यानृते अवपश्यन् जनानाम् ।\nमधुश्चुतः शुचयो याः पावकास्ता न आपः शं स्योना भवन्तु ॥ २ ॥\nयासां देवा दिवि कृण्वन्ति भक्षं या अन्तरिक्षे बहुधा भवन्ति ।\nयाः पृथिवीं पयसोन्दन्ति शुक्रास्ता न आपः शं स्योना भवन्तु ॥ ३ ॥",
       "mantraIast": "Dadhikrāvṇo akāriṣaṃ jiṣṇoraśvasya vājinaḥ |\nSurabhi no mukhā karat pra ṇa āyūṃṣi tāriṣat ||\n\nHiraṇyavarṇāḥ śucayaḥ pāvakā yāsu jātaḥ kaśyapo yāsvindraḥ |\nAgniṃ yā garbhaṃ dadhire virūpāstā na āpaḥ śaṃ syonā bhavantu || 1 ||\nYāsāṃ rājā varuṇo yāti madhye satyānṛte avapaśyan janānām |\nMadhuścutaḥ śucayo yāḥ pāvakāstā na āpaḥ śaṃ syonā bhavantu || 2 ||\nYāsāṃ devā divi kṛṇvanti bhakṣaṃ yā antarikṣe bahudhā bhavanti |\nYāḥ pṛthivīṃ payasondanti śukrāstā na āpaḥ śaṃ syonā bhavantu || 3 ||",
       "instruction": "Sprinkle water lightly at each | and || marker."
@@ -139,7 +328,10 @@
       "chipLabel": "9. Aghamarsana",
       "titleDevanagari": "पापपुरुष विमोचनम् (अघमर्षणम्)",
       "titleIast": "Pāpa Puruṣa Vimocanam (Aghamarṣaṇam)",
-      "actionBadges": ["Cup water in right palm", "Pour away on left"],
+      "actionBadges": [
+        "Cup water in right palm",
+        "Pour away on left"
+      ],
       "mantraDevanagari": "द्रुपदादिव मुमुचानः स्विन्नः स्नातो मलादिव ।\nपूतं पवित्रेणेवाज्यं आपः शुन्धन्तु मैनसः ॥\nऋतं च सत्यं चाभीद्धात् तपसोऽध्यजायत ।\nततो रात्र्यजायत ततः समुद्रो अर्णवः ॥\nसमुद्रादर्णवादधि संवत्सरो अजायत ।\nअहोरात्राणि विदधद् विश्वस्य मिषतो वशी ॥\nसूर्याचन्द्रमसौ धाता यथापूर्वमकल्पयत् ।\nदिवं च पृथिवीं चान्तरिक्षमथो स्वः ॥",
       "mantraIast": "Drupadādiva mumucānaḥ svinnaḥ snāto malādiva |\nPūtaṃ pavitreṇevājyaṃ āpaḥ śundhantu mainasaḥ ||\nṚtaṃ ca satyaṃ cābhīddhāt tapaso'dhyajāyata |\nTato rātryajāyata tataḥ samudro arṇavaḥ ||\nSamudrādarṇavādadhi saṃvatsaro ajāyata |\nAhorātrāṇi vidadhad viśvasya miṣato vaśī ||\nSūryācandramasau dhātā yathāpūrvamakalpayat |\nDivaṃ ca pṛthivīṃ cāntarikṣamatho svaḥ ||",
       "instruction": "Pour the water quietly to your left after exhaling, without glancing at it. Rinse the right hand and sip once."
@@ -150,10 +342,16 @@
       "chipLabel": "10. Arghya",
       "titleDevanagari": "लघु सङ्कल्पः एवं अर्घ्य प्रदानम् (पश्चिम दिशा)",
       "titleIast": "Laghu Saṅkalpaḥ & Arghya Pradānam (Facing West)",
-      "actionBadges": ["Face West", "Offer water 3× + Prāyaścitta"],
+      "actionBadges": [
+        "Face West",
+        "Offer water 3× + Prāyaścitta"
+      ],
       "mantraDevanagari": "लघु सङ्कल्पः —\nममोपात्त समस्त दुरितक्षयद्वारा श्रीपरमेश्वर प्रीत्यर्थं सायं सन्ध्याङ्गमर्घ्यप्रदानमहं करिष्ये ॥\n\nअर्घ्य मन्त्रः (३ वारम् — पश्चिम दिशि) —\nॐ भूर्भुवः॒ सुवः॑ । तत्स॑वि॒तुर्वरे᳚ण्यं॒ भर्गो॑ दे॒वस्य॑ धीमहि ।\nधियो॒ यो नः॑ प्रचो॒दया᳚त् ॥\n\nकालातिक्रमण प्रायश्चित्त अर्घ्यम् —\nकालातिक्रमण दोष परिहारार्थं चतुर्थं प्रायश्चित्त अर्घ्यं दास्ये ॥\nॐ भूर्भुवः सुवः तत्सवितुर्वरेण्यं भर्गो देवस्य धीमहि धियो यो नः प्रचोदयात् ॥",
       "mantraIast": "Laghu Saṅkalpaḥ —\nMamopātta samasta duritakṣayadvārā Śrīparameśvara prītyarthaṃ sāyaṃ sandhyāṅgam arghyapradānam ahaṃ kariṣye ||\n\nArghya Mantraḥ (3 times — Facing West) —\nOṃ bhūrbhuvaḥ suvaḥ | Tatsaviturvareṇyaṃ bhargo devasya dhīmahi |\nDhiyo yo naḥ pracodayāt ||\n\nKālātikramaṇa Prāyaścitta Arghyam —\nKālātikramaṇa doṣa parihārārthaṃ caturthaṃ prāyaścitta arghyaṃ dāsye ||\nOṃ bhūrbhuvaḥ suvaḥ tatsaviturvareṇyaṃ bhargo devasya dhīmahi dhiyo yo naḥ pracodayāt ||",
-      "counterTargetOptions": [3, 4],
+      "counterTargetOptions": [
+        3,
+        4
+      ],
       "defaultCounterTarget": 3,
       "counterLabel": "Offer water Arghya (West)",
       "hasSwaraMarks": true,
@@ -165,7 +363,10 @@
       "chipLabel": "11. Pradakshina",
       "titleDevanagari": "आत्म प्रदक्षिणम् एवं स्मृत्याचमनम्",
       "titleIast": "Ātma Pradakṣiṇam & Smṛtyācamanam",
-      "actionBadges": ["Turn clockwise once", "Sip water"],
+      "actionBadges": [
+        "Turn clockwise once",
+        "Sip water"
+      ],
       "mantraDevanagari": "असावादित्यो ब्रह्म ब्रह्मैवाहम् अस्मि ॥\nॐ अच्युताय नमः । ॐ अनन्ताय नमः । ॐ गोविन्दाय नमः ॥",
       "mantraIast": "Asāvādityo brahma brahmaivāham asmi ||\nOṃ Acyutāya namaḥ | Oṃ Anantāya namaḥ | Oṃ Govindāya namaḥ ||",
       "instruction": "Touch the offered water to the brow center, turn once clockwise in place, and perform Achamanam."
@@ -176,14 +377,37 @@
       "chipLabel": "12. Tarpanam",
       "titleDevanagari": "सन्ध्याङ्ग तर्पणम् (सायं)",
       "titleIast": "Sandhyāṅga Tarpaṇam (Evening)",
-      "actionBadges": ["Pour water over fingers", "4× offerings"],
+      "actionBadges": [
+        "Pour water over fingers",
+        "4× offerings"
+      ],
       "mantraDevanagari": "सन्ध्यां तर्पयामि ।\nसरस्वतीं तर्पयामि ।\nवैष्णवीं तर्पयामि ।\nनिमृजीं तर्पयामि ॥",
       "mantraIast": "Sandhyāṃ tarpayāmi |\nSarasvatīṃ tarpayāmi |\nVaiṣṇavīṃ tarpayāmi |\nNimṛjīṃ tarpayāmi ||",
       "checklist": [
-        {"id": "st1", "titleDevanagari": "सन्ध्यां तर्पयामि", "titleIast": "Sandhyāṃ tarpayāmi", "detail": "Offer water gently off fingertips"},
-        {"id": "st2", "titleDevanagari": "सरस्वतीं तर्पयामि", "titleIast": "Sarasvatīṃ tarpayāmi", "detail": "Offer water gently off fingertips"},
-        {"id": "st3", "titleDevanagari": "वैष्णवीं तर्पयामि", "titleIast": "Vaiṣṇavīṃ tarpayāmi", "detail": "Offer water gently off fingertips"},
-        {"id": "st4", "titleDevanagari": "निमृजीं तर्पयामि", "titleIast": "Nimṛjīṃ tarpayāmi", "detail": "Offer water gently off fingertips"}
+        {
+          "id": "st1",
+          "titleDevanagari": "सन्ध्यां तर्पयामि",
+          "titleIast": "Sandhyāṃ tarpayāmi",
+          "detail": "Offer water gently off fingertips"
+        },
+        {
+          "id": "st2",
+          "titleDevanagari": "सरस्वतीं तर्पयामि",
+          "titleIast": "Sarasvatīṃ tarpayāmi",
+          "detail": "Offer water gently off fingertips"
+        },
+        {
+          "id": "st3",
+          "titleDevanagari": "वैष्णवीं तर्पयामि",
+          "titleIast": "Vaiṣṇavīṃ tarpayāmi",
+          "detail": "Offer water gently off fingertips"
+        },
+        {
+          "id": "st4",
+          "titleDevanagari": "निमृजीं तर्पयामि",
+          "titleIast": "Nimṛjīṃ tarpayāmi",
+          "detail": "Offer water gently off fingertips"
+        }
       ],
       "instruction": "Evening override: invoke Sandhya, Saraswati, Vaishnavi, and Nimruji while pouring water smoothly over joined fingertips."
     },
@@ -193,15 +417,44 @@
       "chipLabel": "13. Avahanam",
       "titleDevanagari": "गायत्री आवाहनम् एवं श्रौताचमनम्",
       "titleIast": "Gāyatrī Āvāhanam & Śrautācamanam",
-      "actionBadges": ["Show Avahani Mudra", "Body-touch cues", "Achamanam"],
+      "actionBadges": [
+        "Show Avahani Mudra",
+        "Body-touch cues",
+        "Achamanam"
+      ],
       "mantraDevanagari": "आया॑तु॒ वर॑दा दे॒वी॒ अ॒क्षरं॑ ब्रह्म॒सम्मि॑तम् ।\nगा॒य॒त्रीं᳚ छन्द॑सां मा॒तेदं ब्र॑ह्म जु॒षस्व॑ मे ॥\nयदह्ना᳚त् कुरुते पा॒पं॒ तदह्ना᳚त् प्रति॒मुच्य॑ते ।\nयद्रात्र्या᳚त् कुरुते पा॒पं॒ तद्रात्र्या᳚त् प्रति॒मुच्य॑ते ॥\nसर्व॑व॒र्णे म॑हादे॒वि॒ स॒न्ध्या वि॑द्ये स॒रस्व॑ति ॥\nओजो॑ऽसि॒ सहो॑ऽसि॒ बलम॑सि॒ भ्राजो॑ऽसि दे॒वानां॒ धाम॒नामा॑सि॒ विश्व॑मसि वि॒श्वायुः॒ सर्व॑मसि स॒र्वायुः अभिभूरोम् ।\nगायत्रीमावाहयामि · सावित्रीमावाहयामि · सरस्वतीमावाहयामि · छन्दर्षीनावाहयामि · श्रियमावाहयामि ॥",
       "mantraIast": "Āyātu varadā devī akṣaraṃ brahmasammitam |\nGāyatrīṃ chandasāṃ mātedaṃ brahma juṣasva me ||\nYadahnāt kurute pāpaṃ tadahnāt pratimucyate |\nYadrātryāt kurute pāpaṃ tadrātryāt pratimucyate ||\nSarvavarṇe mahādevi sandhyā vidye sarasvati ||\nOjo'si saho'si balamasi bhrājo'si devānāṃ dhāmanāmāsi viśvamasi viśvāyuḥ sarvamasi sarvāyuḥ abhibhūrom |\nGāyatrīm āvāhayāmi · Sāvitrīm āvāhayāmi · Sarasvatīm āvāhayāmi · Chanda-ṛṣīn āvāhayāmi · Śriyam āvāhayāmi ||",
       "touchCues": [
-        {"id": "sav1", "nameDevanagari": "ओजोऽसि", "nameIast": "Ojo'si", "action": "Cup palms facing inward toward heart"},
-        {"id": "sav2", "nameDevanagari": "गायत्रीमावाहयामि", "nameIast": "Gāyatrīm āvāhayāmi", "action": "Draw thumbs lightly toward heart"},
-        {"id": "sav3", "nameDevanagari": "सावित्रीमावाहयामि", "nameIast": "Sāvitrīm āvāhayāmi", "action": "Touch forehead gently"},
-        {"id": "sav4", "nameDevanagari": "सरस्वतीमावाहयामि", "nameIast": "Sarasvatīm āvāhayāmi", "action": "Touch throat gently"},
-        {"id": "sav5", "nameDevanagari": "श्रियमावाहयामि", "nameIast": "Śriyam āvāhayāmi", "action": "Join palms & perform Shrautachamanam"}
+        {
+          "id": "sav1",
+          "nameDevanagari": "ओजोऽसि",
+          "nameIast": "Ojo'si",
+          "action": "Cup palms facing inward toward heart"
+        },
+        {
+          "id": "sav2",
+          "nameDevanagari": "गायत्रीमावाहयामि",
+          "nameIast": "Gāyatrīm āvāhayāmi",
+          "action": "Draw thumbs lightly toward heart"
+        },
+        {
+          "id": "sav3",
+          "nameDevanagari": "सावित्रीमावाहयामि",
+          "nameIast": "Sāvitrīm āvāhayāmi",
+          "action": "Touch forehead gently"
+        },
+        {
+          "id": "sav4",
+          "nameDevanagari": "सरस्वतीमावाहयामि",
+          "nameIast": "Sarasvatīm āvāhayāmi",
+          "action": "Touch throat gently"
+        },
+        {
+          "id": "sav5",
+          "nameDevanagari": "श्रियमावाहयामि",
+          "nameIast": "Śriyam āvāhayāmi",
+          "action": "Join palms & perform Shrautachamanam"
+        }
       ],
       "hasSwaraMarks": true,
       "instruction": "Invite Mother Gayatri, Savitri, and Saraswati into your heart with Avahani Mudra, then sip water once."
@@ -212,22 +465,97 @@
       "chipLabel": "14. Nyasam",
       "titleDevanagari": "जप सङ्कल्पः, करन्यासः एवं अङ्गन्यासः",
       "titleIast": "Japa Saṅkalpaḥ, Karanyāsaḥ & Aṅganyāsaḥ",
-      "actionBadges": ["Rishi-Chandas-Devata", "6 Karanyasa + 6 Anganyasa"],
+      "actionBadges": [
+        "Rishi-Chandas-Devata",
+        "6 Karanyasa + 6 Anganyasa"
+      ],
       "mantraDevanagari": "जप सङ्कल्पः —\nममोपात्त समस्त दुरितक्षयद्वारा श्रीपरमेश्वर प्रीत्यर्थं सायं सन्ध्या गायत्री महामन्त्र जपमहं करिष्ये ॥\n\nऋष्यादि न्यासः —\nगायत्र्या ऋषिर्विश्वामित्रः (शिरसि) । निचृद्गायत्री छन्दः (मुखे) । सविता देवता (हृदये) । जपे विनियोगः ॥",
       "mantraIast": "Japa Saṅkalpaḥ —\nMamopātta samasta duritakṣayadvārā Śrīparameśvara prītyarthaṃ sāyaṃ sandhyā gāyatrī mahāmantra japam ahaṃ kariṣye ||\n\nṚṣyādi Nyāsaḥ —\nGāyatryā ṛṣirviśvāmitraḥ (head) | Nicṛdgāyatrī chandaḥ (mouth) | Savitā devatā (heart) | Jape viniyogaḥ ||",
       "touchCues": [
-        {"id": "skn1", "nameDevanagari": "ॐ तत्सवितुः — अङ्गुष्ठाभ्यां नमः", "nameIast": "Oṃ tatsavituḥ · Aṅguṣṭhābhyāṃ", "action": "Karanyasa: Index fingers along thumbs"},
-        {"id": "skn2", "nameDevanagari": "वरेण्यम् — तर्जनीभ्यां नमः", "nameIast": "Vareṇyam · Tarjanībhyāṃ", "action": "Karanyasa: Thumbs along index fingers"},
-        {"id": "skn3", "nameDevanagari": "भर्गो देवस्य — मध्यमाभ्यां नमः", "nameIast": "Bhargo devasya · Madhyamābhyāṃ", "action": "Karanyasa: Thumbs along middle fingers"},
-        {"id": "skn4", "nameDevanagari": "धीमहि — अनामिकाभ्यां नमः", "nameIast": "Dhīmahi · Anāmikābhyāṃ", "action": "Karanyasa: Thumbs along ring fingers"},
-        {"id": "skn5", "nameDevanagari": "धियो यो नः — कनिष्ठिकाभ्यां नमः", "nameIast": "Dhiyo yo naḥ · Kaniṣṭhikābhyāṃ", "action": "Karanyasa: Thumbs along little fingers"},
-        {"id": "skn6", "nameDevanagari": "प्रचोदयात् — करतलकरपृष्ठाभ्याम्", "nameIast": "Pracodayāt · Karatala-karapṛṣṭhābhyāṃ", "action": "Karanyasa: Palms & backs of hands"},
-        {"id": "san1", "nameDevanagari": "ॐ तत्सवितुः — हृदयाय नमः", "nameIast": "Oṃ tatsavituḥ · Hṛdayāya", "action": "Anganyasa: Touch heart"},
-        {"id": "san2", "nameDevanagari": "वरेण्यम् — शिरसे स्वाहा", "nameIast": "Vareṇyam · Śirase svāhā", "action": "Anganyasa: Touch crown"},
-        {"id": "san3", "nameDevanagari": "भर्गो देवस्य — शिखायै वषट्", "nameIast": "Bhargo devasya · Śikhāyai vaṣaṭ", "action": "Anganyasa: Touch tuft (śikhā)"},
-        {"id": "san4", "nameDevanagari": "धीमहि — कवचाय हुम्", "nameIast": "Dhīmahi · Kavacāya hum", "action": "Anganyasa: Cross arms touching shoulders"},
-        {"id": "san5", "nameDevanagari": "धियो यो नः — नेत्रत्रयाय वौषट्", "nameIast": "Dhiyo yo naḥ · Netratrayāya vauṣaṭ", "action": "Anganyasa: Touch eyes & brow center"},
-        {"id": "san6", "nameDevanagari": "प्रचोदयात् — अस्त्राय फट् · दिग्बन्धः", "nameIast": "Pracodayāt · Astrāya phaṭ · Digbandhaḥ", "action": "Anganyasa: Circle head clockwise & snap"}
+        {
+          "id": "skn1",
+          "nameDevanagari": "ॐ तत्सवितुः — अङ्गुष्ठाभ्यां नमः",
+          "nameIast": "Oṃ tatsavituḥ · Aṅguṣṭhābhyāṃ",
+          "action": "Karanyasa: Index fingers along thumbs",
+          "drawableName": "nyasa_karanyasa_1_angushtha"
+        },
+        {
+          "id": "skn2",
+          "nameDevanagari": "वरेण्यम् — तर्जनीभ्यां नमः",
+          "nameIast": "Vareṇyam · Tarjanībhyāṃ",
+          "action": "Karanyasa: Thumbs along index fingers",
+          "drawableName": "nyasa_karanyasa_2_tarjani"
+        },
+        {
+          "id": "skn3",
+          "nameDevanagari": "भर्गो देवस्य — मध्यमाभ्यां नमः",
+          "nameIast": "Bhargo devasya · Madhyamābhyāṃ",
+          "action": "Karanyasa: Thumbs along middle fingers",
+          "drawableName": "nyasa_karanyasa_3_madhyama"
+        },
+        {
+          "id": "skn4",
+          "nameDevanagari": "धीमहि — अनामिकाभ्यां नमः",
+          "nameIast": "Dhīmahi · Anāmikābhyāṃ",
+          "action": "Karanyasa: Thumbs along ring fingers",
+          "drawableName": "nyasa_karanyasa_4_anamika"
+        },
+        {
+          "id": "skn5",
+          "nameDevanagari": "धियो यो नः — कनिष्ठिकाभ्यां नमः",
+          "nameIast": "Dhiyo yo naḥ · Kaniṣṭhikābhyāṃ",
+          "action": "Karanyasa: Thumbs along little fingers",
+          "drawableName": "nyasa_karanyasa_5_kanishthika"
+        },
+        {
+          "id": "skn6",
+          "nameDevanagari": "प्रचोदयात् — करतलकरपृष्ठाभ्याम्",
+          "nameIast": "Pracodayāt · Karatala-karapṛṣṭhābhyāṃ",
+          "action": "Karanyasa: Palms & backs of hands",
+          "drawableName": "nyasa_karanyasa_6_karatala"
+        },
+        {
+          "id": "san1",
+          "nameDevanagari": "ॐ तत्सवितुः — हृदयाय नमः",
+          "nameIast": "Oṃ tatsavituḥ · Hṛdayāya",
+          "action": "Anganyasa: Touch heart",
+          "drawableName": "nyasa_anganyasa_1_hridaya"
+        },
+        {
+          "id": "san2",
+          "nameDevanagari": "वरेण्यम् — शिरसे स्वाहा",
+          "nameIast": "Vareṇyam · Śirase svāhā",
+          "action": "Anganyasa: Touch crown",
+          "drawableName": "nyasa_anganyasa_2_shirah"
+        },
+        {
+          "id": "san3",
+          "nameDevanagari": "भर्गो देवस्य — शिखायै वषट्",
+          "nameIast": "Bhargo devasya · Śikhāyai vaṣaṭ",
+          "action": "Anganyasa: Touch tuft (śikhā)",
+          "drawableName": "nyasa_anganyasa_3_shikha"
+        },
+        {
+          "id": "san4",
+          "nameDevanagari": "धीमहि — कवचाय हुम्",
+          "nameIast": "Dhīmahi · Kavacāya hum",
+          "action": "Anganyasa: Cross arms touching shoulders",
+          "drawableName": "nyasa_anganyasa_4_kavacham"
+        },
+        {
+          "id": "san5",
+          "nameDevanagari": "धियो यो नः — नेत्रत्रयाय वौषट्",
+          "nameIast": "Dhiyo yo naḥ · Netratrayāya vauṣaṭ",
+          "action": "Anganyasa: Touch eyes & brow center",
+          "drawableName": "nyasa_anganyasa_5_netratrayam"
+        },
+        {
+          "id": "san6",
+          "nameDevanagari": "प्रचोदयात् — अस्त्राय फट् · दिग्बन्धः",
+          "nameIast": "Pracodayāt · Astrāya phaṭ · Digbandhaḥ",
+          "action": "Anganyasa: Circle head clockwise & snap",
+          "drawableName": "nyasa_anganyasa_6_astra"
+        }
       ],
       "instruction": "Perform Sayam Japa Sankalpa, followed by complete Karanyasam and Anganyasam."
     },
@@ -237,7 +565,10 @@
       "chipLabel": "15. Gayatri Dhyan",
       "titleDevanagari": "गायत्री ध्यानम् एवं मन्त्रार्थ श्लोकः",
       "titleIast": "Gāyatrī Dhyānam & Mantra Artha Ślokaḥ",
-      "actionBadges": ["Close eyes softly", "Visualize evening peace"],
+      "actionBadges": [
+        "Close eyes softly",
+        "Visualize evening peace"
+      ],
       "mantraDevanagari": "मुक्ता विद्रुम हेम नील धवलच्छायैर्मुखैस्त्रीक्षणैः\nयुक्तामिन्दु निबद्ध रत्न मुकुटां तत्त्वार्थ वर्णात्मिकाम् ।\nगायत्रीं वरदाभयाङ्कुश कशाः शुभ्रं कपालं गुणं\nशङ्खं चक्रमथारविन्द युगलं हस्तैर्वहन्तीं भजे ॥\n\nयो देवः सविताऽस्माकं धियो धर्मादि गोचराः ।\nप्रेरयेत्तस्य यद्भर्गस्तद्वरेण्यमुपास्महे ॥",
       "mantraIast": "Muktā vidruma hema nīla dhavalacchāyair mukhais trīkṣaṇaiḥ\nYuktām indu nibaddha ratna mukuṭāṃ tattvārtha varṇātmikām |\nGāyatrīṃ varadābhayāṅkuśa kaśāḥ śubhraṃ kapālaṃ guṇaṃ\nŚaṅkhaṃ cakramathāravinda yugalaṃ hastair vahantīṃ bhaje ||\n\nYo devaḥ savitā'smākaṃ dhiyo dharmādi gocarāḥ |\nPrerayettasya yadbhargastad vareṇyam upāsmahe ||",
       "instruction": "Steady the mind on the serene form of Mother Gayatri and the meaning of the Mahamantra."
@@ -248,7 +579,10 @@
       "chipLabel": "16. 24 Mudras",
       "titleDevanagari": "२४ पूर्व मुद्राः (जपपूर्वम्)",
       "titleIast": "24 Pūrva Mudrās (Before Gāyatrī Japa)",
-      "actionBadges": ["Interactive Mudra Deck", "Perform all 24"],
+      "actionBadges": [
+        "Interactive Mudra Deck",
+        "Perform all 24"
+      ],
       "shlokaDevanagari": "सुमुखं सम्पुटं चैव विततं विस्तृतं तथा ।\nद्विमुखं त्रिमुखं चैव चतुः पञ्चमुखं तथा ॥ १ ॥\nषण्मुखोऽधोमुखं चैव व्यापकाञ्जलिकं तथा ।\nशकटं यमपाशं च ग्रथितं सम्मुखोन्मुखम् ॥ २ ॥\nप्रलम्बं मुष्टिकं चैव मत्स्यः कूर्मो वराहकम् ।\nसिंहाक्रान्तं महाक्रान्तं मुद्गरं पल्लवं तथा ॥ ३ ॥\nएता मुद्रा न जानाति गायत्री निष्फला भवेत् ॥",
       "shlokaIast": "Sumukhaṃ sampuṭaṃ caiva vitataṃ vistṛtaṃ tathā |\nDvimukhaṃ trimukhaṃ caiva catuḥ pañcamukhaṃ tathā || 1 ||\nṢaṇmukho'dhomukhaṃ caiva vyāpakāñjalikaṃ tathā |\nŚakaṭaṃ yamapāśaṃ ca grathitaṃ sammukhonmukham || 2 ||\nPralambaṃ muṣṭikaṃ caiva matsyaḥ kūrmo varāhakam |\nSiṃhākrāntaṃ mahākrāntaṃ mudgaraṃ pallavaṃ tathā || 3 ||\nEtā mudrā na jānāti gāyatrī niṣphalā bhavet ||",
       "mudraGroup": "purva",
@@ -260,10 +594,18 @@
       "chipLabel": "17. Gayatri Japa",
       "titleDevanagari": "गायत्री महामन्त्र जपः एवं जपावसानम्",
       "titleIast": "Gāyatrī Mahāmantra Japaḥ & Digvimokaḥ",
-      "actionBadges": ["Face West", "Repeat 10 / 28 / 108×", "Snap Digvimoka"],
+      "actionBadges": [
+        "Face West",
+        "Repeat 10 / 28 / 108×",
+        "Snap Digvimoka"
+      ],
       "mantraDevanagari": "ॐ भूर्भुवः॒ सुवः॑ ।\nतत्स॑वि॒तुर्वरे᳚ण्यं॒ भर्गो॑ दे॒वस्य॑ धीमहि ।\nधियो॒ यो नः॑ प्रचो॒दया᳚त् ॥\n\nजपावसानम् (दिग्विमोकः) —\nॐ भूर्भुवः सुवः रोमिति दिग्विमोकः ॥",
       "mantraIast": "Oṃ bhūrbhuvaḥ suvaḥ |\nTatsaviturvareṇyaṃ bhargo devasya dhīmahi |\nDhiyo yo naḥ pracodayāt ||\n\nJapāvasānam (Digvimokaḥ) —\nOṃ bhūrbhuvaḥ suvaḥ romiti digvimokaḥ ||",
-      "counterTargetOptions": [10, 28, 108],
+      "counterTargetOptions": [
+        10,
+        28,
+        108
+      ],
       "defaultCounterTarget": 108,
       "counterLabel": "Gāyatrī Mahāmantra Japa",
       "hasSwaraMarks": true,
@@ -275,7 +617,11 @@
       "chipLabel": "18. 8 Mudras",
       "titleDevanagari": "८ उत्तर मुद्राः एवं श्रौताचमनम्",
       "titleIast": "8 Uttara Mudrās (After Japa) & Śrautācamanam",
-      "actionBadges": ["Interactive Mudra Deck", "Perform all 8", "Achamanam"],
+      "actionBadges": [
+        "Interactive Mudra Deck",
+        "Perform all 8",
+        "Achamanam"
+      ],
       "shlokaDevanagari": "सुरभिः ज्ञान चक्रे च योनिः कूर्मोऽथ पङ्कजम् ।\nलिङ्गं निर्याण मुद्रा चेत्यष्टमुद्राः प्रकीर्तिताः ॥",
       "shlokaIast": "Surabhiḥ jñāna cakre ca yoniḥ kūrmo'tha paṅkajam |\nLiṅgaṃ niryāṇa mudrā cetyaṣṭamudrāḥ prakīrtitāḥ ||",
       "mudraGroup": "uttara",
@@ -287,17 +633,55 @@
       "chipLabel": "19. Varunopasthan",
       "titleDevanagari": "वरुणोपस्थानम् एवं दिग्देवता नमस्कारः",
       "titleIast": "Varuṇopasthānam, Digdevatā & Ṛṣi Namaskāraḥ",
-      "actionBadges": ["Stand facing West", "Fold palms"],
+      "actionBadges": [
+        "Stand facing West",
+        "Fold palms"
+      ],
       "mantraDevanagari": "वरुणोपस्थानम् —\nइ॒मं मे॑ वरुण श्रुधी॒ हव॑म॒द्या च॑ मृडय ।\nत्वाम॑व॒स्युराच॑के ॥\nतत्त्वा॑ यामि॒ ब्रह्म॑णा॒ वन्द॑मान॒स्तदाशा᳚स्ते॒ यज॑मानो ह॒विर्भिः॑ ।\nअहे॑डमानो वरुणे॒ह बो॒ध्युरु॑शंस॒ मा न॒ आयुः॒ प्र मो॑षीः ॥\n\nदिग्देवता नमस्कारः —\nॐ प्राच्यै दिशे नमः । ॐ दक्षिणायै दिशे नमः । ॐ प्रतीच्यै दिशे नमः । ॐ उदीच्यै दिशे नमः । ॐ ऊर्ध्वाय नमः । ॐ अधराय नमः । ॐ अन्तरिक्षाय नमः ।\n\nऋषि / देवता नमस्कारः एवं स्मरणम् —\nॐ सन्ध्यायै नमः । ॐ सावित्र्यै नमः । ॐ गायत्र्यै नमः । ॐ सरस्वत्यै नमः । सर्वाभ्यो देवताभ्यो नमो नमः ।\nनमो ब्रह्मण्यदेवाय गोब्राह्मणहिताय च । जगद्धिताय कृष्णाय गोविन्दाय नमो नमः ॥",
       "mantraIast": "Varuṇopasthānam —\nImaṃ me varuṇa śrudhī havamadyā ca mṛḍaya |\nTvām avasyur ācake ||\nTattvā yāmi brahmaṇā vandamānastad āśāste yajamāno havirbhiḥ |\nAheḍamāno varuṇeha bodhyuruśaṃsa mā na āyuḥ pra moṣīḥ ||\n\nDigdevatā Namaskāraḥ (7 Directions) —\nOṃ prācyai diśe namaḥ | Oṃ dakṣiṇāyai diśe namaḥ | Oṃ pratīcyai diśe namaḥ | Oṃ udīcyai diśe namaḥ | Oṃ ūrdhvāya namaḥ | Oṃ adharāya namaḥ | Oṃ antarikṣāya namaḥ |\n\nṚṣi / Devatā Namaskāraḥ & Devatā Smaraṇam —\nOṃ sandhyāyai namaḥ | Oṃ sāvitrīyai namaḥ | Oṃ gāyatryai namaḥ | Oṃ sarasvatyai namaḥ | Sarvābhyo devatābhyo namo namaḥ |\nNamo brahmaṇyadevāya gobrāhmaṇahitāya ca | Jagaddhitāya kṛṣṇāya govindāya namo namaḥ ||",
       "checklist": [
-        {"id": "sd1", "titleDevanagari": "प्राच्यै दिशे नमः", "titleIast": "East", "detail": "Bow facing East"},
-        {"id": "sd2", "titleDevanagari": "दक्षिणायै दिशे नमः", "titleIast": "South", "detail": "Turn clockwise & bow South"},
-        {"id": "sd3", "titleDevanagari": "प्रतीच्यै दिशे नमः", "titleIast": "West", "detail": "Turn clockwise & bow West"},
-        {"id": "sd4", "titleDevanagari": "उदीच्यै दिशे नमः", "titleIast": "North", "detail": "Turn clockwise & bow North"},
-        {"id": "sd5", "titleDevanagari": "ऊर्ध्वाय नमः", "titleIast": "Upward (Zenith)", "detail": "Gaze upward with joined palms"},
-        {"id": "sd6", "titleDevanagari": "अधराय नमः", "titleIast": "Downward (Earth)", "detail": "Bow humbly toward Earth"},
-        {"id": "sd7", "titleDevanagari": "अन्तरिक्षाय नमः", "titleIast": "Space / Antariksha", "detail": "Offer reverence to all-pervading sky"}
+        {
+          "id": "sd1",
+          "titleDevanagari": "प्राच्यै दिशे नमः",
+          "titleIast": "East",
+          "detail": "Bow facing East"
+        },
+        {
+          "id": "sd2",
+          "titleDevanagari": "दक्षिणायै दिशे नमः",
+          "titleIast": "South",
+          "detail": "Turn clockwise & bow South"
+        },
+        {
+          "id": "sd3",
+          "titleDevanagari": "प्रतीच्यै दिशे नमः",
+          "titleIast": "West",
+          "detail": "Turn clockwise & bow West"
+        },
+        {
+          "id": "sd4",
+          "titleDevanagari": "उदीच्यै दिशे नमः",
+          "titleIast": "North",
+          "detail": "Turn clockwise & bow North"
+        },
+        {
+          "id": "sd5",
+          "titleDevanagari": "ऊर्ध्वाय नमः",
+          "titleIast": "Upward (Zenith)",
+          "detail": "Gaze upward with joined palms"
+        },
+        {
+          "id": "sd6",
+          "titleDevanagari": "अधराय नमः",
+          "titleIast": "Downward (Earth)",
+          "detail": "Bow humbly toward Earth"
+        },
+        {
+          "id": "sd7",
+          "titleDevanagari": "अन्तरिक्षाय नमः",
+          "titleIast": "Space / Antariksha",
+          "detail": "Offer reverence to all-pervading sky"
+        }
       ],
       "hasSwaraMarks": true,
       "instruction": "Evening override: stand facing WEST reciting Varunopasthanam ('Imam me Varuna shrudhi havam adya ca mrdaya'), then offer namaskaram to all 7 directions and deities."
@@ -308,10 +692,16 @@
       "chipLabel": "20. Samarpanam",
       "titleDevanagari": "प्रस्थानम्, अभिवादनम्, समर्पणम् एवं शान्तिपाठः",
       "titleIast": "Prasthāna, Abhivādam, Samarpaṇam & Śānti Pāṭhaḥ",
-      "actionBadges": ["Touch ears & feet (Abhivādam)", "Narayana Ashtakshari 11×", "Offer water"],
+      "actionBadges": [
+        "Touch ears & feet (Abhivādam)",
+        "Narayana Ashtakshari 11×",
+        "Offer water"
+      ],
       "mantraDevanagari": "गायत्री प्रस्थानम् —\nउत्तमे शिखरे जाते भूम्यां पर्वतमूर्धनि ।\nब्राह्मणेभ्योऽभ्यनुज्ञाता गच्छ देवि यथासुखम् ॥\n\nभूम्याकाश वन्दनम् —\nआकाशात् पतितं तोयं यथा गच्छति सागरम् ।\nसर्वदेव नमस्कारः केशवं प्रतिगच्छति ॥\n\nअभिवादनम् (Auto-filled) —\n{{ABHIVADAM}}\n\nसमर्पणम् —\nकायेन वाचा मनसेन्द्रियैर्वा बुद्ध्यात्मना वा प्रकृतेः स्वभावात् ।\nकरोमि यद्यत् सकलं परस्मै नारायणायेति समर्पयामि ॥\n\nनारायण अष्टाक्षरी (११ वारम्) —\nॐ नमो नारायणाय ॥\n\nशान्ति पाठः —\nॐ शान्तिः शान्तिः शान्तिः ॥ ॐ तत्सत् श्रीकृष्णार्पणमस्तु ॥",
       "mantraIast": "Gāyatrī Prasthānam —\nUttame śikhare jāte bhūmyāṃ parvatamūrdhani |\nBrāhmaṇebhyo'bhyanujñātā gaccha devi yathāsukham ||\n\nBhūmyākāśa Vandanam —\nĀkāśāt patitaṃ toyaṃ yathā gacchati sāgaram |\nSarvadeva namaskāraḥ keśavaṃ pratigacchati ||\n\nAbhivādam (Auto-filled) —\n{{ABHIVADAM_IAST}}\n\nSamarpaṇam —\nKāyena vācā manasendriyairvā buddhyātmanā vā prakṛteḥ svabhāvāt |\nKaromi yadyat sakalaṃ parasmai Nārāyaṇāyeti samarpayāmi ||\n\nNārāyaṇa Aṣṭākṣarī (11×) —\nOṃ namo Nārāyaṇāya ||\n\nŚānti Pāṭhaḥ —\nOṃ śāntiḥ śāntiḥ śāntiḥ || Oṃ tatsat Śrī Kṛṣṇārpaṇamastu ||",
-      "counterTargetOptions": [11],
+      "counterTargetOptions": [
+        11
+      ],
       "defaultCounterTarget": 11,
       "counterLabel": "Oṃ Namo Nārāyaṇāya (11×)",
       "instruction": "Conclude Sayam Sandhya with Prasthanam, personalized Abhivadam, Purana Achamanam, Samarpanam, 11× Narayana Ashtakshari, and Shanti Patha."

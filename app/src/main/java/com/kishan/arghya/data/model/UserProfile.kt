@@ -83,6 +83,7 @@ data class UserProfile(
     val preferredLanguageCode: String = "sa",
     val showBilingualSideBySide: Boolean = true,
     val yagnopavitaThreadMode: String = "grihastha",
+    val achamanamType: AchamanamType = AchamanamType.PURANA,
     val practicedMudraIds: Set<String> = emptySet(),
     val locationMode: LocationMode = LocationMode.MANUAL,
     val selectedCityId: String = CityKshetraDirectory.DEFAULT_CITY_ID,

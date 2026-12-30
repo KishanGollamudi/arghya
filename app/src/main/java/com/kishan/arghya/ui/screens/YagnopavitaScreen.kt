@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -88,12 +89,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.kishan.arghya.data.local.RitualRepository
+import com.kishan.arghya.data.model.AchamanamType
 import com.kishan.arghya.data.model.PanchangInfo
 import com.kishan.arghya.data.model.RitualDocument
 import com.kishan.arghya.data.model.UserProfile
 import com.kishan.arghya.domain.IndicLanguage
 import com.kishan.arghya.domain.IndicScriptFamily
 import com.kishan.arghya.domain.IndicScriptTransliterator
+import com.kishan.arghya.domain.LocalAppStrings
+import com.kishan.arghya.ui.components.AchamanamSelectorCard
 import com.kishan.arghya.ui.components.LanguageChip
 import com.kishan.arghya.ui.components.LanguagePickerSheet
 import com.kishan.arghya.ui.components.PaperCard
@@ -115,6 +119,8 @@ fun YagnopavitaScreen(
     showBilingualSideBySide: Boolean,
     swaraColorCodingEnabled: Boolean,
     threadMode: String,
+    achamanamType: AchamanamType,
+    onAchamanamTypeChange: (AchamanamType) -> Unit,
     onThreadModeChange: (String) -> Unit,
     onSelectLanguage: (String) -> Unit,
     onToggleBilingual: (Boolean) -> Unit,
@@ -123,6 +129,7 @@ fun YagnopavitaScreen(
     onComplete: () -> Unit
 ) {
     BackHandler(onBack = onBack)
+    val strings = LocalAppStrings.current
 
     val steps = ritual.steps
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
@@ -161,6 +168,7 @@ fun YagnopavitaScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(MaterialTheme.colorScheme.background)
+                    .statusBarsPadding()
             ) {
                 Row(
                     modifier = Modifier
@@ -196,16 +204,16 @@ fun YagnopavitaScreen(
                         )
                         if (selectedTab == 0 && steps.isNotEmpty()) {
                             Text(
-                                text = "Step ${safeIndex + 1} of ${steps.size} · ${steps[safeIndex].chipLabel}",
-                                style = MaterialTheme.typography.labelSmall,
+                                text = "${strings.stepOf(safeIndex + 1, steps.size)} · ${steps[safeIndex].chipLabel}",
+                                style = MaterialTheme.typography.labelSmall.copy(fontFamily = preferredLanguage.fontFamily),
                                 color = MaterialTheme.colorScheme.primary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
                         } else {
                             Text(
-                                text = "Meaning, Story & Upākarma",
-                                style = MaterialTheme.typography.labelSmall,
+                                text = strings.significanceStory,
+                                style = MaterialTheme.typography.labelSmall.copy(fontFamily = preferredLanguage.fontFamily),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -253,7 +261,7 @@ fun YagnopavitaScreen(
                         modifier = Modifier
                             .heightIn(min = 48.dp)
                             .testTag("yagnopavita_tab_ritual"),
-                        text = { Text("Guided Ritual (${steps.size})", maxLines = 1) }
+                        text = { Text("${strings.guidedRitual} (${steps.size})", maxLines = 1) }
                     )
                     Tab(
                         selected = selectedTab == 1,
@@ -261,7 +269,7 @@ fun YagnopavitaScreen(
                         modifier = Modifier
                             .heightIn(min = 48.dp)
                             .testTag("yagnopavita_tab_significance"),
-                        text = { Text("Significance & Story", maxLines = 1) }
+                        text = { Text(strings.significanceStory, maxLines = 1) }
                     )
                 }
 
@@ -277,7 +285,7 @@ fun YagnopavitaScreen(
                         FilterChip(
                             selected = keepScreenOn,
                             onClick = { keepScreenOn = !keepScreenOn },
-                            label = { Text("Screen On", style = MaterialTheme.typography.labelSmall) },
+                            label = { Text(strings.screenOn, style = MaterialTheme.typography.labelSmall) },
                             leadingIcon = { Icon(Icons.Outlined.LightMode, null, Modifier.size(16.dp)) },
                             modifier = Modifier.heightIn(min = 48.dp)
                         )
@@ -285,7 +293,7 @@ fun YagnopavitaScreen(
                             FilterChip(
                                 selected = swaraColorCodingEnabled,
                                 onClick = { onToggleSwara(!swaraColorCodingEnabled) },
-                                label = { Text("Swara Colors", style = MaterialTheme.typography.labelSmall) },
+                                label = { Text(strings.swaraColors, style = MaterialTheme.typography.labelSmall) },
                                 leadingIcon = { Icon(Icons.Outlined.Palette, null, Modifier.size(16.dp)) },
                                 modifier = Modifier.heightIn(min = 48.dp)
                             )
@@ -293,7 +301,7 @@ fun YagnopavitaScreen(
                         FilterChip(
                             selected = showBilingualSideBySide,
                             onClick = { onToggleBilingual(!showBilingualSideBySide) },
-                            label = { Text("+ IAST", style = MaterialTheme.typography.labelSmall) },
+                            label = { Text(strings.plusIast, style = MaterialTheme.typography.labelSmall) },
                             modifier = Modifier.heightIn(min = 48.dp)
                         )
                     }
@@ -338,7 +346,7 @@ fun YagnopavitaScreen(
                             ) {
                                 Icon(Icons.AutoMirrored.Filled.ArrowBack, null, Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Previous")
+                                Text(strings.previous)
                             }
                             Button(
                                 onClick = {
@@ -355,7 +363,7 @@ fun YagnopavitaScreen(
                                     .heightIn(min = 48.dp)
                                     .testTag("yagnopavita_next_button")
                             ) {
-                                Text(if (safeIndex < steps.lastIndex) "Next Step" else "Complete")
+                                Text(if (safeIndex < steps.lastIndex) strings.nextStep else strings.complete)
                                 Spacer(Modifier.width(6.dp))
                                 Icon(
                                     if (safeIndex < steps.lastIndex) Icons.AutoMirrored.Filled.ArrowForward else Icons.Filled.CheckCircle,
@@ -502,8 +510,8 @@ fun YagnopavitaScreen(
                         if (step.hasThreadModeToggle) {
                             PaperCard(contentPadding = PaddingValues(14.dp)) {
                                 Text(
-                                    text = "Sacred Thread Mode",
-                                    style = MaterialTheme.typography.labelMedium,
+                                    text = strings.sacredThreadMode,
+                                    style = MaterialTheme.typography.labelMedium.copy(fontFamily = preferredLanguage.fontFamily),
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
@@ -512,7 +520,7 @@ fun YagnopavitaScreen(
                                     FilterChip(
                                         selected = threadMode == "brahmachari",
                                         onClick = { onThreadModeChange("brahmachari") },
-                                        label = { Text("Brahmachārī (1 thread)") },
+                                        label = { Text(strings.brahmachariMode) },
                                         colors = FilterChipDefaults.filterChipColors(
                                             selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                                             selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
@@ -524,7 +532,7 @@ fun YagnopavitaScreen(
                                     FilterChip(
                                         selected = threadMode != "brahmachari",
                                         onClick = { onThreadModeChange("grihastha") },
-                                        label = { Text("Gṛhastha (2 + 1 threads)") },
+                                        label = { Text(strings.grihasthaMode) },
                                         colors = FilterChipDefaults.filterChipColors(
                                             selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                                             selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
@@ -545,51 +553,73 @@ fun YagnopavitaScreen(
                             )
                         }
 
-                        val activeDevRaw = if (step.hasThreadModeToggle && threadMode == "brahmachari" && step.alternateBrahmachariDevanagari.isNotBlank()) {
-                            step.alternateBrahmachariDevanagari
-                        } else {
-                            step.mantraDevanagari
-                        }
-                        val activeIastRaw = if (step.hasThreadModeToggle && threadMode == "brahmachari" && step.alternateBrahmachariIast.isNotBlank()) {
-                            step.alternateBrahmachariIast
-                        } else {
-                            step.mantraIast
-                        }
+                        val isAchamanamStep = step.id.endsWith("_achamanam") && !step.id.contains("mantrachamanam")
 
-                        if (activeDevRaw.isNotBlank() || activeIastRaw.isNotBlank()) {
-                            val resolvedDev = remember(activeDevRaw, panchang, profile) {
-                                RitualRepository.resolvePlaceholders(activeDevRaw, panchang, profile, isIast = false)
-                            }
-                            val resolvedIast = remember(activeIastRaw, panchang, profile) {
-                                RitualRepository.resolvePlaceholders(activeIastRaw, panchang, profile, isIast = true)
-                            }
-                            RitualMantraBlock(
-                                label = if (step.hasThreadModeToggle && threadMode == "brahmachari") "Mantra (1 Thread · Brahmachārī)" else "Mantra",
-                                devanagari = resolvedDev,
-                                iast = resolvedIast,
+                        if (isAchamanamStep) {
+                            AchamanamSelectorCard(
+                                selectedType = achamanamType,
+                                onSelectType = { type ->
+                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    onAchamanamTypeChange(type)
+                                },
+                                checkedIds = checkedIds,
+                                onToggleCue = { id ->
+                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    checkedIds[id] = !(checkedIds[id] ?: false)
+                                },
                                 language = preferredLanguage,
                                 showBilingual = showBilingualSideBySide,
                                 fontScale = fontScale,
-                                swaraColorCodingEnabled = swaraColorCodingEnabled
+                                swaraColorCodingEnabled = swaraColorCodingEnabled,
+                                onOpenLanguageSheet = { showLanguageSheet = true }
                             )
-                        }
+                        } else {
+                            val activeDevRaw = if (step.hasThreadModeToggle && threadMode == "brahmachari" && step.alternateBrahmachariDevanagari.isNotBlank()) {
+                                step.alternateBrahmachariDevanagari
+                            } else {
+                                step.mantraDevanagari
+                            }
+                            val activeIastRaw = if (step.hasThreadModeToggle && threadMode == "brahmachari" && step.alternateBrahmachariIast.isNotBlank()) {
+                                step.alternateBrahmachariIast
+                            } else {
+                                step.mantraIast
+                            }
 
-                        if (step.touchCues.isNotEmpty()) {
-                            RitualTouchCuesCard(
-                                touchCues = step.touchCues,
-                                checkedIds = checkedIds,
-                                language = preferredLanguage,
-                                showBilingual = showBilingualSideBySide,
-                                onToggle = { id ->
-                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    checkedIds[id] = !(checkedIds[id] ?: false)
+                            if (activeDevRaw.isNotBlank() || activeIastRaw.isNotBlank()) {
+                                val resolvedDev = remember(activeDevRaw, panchang, profile) {
+                                    RitualRepository.resolvePlaceholders(activeDevRaw, panchang, profile, isIast = false)
                                 }
-                            )
+                                val resolvedIast = remember(activeIastRaw, panchang, profile) {
+                                    RitualRepository.resolvePlaceholders(activeIastRaw, panchang, profile, isIast = true)
+                                }
+                                RitualMantraBlock(
+                                    label = if (step.hasThreadModeToggle && threadMode == "brahmachari") "${strings.mantraLabel} · ${strings.brahmachariMode}" else strings.mantraLabel,
+                                    devanagari = resolvedDev,
+                                    iast = resolvedIast,
+                                    language = preferredLanguage,
+                                    showBilingual = showBilingualSideBySide,
+                                    fontScale = fontScale,
+                                    swaraColorCodingEnabled = swaraColorCodingEnabled
+                                )
+                            }
+
+                            if (step.touchCues.isNotEmpty()) {
+                                RitualTouchCuesCard(
+                                    touchCues = step.touchCues,
+                                    checkedIds = checkedIds,
+                                    language = preferredLanguage,
+                                    showBilingual = showBilingualSideBySide,
+                                    onToggle = { id ->
+                                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        checkedIds[id] = !(checkedIds[id] ?: false)
+                                    }
+                                )
+                            }
                         }
 
                         if (step.checklist.isNotEmpty()) {
                             RitualChecklistCard(
-                                title = if (step.checklist.size >= 16) "Ṣoḍaśopacāra Pūjā (16 Offerings)" else "Interactive Checklist",
+                                title = if (step.checklist.size >= 16) strings.upacharasTitle else strings.interactiveChecklist,
                                 items = step.checklist,
                                 checkedIds = checkedIds,
                                 language = preferredLanguage,
@@ -606,7 +636,7 @@ fun YagnopavitaScreen(
                             val target = counterTargets[step.id] ?: step.defaultCounterTarget
                             val count = counterValues[step.id] ?: 0
                             RitualCounterCard(
-                                label = step.counterLabel.ifBlank { "Gāyatrī Japa Counter" },
+                                label = step.counterLabel.ifBlank { strings.japaCounterTitle },
                                 count = count,
                                 target = target,
                                 targetOptions = options,
